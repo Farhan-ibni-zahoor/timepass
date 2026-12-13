@@ -33,30 +33,34 @@ Admin: `https://<your-github-username>.github.io/timepass/#admin` (or the **Admi
 
 ## Run locally
 
-Just open `index.html`, or serve the folder (recommended, so geolocation and images behave like production):
+**Option A — full live mode (shared menu + real OTP):**
 
 ```bash
-python -m http.server 8000
-# then open http://localhost:8000
+cd server
+npm install
+# Windows PowerShell:
+$env:ADMIN_PASS="timepass123"; $env:OTP_SECRET="dev-secret"; node index.js
+# then open http://localhost:8080
 ```
 
-## Deploy on GitHub Pages
+Without `MONGODB_URI` the server stores data in `server/data.json` (perfect for testing).
 
-1. Push this folder to a GitHub repo (see commands below).
-2. Repo → **Settings → Pages** → Source: **Deploy from a branch** → Branch: `main`, folder: `/ (root)` → Save.
-3. Wait ~1 minute; the site is at `https://<username>.github.io/<repo>/`.
+**Option B — just look at the design:** open `index.html` in a browser. Everything works,
+but menu/orders stay in that browser only (the admin panel shows an **Offline mode** banner).
 
-`index.html` is the entry point. `timepass.html` is kept as an identical copy so older bookmarks still work.
+## Deploy (public site: shared menu for every phone + real SMS OTP)
 
-## Deploy on Render (optional)
+This needs the small backend in `server/`. Full step-by-step guide:
+**→ [`server/README-SERVER.md`](server/README-SERVER.md)**
 
-Render serves this as a static site / tiny web server:
+Short version:
+1. Create a free **MongoDB Atlas** cluster and copy the connection string.
+2. Get **MSG91** (India) or **Twilio** SMS keys.
+3. On **Render**: New → Web Service → Root Directory `server` → Build `npm install` →
+   Start `node index.js` → add the environment variables from the guide.
+4. Open your Render URL → Admin Login → the Dashboard shows a green **Live mode** banner.
 
-- **New → Static Site** (or Web Service with the Node command below)
-- Build command: _(none)_ — Publish directory: `.`
-- Or **Web Service** → Build: `npm install` (none needed) → Start: `npx serve -s . -l $PORT`
-
-There is no server code and no secrets, so either option works.
+GitHub Pages alone cannot do this (it has no server), so use Render for the live site.
 
 ---
 
@@ -100,9 +104,13 @@ migrates the whole app. The Admin → Settings → _Integrations_ card lists the
 ## Files
 
 ```
-index.html        main site (also the GitHub Pages entry point)
-timepass.html     identical copy kept for old links
-*.jpg             menu and gallery photos (referenced by name from the menu data)
+index.html           main site (entry point)
+timepass.html        identical copy kept for old links
+*.jpg                menu and gallery photos
+server/              backend: shared menu, orders, SMS OTP
+  index.js           the whole API + static file server
+  package.json
+  README-SERVER.md   step-by-step deployment guide
 README.md
 .gitignore
 ```

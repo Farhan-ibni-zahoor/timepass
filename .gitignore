@@ -9,7 +9,12 @@ desktop.ini
 node_modules/
 npm-debug.log*
 
+# server local data & logs
+server/data.json
+server/*.log
+
 # local test artifacts
 _shot*.png
+_qa*.png
 _qa*.mjs
 _check.js
