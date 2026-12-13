@@ -4,18 +4,36 @@
  * phone sees the same menu, the same stock and the same orders, and so that
  * sign-up can send a REAL SMS OTP.
  *
- * Environment variables (set them in Render → Environment):
- *   MONGODB_URI   mongodb+srv://user:pass@cluster/...   (free MongoDB Atlas)
+ * Configuration comes from environment variables, or from a server/.env file
+ * (handy when running on your own machine). Never commit the real .env.
+ *
+ *   MONGODB_URI   mongodb+srv://user:pass@cluster0.xxxx.mongodb.net/timepass
  *   ADMIN_PASS    your admin password (used to change settings)
- *   OTP_SECRET    any long random string (hashes OTP codes)
+ *   OTP_SECRET    any long random string (signs login tokens)
  *   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM  (optional: real SMS)
  *   MSG91_AUTH_KEY, MSG91_TEMPLATE_ID, MSG91_SENDER     (optional: India SMS)
  *   PORT          set by Render automatically
- *
- * If MONGODB_URI is missing the server keeps data in a local JSON file so you
- * can test everything on your own machine first.
  */
 'use strict';
+
+/* Minimal .env loader (no extra dependency). */
+(function loadEnv(){
+  const fs0 = require('fs');
+  const pathMod = require('path');
+  const file = pathMod.join(__dirname, '.env');
+  try{
+    if (fs0.existsSync(file)) {
+      fs0.readFileSync(file, 'utf8').split(/\r?\n/).forEach(line => {
+        const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/i);
+        if (!m) return;
+        let v = m[2].trim();
+        if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
+        if (process.env[m[1]] === undefined) process.env[m[1]] = v;
+      });
+      console.log('[env] loaded server/.env');
+    }
+  }catch(e){ console.warn('[env] could not read .env:', e.message); }
+})();
 
 const express = require('express');
 const path = require('path');
@@ -42,23 +60,32 @@ function fileWrite(doc) {
 }
 
 async function initStore() {
-  const uri = process.env.MONGODB_URI;
+  let uri = String(process.env.MONGODB_URI || '').trim();
   if (!uri) {
     console.warn('[store] MONGODB_URI not set → using server/data.json (local testing only)');
     return;
   }
+  /* Accept a URI with or without a database name. The site keeps its data in the
+     "timepass" database unless you name another one. */
+  if (!/\/[^/?]/.test(uri.replace(/^mongodb(\+srv)?:\/\//, ''))) {
+    uri = uri.replace(/\/?$/, '') + (uri.includes('?') ? '' : '/timepass');
+    if (!uri.includes('/timepass')) uri = uri.replace('?', '/timepass?');
+  }
   try {
     mongoose = require('mongoose');
     await mongoose.connect(uri, { serverSelectionTimeoutMS: 12000 });
+    const dbName = mongoose.connection.name;
+    console.log('[store] connected to MongoDB database "' + dbName + '" on ' + ((mongoose.connection.host) || 'atlas'));
     Models.Menu = mongoose.model('Menu', new mongoose.Schema({ key: String, dishes: [mongoose.Schema.Types.Mixed] }, { minimize: false }));
     Models.Settings = mongoose.model('Settings', new mongoose.Schema({ key: String, value: mongoose.Schema.Types.Mixed }, { minimize: false }));
     Models.User = mongoose.model('User', new mongoose.Schema({ phone: { type: String, index: true, unique: true }, name: String, addresses: Array, created: Number }, { minimize: false }));
     Models.Order = mongoose.model('Order', new mongoose.Schema({ id: { type: String, index: true, unique: true }, phone: String, name: String, items: Array, sub: Number, fee: Number, total: Number, pay: String, status: String, addr: Object, notes: String, dist: Number, time: Number, deliveredAt: Number }, { minimize: false }));
     Models.Otp = mongoose.model('Otp', new mongoose.Schema({ phone: { type: String, index: true }, hash: String, expires: Number, tries: Number, lastSent: Number }));
     useMongo = true;
-    console.log('[store] connected to MongoDB');
   } catch (e) {
-    console.error('[store] MongoDB connection failed, falling back to local file:', e.message);
+    console.error('[store] MongoDB connection failed:', e.message);
+    console.error('[store] Check: username/password URL-encoded, cluster host, and Network Access → 0.0.0.0/0 in Atlas.');
+    console.error('[store] Falling back to server/data.json for now.');
   }
 }
 

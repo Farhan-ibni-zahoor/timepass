@@ -12,6 +12,11 @@ npm-debug.log*
 # server local data & logs
 server/data.json
 server/*.log
+server/.env
+.env
+
+# secrets
+*.pem
 
 # local test artifacts
 _shot*.png
