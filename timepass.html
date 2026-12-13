@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TIME PASS — Good Food. Great Times. | Singhpora Pattan, Baramulla</title>
+<meta name="description" content="TIME PASS Restaurant, Singhpora Pattan, Baramulla. Order Kashmiri specials, tandoor, Chinese, momos & biryani online. Delivery within 25 KM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://maps.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#111111; --bg2:#1B1B1B; --bg3:#242424; --accent:#F59E0B; --accent2:#FB923C;
+  --cream:#FFF7E8; --text:#FFFFFF; --muted:#A3A3A3; --line:rgba(255,255,255,.08);
+  --green:#22C55E; --red:#EF4444; --r:22px;
+  --shadow:0 20px 50px rgba(0,0,0,.45);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;overflow-x:hidden}
+::selection{background:var(--accent);color:#111}
+::-webkit-scrollbar{width:10px;height:8px}
+::-webkit-scrollbar-track{background:#161616}
+::-webkit-scrollbar-thumb{background:#3a3a3a;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select,textarea{font-family:inherit}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,.serif{font-family:'Fraunces',serif}
+
+/* ---------- Preloader ---------- */
+#preloader{position:fixed;inset:0;background:var(--bg);z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .6s,visibility .6s}
+#preloader.done{opacity:0;visibility:hidden}
+.pl-logo{font-family:'Fraunces',serif;font-size:44px;font-weight:900;letter-spacing:2px;animation:plGlow 1.2s ease infinite alternate}
+.pl-logo span{color:var(--accent)}
+@keyframes plGlow{from{text-shadow:0 0 0 rgba(245,158,11,0)}to{text-shadow:0 0 34px rgba(245,158,11,.55)}}
+.pl-bar{width:180px;height:3px;background:#2a2a2a;border-radius:4px;overflow:hidden}
+.pl-bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px;animation:plSlide 1s ease-in-out infinite}
+@keyframes plSlide{0%{transform:translateX(-100%)}100%{transform:translateX(450%)}}
+.pl-tag{font-size:12px;letter-spacing:4px;color:var(--muted);text-transform:uppercase}
+
+/* ---------- Toast ---------- */
+#toasts{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:1900;display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:none;width:min(92vw,420px)}
+.toast{background:#202020;border:1px solid var(--line);border-left:3px solid var(--accent);padding:13px 18px;border-radius:14px;font-size:14px;box-shadow:var(--shadow);animation:tIn .35s cubic-bezier(.2,.9,.3,1.3);max-width:100%}
+.toast.err{border-left-color:var(--red)}
+.toast.ok{border-left-color:var(--green)}
+.toast b{color:var(--accent)}
+@keyframes tIn{from{opacity:0;transform:translateY(18px) scale(.95)}}
+.toast.out{animation:tOut .3s forwards}
+@keyframes tOut{to{opacity:0;transform:translateY(10px)}}
+
+/* ---------- Nav ---------- */
+nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:16px 5vw;display:flex;align-items:center;justify-content:space-between;transition:.35s}
+nav.scrolled{background:rgba(17,17,17,.78);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);padding:10px 5vw}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer}
+.logo-mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-family:'Fraunces',serif;font-weight:900;font-size:20px;color:#111;box-shadow:0 6px 18px rgba(245,158,11,.4)}
+.logo-txt{font-family:'Fraunces',serif;font-weight:900;font-size:21px;letter-spacing:1.5px;line-height:1}
+.logo-txt small{display:block;font-family:'Outfit';font-weight:400;font-size:9.5px;letter-spacing:3.5px;color:var(--muted);margin-top:3px}
+.nav-links{display:flex;gap:30px;align-items:center}
+.nav-links a{font-size:14.5px;color:#d4d4d4;position:relative;padding:4px 0;transition:.25s}
+.nav-links a:hover{color:var(--accent)}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:-2px;width:0;height:2px;background:var(--accent);border-radius:2px;transition:.3s}
+.nav-links a:hover::after{width:100%}
+.nav-acts{display:flex;gap:12px;align-items:center}
+.icon-btn{position:relative;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);display:grid;place-items:center;transition:.25s;color:#eee}
+.icon-btn:hover{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.5);transform:translateY(-2px)}
+.icon-btn svg{width:20px;height:20px}
+.badge-count{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:#111;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px;transition:transform .2s}
+.badge-count.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.45)}}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:100px;font-weight:600;font-size:15px;transition:.3s;letter-spacing:.3px}
+.btn-acc{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#111;box-shadow:0 8px 24px rgba(245,158,11,.35)}
+.btn-acc:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(245,158,11,.5)}
+.btn-ghost{background:rgba(255,255,255,.07);border:1px solid var(--line);color:#fff;backdrop-filter:blur(8px)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-3px)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.hamburger{display:none}
+#mobileMenu{display:none}
+
+/* ---------- Hero ---------- */
+header{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding:120px 5vw 80px}
+.hero-bg{position:absolute;inset:0;background:url('1_Delicious_Indian_Food_Displayed_on.jpg') center/cover;opacity:.32}
+.hero-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 25% 45%,transparent 0%,rgba(17,17,17,.72) 55%,var(--bg) 100%),linear-gradient(to top,var(--bg) 4%,transparent 40%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.28;animation:blob 14s ease-in-out infinite alternate}
+.blob.b1{width:480px;height:480px;background:var(--accent);top:-140px;right:-100px}
+.blob.b2{width:380px;height:380px;background:#B45309;bottom:-120px;left:30%;animation-delay:-6s}
+@keyframes blob{to{transform:translate(40px,50px) scale(1.15)}}
+.hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;gap:5vw;align-items:center;width:100%;max-width:1300px;margin:0 auto}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:100px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);color:var(--accent);font-size:13px;letter-spacing:1px;margin-bottom:22px}
+.hero-eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.hero h1{font-size:clamp(42px,5.6vw,76px);font-weight:900;line-height:1.06;letter-spacing:-.5px}
+.hero h1 em{font-style:normal;color:var(--accent);position:relative}
+.hero h1 em::after{content:'';position:absolute;left:0;right:0;bottom:6px;height:12px;background:rgba(245,158,11,.22);z-index:-1;border-radius:4px}
+.hero p{margin:22px 0 34px;color:#c9c9c9;font-size:17px;line-height:1.75;max-width:520px;font-weight:300}
+.hero p b{color:var(--cream);font-weight:600}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+.hero-stats{display:flex;gap:36px;margin-top:46px}
+.hero-stats div b{font-family:'Fraunces',serif;font-size:26px;color:var(--cream)}
+.hero-stats div span{display:block;font-size:12px;color:var(--muted);letter-spacing:1px;margin-top:4px;text-transform:uppercase}
+.hero-visual{position:relative;height:520px}
+.dish-card{position:absolute;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.14);animation:float 6s ease-in-out infinite}
+.dish-card img{width:100%;height:100%;object-fit:cover}
+.dish-card .dc-tag{position:absolute;bottom:12px;left:12px;right:12px;background:rgba(17,17,17,.72);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:9px 14px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.dish-card .dc-tag b{font-family:'Fraunces',serif;font-size:15px}
+.dish-card .dc-tag span{color:var(--accent);font-weight:700}
+.dc1{width:270px;height:340px;top:0;right:8%;animation-delay:0s}
+.dc2{width:220px;height:240px;top:190px;left:4%;animation-delay:-2s}
+.dc3{width:200px;height:210px;bottom:-10px;right:0;animation-delay:-4s}
+@keyframes float{50%{transform:translateY(-16px)}}
+.steam{position:absolute;top:-26px;left:50%;transform:translateX(-50%);width:60px;height:50px;pointer-events:none}
+.steam i{position:absolute;bottom:0;width:8px;height:8px;border-radius:50%;background:rgba(255,247,232,.5);filter:blur(3px);animation:steamUp 2.6s infinite}
+.steam i:nth-child(2){left:18px;animation-delay:.7s}
+.steam i:nth-child(3){left:36px;animation-delay:1.3s}
+@keyframes steamUp{0%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:.8}100%{transform:translateY(-46px) scale(1.5);opacity:0}}
+.scroll-hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:11px;letter-spacing:3px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:3}
+.scroll-hint i{width:1px;height:36px;background:linear-gradient(var(--accent),transparent);animation:drip 1.8s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ---------- Marquee ---------- */
+.marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2);padding:16px 0}
+.marquee-track{display:flex;gap:52px;width:max-content;animation:mq 26s linear infinite}
+.marquee-track span{font-family:'Fraunces',serif;font-size:16px;letter-spacing:3px;color:#7d7d7d;white-space:nowrap;display:flex;align-items:center;gap:52px}
+.marquee-track span::after{content:'✦';color:var(--accent);font-size:13px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ---------- Sections ---------- */
+section{padding:96px 5vw;max-width:1300px;margin:0 auto}
+.sec-head{text-align:center;margin-bottom:54px}
+.sec-head .kicker{color:var(--accent);font-size:13px;letter-spacing:4px;text-transform:uppercase;font-weight:600}
+.sec-head h2{font-size:clamp(30px,3.6vw,46px);font-weight:900;margin-top:10px}
+.sec-head h2 em{font-style:normal;color:var(--accent)}
+.sec-head p{color:var(--muted);margin-top:12px;font-weight:300}
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- Category cards ---------- */
+.cat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px}
+.cat-card{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:22px 12px 18px;text-align:center;cursor:pointer;transition:.3s;position:relative;overflow:hidden}
+.cat-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% -20%,rgba(245,158,11,.16),transparent 65%);opacity:0;transition:.3s}
+.cat-card:hover::before,.cat-card.active::before{opacity:1}
+.cat-card:hover,.cat-card.active{transform:translateY(-6px);border-color:rgba(245,158,11,.55)}
+.cat-card.active{box-shadow:0 12px 30px rgba(245,158,11,.14)}
+.cat-card svg{width:34px;height:34px;color:var(--accent);margin:0 auto 10px}
+.cat-card b{font-size:13.5px;font-weight:600;display:block}
+.cat-card small{color:var(--muted);font-size:11px}
+
+/* ---------- Menu toolbar ---------- */
+.menu-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:26px;position:sticky;top:64px;z-index:50;background:rgba(17,17,17,.9);backdrop-filter:blur(14px);padding:14px;border-radius:20px;border:1px solid var(--line)}
+.search-box{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:100px;padding:11px 18px;transition:.25s}
+.search-box:focus-within{border-color:var(--accent)}
+.search-box svg{width:17px;height:17px;color:var(--muted);flex:none}
+.search-box input{background:none;border:none;outline:none;color:#fff;font-size:14.5px;width:100%}
+.tool-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill-scroll{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;margin-bottom:24px;scrollbar-width:none}
+.pill-scroll::-webkit-scrollbar{display:none}
+.pill{flex:none;padding:10px 20px;border-radius:100px;background:var(--bg2);border:1px solid var(--line);font-size:13.5px;color:#cfcfcf;transition:.25s;white-space:nowrap}
+.pill:hover{border-color:var(--accent);color:var(--accent)}
+.pill.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#111;font-weight:700;border-color:transparent}
+.switch{display:flex;align-items:center;gap:9px;font-size:13.5px;color:#cfcfcf;cursor:pointer;user-select:none}
+.switch i{width:42px;height:23px;border-radius:100px;background:#333;position:relative;transition:.25s}
+.switch i::after{content:'';position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#888;transition:.25s}
+.switch.on i{background:rgba(34,197,94,.35)}
+.switch.on i::after{left:22px;background:var(--green)}
+select.dark{background:var(--bg2);border:1px solid var(--line);color:#eee;border-radius:100px;padding:10px 16px;font-size:13.5px;outline:none}
+
+/* ---------- Dish cards ---------- */
+.dish-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+.dish{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:.35s;display:flex;flex-direction:column;position:relative}
+.dish:hover{transform:translateY(-8px);border-color:rgba(245,158,11,.45);box-shadow:0 24px 50px rgba(0,0,0,.5)}
+.dish-img{position:relative;height:185px;overflow:hidden}
+.dish-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.dish:hover .dish-img img{transform:scale(1.09)}
+.dish-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(27,27,27,.85),transparent 55%)}
+.veg-dot{position:absolute;top:12px;left:12px;width:20px;height:20px;border-radius:6px;background:rgba(17,17,17,.8);backdrop-filter:blur(6px);display:grid;place-items:center;border:1.6px solid}
+.veg-dot.veg{border-color:var(--green)}
+.veg-dot.nonveg{border-color:#EF4444}
+.veg-dot::after{content:'';width:9px;height:9px;border-radius:50%}
+.veg-dot.veg::after{background:var(--green)}
+.veg-dot.nonveg::after{background:#EF4444}
+.dish-badge{position:absolute;top:12px;right:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#111;font-size:10.5px;font-weight:700;letter-spacing:.6px;padding:5px 11px;border-radius:100px;text-transform:uppercase}
+.dish-body{padding:16px 16px 18px;display:flex;flex-direction:column;flex:1}
+.dish-body h3{font-size:17.5px;font-weight:600;font-family:'Outfit'}
+.dish-body .desc{color:var(--muted);font-size:13px;line-height:1.55;margin:7px 0 14px;font-weight:300;flex:1}
+.dish-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.price{font-family:'Fraunces',serif;font-size:20px;font-weight:600;color:var(--cream)}
+.price small{font-size:12px;color:var(--muted);font-family:'Outfit'}
+.price-from{display:block;font-size:10.5px;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;font-weight:500}
+.dish-stock{font-size:10.5px;font-weight:700;letter-spacing:.4px;padding:3px 9px;border-radius:100px;margin-bottom:8px;display:inline-block}
+.dish-stock.low{background:rgba(239,68,68,.14);color:#FCA5A5}
+.dish-stock.zero{background:rgba(239,68,68,.16);color:#FCA5A5}
+.add-btn{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.5);color:var(--accent);font-weight:700;font-size:13.5px;padding:9px 18px;border-radius:100px;transition:.25s}
+.add-btn:hover{background:var(--accent);color:#111}
+.qty{display:flex;align-items:center;gap:0;border:1px solid rgba(245,158,11,.55);border-radius:100px;overflow:hidden}
+.qty button{width:32px;height:34px;background:transparent;color:var(--accent);font-size:17px;font-weight:700;transition:.2s}
+.qty button:hover{background:rgba(245,158,11,.15)}
+.qty span{min-width:30px;text-align:center;font-weight:700;font-size:14px}
+.dish.na{opacity:.55}
+.dish.na .dish-img img{filter:grayscale(.8)}
+.na-tag{position:absolute;bottom:12px;left:12px;background:rgba(239,68,68,.9);color:#fff;font-size:11px;font-weight:700;padding:5px 12px;border-radius:100px;letter-spacing:.5px}
+.empty-state{text-align:center;padding:70px 20px;color:var(--muted)}
+.empty-state svg{width:52px;height:52px;margin:0 auto 16px;color:#444}
+
+/* ---------- Why us ---------- */
+.why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.why-card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:30px 24px;transition:.3s;position:relative;overflow:hidden}
+.why-card:hover{transform:translateY(-6px);border-color:rgba(245,158,11,.4)}
+.why-card .ic{width:52px;height:52px;border-radius:16px;background:rgba(245,158,11,.13);display:grid;place-items:center;margin-bottom:18px}
+.why-card .ic svg{width:25px;height:25px;color:var(--accent)}
+.why-card b{font-size:17px;display:block;margin-bottom:8px}
+.why-card p{color:var(--muted);font-size:13.5px;line-height:1.6;font-weight:300}
+
+/* ---------- Gallery ---------- */
+.gal{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:170px;gap:14px}
+.gal-item{border-radius:18px;overflow:hidden;cursor:zoom-in;position:relative;border:1px solid var(--line)}
+.gal-item img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.gal-item:hover img{transform:scale(1.07)}
+.gal-item.big{grid-column:span 2;grid-row:span 2}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:1500;display:none;place-items:center;backdrop-filter:blur(8px)}
+#lightbox.open{display:grid}
+#lightbox img{max-width:88vw;max-height:84vh;border-radius:16px;box-shadow:var(--shadow)}
+#lightbox .lb-x{position:absolute;top:22px;right:26px;font-size:30px;color:#fff;background:none;cursor:pointer}
+
+/* ---------- Testimonials ---------- */
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.testi{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:28px;transition:.3s}
+.testi:hover{transform:translateY(-5px);border-color:rgba(245,158,11,.35)}
+.stars{color:var(--accent);letter-spacing:3px;font-size:14px;margin-bottom:14px}
+.testi p{color:#cfcfcf;font-size:14.5px;line-height:1.7;font-weight:300;font-style:italic}
+.testi-who{display:flex;align-items:center;gap:12px;margin-top:20px}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#111;font-weight:800;display:grid;place-items:center;font-size:16px}
+.testi-who b{font-size:14.5px;display:block}
+.testi-who small{color:var(--muted);font-size:12px}
+
+/* ---------- Contact ---------- */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:stretch}
+.contact-card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:36px}
+.c-row{display:flex;gap:16px;align-items:flex-start;margin-bottom:24px}
+.c-row .ic{width:46px;height:46px;flex:none;border-radius:14px;background:rgba(245,158,11,.13);display:grid;place-items:center}
+.c-row .ic svg{width:21px;height:21px;color:var(--accent)}
+.c-row b{display:block;font-size:15px;margin-bottom:3px}
+.c-row span{color:var(--muted);font-size:13.5px;line-height:1.55;font-weight:300}
+.map-wrap{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);min-height:380px;position:relative;background:var(--bg2)}
+.map-wrap #contactMap{width:100%;height:100%;min-height:380px;filter:grayscale(.35) contrast(1.05)}
+.map-wrap .map-fallback{display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--muted);font-size:13.5px;line-height:1.7;min-height:380px}
+.map-badge{position:absolute;bottom:14px;left:14px;right:14px;z-index:5;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:rgba(17,17,17,.88);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:12.5px;color:#cfcfcf}
+.map-badge b{color:var(--accent)}
+.loc-badge{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:8px 12px;border-radius:10px;font-size:12px;line-height:1.5}
+.loc-badge.ok{background:rgba(34,197,94,.09);border:1px solid rgba(34,197,94,.4);color:#B9F6CA}
+.loc-badge.bad{background:rgba(239,68,68,.09);border:1px solid rgba(239,68,68,.45);color:#FECACA}
+.loc-badge svg{width:14px;height:14px;flex:none}
+.loc-badge code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--cream);background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
+#mapModal .modal-card{width:min(960px,100%)}
+.map-canvas{width:100%;height:min(56vh,440px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg2);position:relative}
+.map-canvas #pickMap{width:100%;height:100%}
+.map-canvas .map-fallback{min-height:100%}
+
+/* ---------- Footer ---------- */
+footer{border-top:1px solid var(--line);background:var(--bg2);padding:60px 5vw 30px}
+.foot-grid{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:36px}
+footer h4{font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--cream);margin-bottom:18px}
+footer a{display:block;color:var(--muted);font-size:14px;margin-bottom:11px;transition:.2s;font-weight:300}
+footer a:hover{color:var(--accent)}
+.foot-bottom{max-width:1300px;margin:44px auto 0;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:#666;font-size:12.5px}
+
+/* ---------- Drawer (cart / profile) ---------- */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(4px);z-index:1000;opacity:0;visibility:hidden;transition:.35s}
+.overlay.open{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:#151515;border-left:1px solid var(--line);z-index:1100;transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer-head{padding:22px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.drawer-head h3{font-size:21px;font-weight:900}
+.drawer-head small{color:var(--muted);font-size:12.5px;display:block;margin-top:3px;font-family:'Outfit';font-weight:300}
+.x-btn{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:#ccc;font-size:17px;transition:.2s}
+.x-btn:hover{background:var(--red);border-color:var(--red);color:#fff}
+.drawer-body{flex:1;overflow-y:auto;padding:20px 24px}
+.cart-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.cart-item img{width:70px;height:70px;border-radius:14px;object-fit:cover;flex:none}
+.ci-info{flex:1;min-width:0}
+.ci-info b{font-size:14.5px;display:block}
+.ci-info small{color:var(--muted);font-size:12px}
+.ci-right{text-align:right}
+.ci-right .price{font-size:16px}
+.ci-del{background:none;color:#777;font-size:11.5px;margin-top:8px;text-decoration:underline}
+.ci-del:hover{color:var(--red)}
+.drawer-foot{padding:20px 24px;border-top:1px solid var(--line);background:#181818}
+.sum-row{display:flex;justify-content:space-between;font-size:14px;color:#cfcfcf;margin-bottom:9px;font-weight:300}
+.sum-row.total{font-size:18px;color:#fff;font-weight:700;margin-top:13px;padding-top:13px;border-top:1px dashed var(--line)}
+.sum-row.total .price{color:var(--accent)}
+.free-note{text-align:center;font-size:12px;color:var(--green);margin:8px 0}
+.w-full{width:100%;justify-content:center}
+
+/* ---------- Modals ---------- */
+.modal{position:fixed;inset:0;z-index:1200;display:none;place-items:center;padding:18px}
+.modal.open{display:grid}
+.modal-card{width:min(460px,100%);max-height:92vh;overflow-y:auto;background:#191919;border:1px solid var(--line);border-radius:26px;padding:34px 30px;position:relative;animation:mIn .4s cubic-bezier(.2,.9,.3,1.15);box-shadow:var(--shadow)}
+@keyframes mIn{from{opacity:0;transform:translateY(34px) scale(.96)}}
+.modal-card h3{font-size:24px;font-weight:900}
+.modal-card .sub{color:var(--muted);font-size:13.5px;margin:8px 0 22px;font-weight:300;line-height:1.6}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:12.5px;color:var(--muted);letter-spacing:.6px;margin-bottom:7px;text-transform:uppercase}
+.field input,.field select,.field textarea{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:13px 16px;color:#fff;font-size:14.5px;outline:none;transition:.25s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,158,11,.14)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.phone-wrap{display:flex;gap:10px}
+.cc{flex:none;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:13px 14px;color:var(--accent);font-weight:700;font-size:14.5px}
+.otp-boxes{display:flex;gap:10px;justify-content:space-between;margin:6px 0 4px}
+.otp-boxes input{width:56px;height:60px;text-align:center;font-size:24px;font-weight:800;background:var(--bg2);border:1px solid var(--line);border-radius:14px;color:#fff;outline:none;transition:.2s}
+.otp-boxes input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,158,11,.16)}
+.demo-otp{margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(245,158,11,.09);border:1px dashed rgba(245,158,11,.5);font-size:13px;color:var(--cream);line-height:1.55}
+.demo-otp b{color:var(--accent);font-size:16px;letter-spacing:3px}
+.resend{font-size:13px;color:var(--muted);text-align:center;margin-top:16px}
+.resend button{background:none;color:var(--accent);font-weight:600;text-decoration:underline}
+.resend button[disabled]{color:#555;text-decoration:none;cursor:default}
+.pay-opts{display:flex;flex-direction:column;gap:10px;margin:6px 0 4px}
+.pay-opt{display:flex;align-items:center;gap:13px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;cursor:pointer;transition:.2s;background:var(--bg2)}
+.pay-opt.sel{border-color:var(--accent);background:rgba(245,158,11,.07)}
+.pay-opt .radio{width:19px;height:19px;border-radius:50%;border:2px solid #555;position:relative;flex:none}
+.pay-opt.sel .radio{border-color:var(--accent)}
+.pay-opt.sel .radio::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
+.pay-opt b{font-size:14.5px}
+.pay-opt small{display:block;color:var(--muted);font-size:12px;font-weight:300}
+.dist-box{margin:14px 0;padding:14px 16px;border-radius:14px;font-size:14px;display:none;line-height:1.6}
+.dist-box.ok{display:block;background:rgba(34,197,94,.09);border:1px solid rgba(34,197,94,.4);color:#B9F6CA}
+.dist-box.bad{display:block;background:rgba(239,68,68,.09);border:1px solid rgba(239,68,68,.45);color:#FECACA}
+.saved-addr{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.saved-addr .chip{padding:9px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:12.5px;cursor:pointer;transition:.2s}
+.saved-addr .chip:hover{border-color:var(--accent)}
+
+/* ---------- Success ---------- */
+.success-card{text-align:center}
+.success-ic{width:92px;height:92px;border-radius:50%;background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.45);display:grid;place-items:center;margin:0 auto 22px;animation:pop .5s cubic-bezier(.2,.9,.3,1.4)}
+.success-ic svg{width:44px;height:44px;color:var(--green)}
+.oid{display:inline-block;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);color:var(--accent);font-weight:800;letter-spacing:1.5px;padding:9px 22px;border-radius:100px;margin:14px 0 20px;font-size:16px}
+
+/* ---------- Timeline ---------- */
+.timeline{margin:20px 0;position:relative;padding-left:8px}
+.tl-step{display:flex;gap:16px;position:relative;padding-bottom:26px}
+.tl-step::before{content:'';position:absolute;left:15px;top:34px;bottom:2px;width:2px;background:#333}
+.tl-step:last-child::before{display:none}
+.tl-step.done::before{background:var(--accent)}
+.tl-dot{width:32px;height:32px;flex:none;border-radius:50%;border:2px solid #444;background:#1d1d1d;display:grid;place-items:center;color:#666;z-index:1}
+.tl-step.done .tl-dot{border-color:var(--accent);background:rgba(245,158,11,.15);color:var(--accent)}
+.tl-step.now .tl-dot{border-color:var(--accent);background:var(--accent);color:#111;animation:pulse 1.5s infinite}
+.tl-dot svg{width:15px;height:15px}
+.tl-step b{font-size:14.5px;display:block}
+.tl-step small{color:var(--muted);font-size:12px;font-weight:300}
+.order-card{border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px;background:var(--bg2)}
+.order-card .oc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.order-card .oc-head b{font-family:'Fraunces',serif;font-size:16px}
+.status-chip{font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:5px 13px;border-radius:100px}
+.st-placed{background:rgba(245,158,11,.14);color:var(--accent)}
+.st-accepted{background:rgba(59,130,246,.15);color:#93C5FD}
+.st-preparing{background:rgba(168,85,247,.15);color:#D8B4FE}
+.st-out{background:rgba(14,165,233,.15);color:#7DD3FC}
+.st-delivered{background:rgba(34,197,94,.15);color:#86EFAC}
+.st-rejected{background:rgba(239,68,68,.15);color:#FCA5A5}
+.oc-items{font-size:13px;color:var(--muted);line-height:1.7;font-weight:300}
+.oc-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:8px}
+
+/* ---------- Profile ---------- */
+.prof-head{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.prof-head .avatar{width:60px;height:60px;font-size:24px}
+.prof-tabs{display:flex;gap:8px;margin-bottom:22px;border-bottom:1px solid var(--line);padding-bottom:0}
+.prof-tabs button{background:none;color:var(--muted);font-size:14px;padding:10px 14px;border-bottom:2px solid transparent;font-weight:500;transition:.2s}
+.prof-tabs button.active{color:var(--accent);border-bottom-color:var(--accent)}
+.addr-card{border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;font-size:13px;color:#cfcfcf;line-height:1.6;position:relative;background:var(--bg2)}
+.addr-card b{color:#fff}
+.mini-btn{background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.45);color:var(--accent);font-size:12px;font-weight:600;padding:7px 14px;border-radius:100px;transition:.2s}
+.mini-btn:hover{background:var(--accent);color:#111}
+.mini-btn.red{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.4);color:#FCA5A5}
+.mini-btn.red:hover{background:var(--red);color:#fff}
+
+/* ---------- Admin ---------- */
+#adminView{position:fixed;inset:0;background:#0e0e0e;z-index:1300;display:none;overflow-y:auto}
+#adminView.open{display:block !important}
+.admin-shell{max-width:1180px;margin:0 auto;padding:26px 4vw 60px}
+.admin-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;flex-wrap:wrap;gap:14px}
+.admin-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.admin-tabs button{padding:11px 20px;border-radius:100px;background:var(--bg2);border:1px solid var(--line);color:#cfcfcf;font-size:13.5px;transition:.2s}
+.admin-tabs button.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#111;font-weight:700;border-color:transparent}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:30px}
+.stat-card{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:22px}
+.stat-card small{color:var(--muted);font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.stat-card b{font-family:'Fraunces',serif;font-size:30px;display:block;margin-top:8px}
+.stat-card.acc b{color:var(--accent)}
+.stat-card.grn b{color:var(--green)}
+.a-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.a-table th{text-align:left;color:var(--muted);font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;padding:12px 10px;border-bottom:1px solid var(--line);font-weight:600}
+.a-table td{padding:13px 10px;border-bottom:1px solid var(--line);color:#d8d8d8;vertical-align:top}
+.a-table tr:hover td{background:rgba(255,255,255,.02)}
+.table-wrap{overflow-x:auto;background:var(--bg2);border:1px solid var(--line);border-radius:18px}
+.a-img{width:52px;height:52px;border-radius:12px;object-fit:cover}
+.admin-form{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:24px;margin-bottom:26px}
+.admin-form h3{font-size:18px;margin-bottom:18px}
+.status-btns{display:flex;gap:6px;flex-wrap:wrap}
+.status-btns button{font-size:11px;padding:6px 11px;border-radius:100px;background:#262626;border:1px solid var(--line);color:#bbb;transition:.2s}
+.status-btns button:hover{border-color:var(--accent);color:var(--accent)}
+.status-btns button.cur{background:var(--accent);color:#111;font-weight:700;border-color:transparent}
+.status-btns button.ok{border-color:rgba(34,197,94,.6);color:#86EFAC}
+.status-btns button.ok:hover{background:var(--green);color:#111;border-color:transparent}
+.admin-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.admin-filter button{padding:8px 15px;border-radius:100px;background:var(--bg2);border:1px solid var(--line);color:#cfcfcf;font-size:12.5px;transition:.2s}
+.admin-filter button.active{background:rgba(245,158,11,.18);border-color:rgba(245,158,11,.55);color:var(--accent);font-weight:600}
+.od-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px;color:#d8d8d8}
+.od-row:last-child{border-bottom:none}
+.od-row span:first-child{color:var(--muted);flex:none}
+.od-row span:last-child{text-align:right;font-weight:500}
+.od-section{margin:18px 0}
+.od-section h4{font-size:14px;margin-bottom:8px;color:var(--cream);letter-spacing:.5px}
+.variant-rows{display:flex;flex-direction:column;gap:8px}
+.variant-row{display:flex;gap:8px;align-items:center}
+.variant-row input{padding:10px 12px !important;font-size:13.5px !important;border-radius:11px !important}
+.variant-row .vlabel{flex:1.3}
+.variant-row .vprice{flex:1}
+.variant-row .vstock{flex:.8}
+.variant-row .vdel{width:34px;height:34px;flex:none;border-radius:10px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);color:#FCA5A5;font-size:15px;line-height:1}
+.variant-row .vdel:hover{background:var(--red);color:#fff}
+.img-drop{position:relative;display:block;border:1.5px dashed rgba(245,158,11,.45);border-radius:16px;padding:14px;cursor:pointer;background:rgba(245,158,11,.05);transition:.2s}
+.img-drop:hover{border-color:var(--accent);background:rgba(245,158,11,.1)}
+.img-drop.over{border-color:var(--accent);background:rgba(245,158,11,.16)}
+.img-drop img{width:100%;max-height:150px;object-fit:cover;border-radius:12px}
+.img-drop small{display:block;color:var(--muted);font-size:11.5px;letter-spacing:.6px;margin-bottom:8px}
+.img-drop b{display:block;font-size:13px;color:var(--accent);margin-bottom:6px}
+
+/* ---------- Variant picker ---------- */
+.vc-btns{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;max-width:150px}
+.opt-btn{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.5);color:var(--accent);font-weight:700;font-size:12.5px;padding:7px 10px;border-radius:100px;transition:.2s;white-space:nowrap}
+.opt-btn:hover{background:var(--accent);color:#111}
+.opt-btn.off{opacity:.4;pointer-events:none;text-decoration:line-through}
+.vp-dish{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.vp-dish img{width:74px;height:74px;border-radius:16px;object-fit:cover;flex:none;border:1px solid var(--line)}
+.vp-dish b{font-size:17px;display:block;line-height:1.3}
+.vp-dish small{color:var(--muted);font-size:12.5px;font-weight:300}
+.vp-opts{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.vp-opt{display:flex;align-items:center;gap:13px;padding:13px 16px;border:1px solid var(--line);border-radius:16px;cursor:pointer;transition:.2s;background:var(--bg2)}
+.vp-opt:hover{border-color:rgba(245,158,11,.5)}
+.vp-opt.sel{border-color:var(--accent);background:rgba(245,158,11,.07)}
+.vp-opt .radio{width:19px;height:19px;border-radius:50%;border:2px solid #555;position:relative;flex:none}
+.vp-opt.sel .radio{border-color:var(--accent)}
+.vp-opt.sel .radio::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
+.vp-opt.off{opacity:.45;pointer-events:none}
+.vp-opt b{font-size:14.5px;display:block}
+.vp-opt small{color:var(--muted);font-size:11.5px;font-weight:300}
+.vp-opt .vp-price{margin-left:auto;font-family:'Fraunces',serif;font-size:17px;font-weight:600;color:var(--cream);white-space:nowrap}
+.vp-qty{display:flex;align-items:center;justify-content:space-between;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:8px 10px;margin-bottom:16px}
+.vp-qty>span{font-size:13px;color:var(--muted);padding-left:6px}
+.vp-qty .qty{border-color:rgba(245,158,11,.55)}
+.ci-variant{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);background:rgba(245,158,11,.12);border-radius:6px;padding:1px 7px;margin-top:3px}
+.admin-login{text-align:center;padding-top:16vh}
+.admin-login .modal-card{margin:0 auto}
+.auth-admin-foot{margin-top:24px;padding-top:18px;border-top:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.auth-admin-foot button{display:inline-flex;align-items:center;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);color:var(--accent);font-weight:700;font-size:12.5px;padding:8px 14px;border-radius:100px;transition:.2s}
+.auth-admin-foot button:hover{background:var(--accent);color:#111}
+#logoutBtn:hover{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.55);color:#FCA5A5}
+.prof-logout{margin-top:16px}
+.admin-top .btn{padding:10px 18px}
+
+/* ---------- Misc ---------- */
+#waFloat{position:fixed;bottom:24px;right:24px;z-index:950;width:56px;height:56px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 30px rgba(37,211,102,.4);transition:.3s}
+#waFloat:hover{transform:scale(1.1)}
+#waFloat svg{width:28px;height:28px;fill:#fff}
+.verify-banner{max-width:1300px;margin:0 auto;padding:0 5vw}
+.verify-banner .vb{background:rgba(245,158,11,.07);border:1px dashed rgba(245,158,11,.45);border-radius:16px;padding:13px 18px;font-size:13px;color:var(--cream);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.verify-banner .vb button{background:none;color:var(--accent);font-weight:700;font-size:12.5px;letter-spacing:1px}
+.closed-note{text-align:center;padding:10px 5vw;color:var(--red);font-size:13.5px}
+
+/* ---------- Responsive ---------- */
+@media(max-width:1024px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero-visual{height:420px;margin-top:20px}
+  .dc1{right:0}.dc2{left:0}
+  .gal{grid-template-columns:repeat(2,1fr)}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .contact-grid{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .nav-links{display:none}
+  .hamburger{display:grid}
+  #mobileMenu{display:block;position:fixed;top:66px;left:12px;right:12px;background:rgba(20,20,20,.97);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:20px;padding:12px;z-index:899;transform:translateY(-12px);opacity:0;pointer-events:none;transition:.3s}
+  #mobileMenu.open{transform:none;opacity:1;pointer-events:auto}
+  #mobileMenu a{display:block;padding:13px 16px;border-radius:12px;color:#ddd;font-size:15px}
+  #mobileMenu a:hover{background:rgba(245,158,11,.1);color:var(--accent)}
+  .hero{padding-top:110px}
+  .hero-stats{gap:22px}
+  .hero-visual{height:380px}
+  .dc1{width:210px;height:270px}.dc2{width:170px;height:180px;top:150px}.dc3{width:150px;height:150px}
+  section{padding:70px 5vw}
+  .menu-tools{top:56px}
+  .otp-boxes input{width:48px;height:54px}
+  .foot-grid{grid-template-columns:1fr}
+  .field-row{grid-template-columns:1fr}
+  .hero h1{font-size:40px}
+  .vc-btns{flex-direction:column;align-items:stretch}
+}
+#variantModal .modal-card{width:min(420px,100%)}
+</style>
+</head>
+<body>
+
+<div id="preloader"><div class="pl-logo">TIME<span>PASS</span></div><div class="pl-bar"><i></i></div><div class="pl-tag">Firing up the tandoor…</div></div>
+<div id="toasts"></div>
+
+<nav id="mainNav">
+  <div class="logo" onclick="scrollTo({top:0,behavior:'smooth'})">
+    <div class="logo-mark">TP</div>
+    <div class="logo-txt">TIME PASS<small>SINGHPORA · PATTAN</small></div>
+  </div>
+  <div class="nav-links">
+    <a href="#home">Home</a><a href="#menu">Menu</a><a href="#about">About Us</a><a href="#contact">Contact</a>
+  </div>
+  <div class="nav-acts">
+    <button class="icon-btn" onclick="openCart()" title="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="badge-count" id="cartCount" style="display:none">0</span></button>
+    <button class="icon-btn" id="profileBtn" onclick="openProfile()" title="Profile" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
+    <button class="icon-btn" id="logoutBtn" onclick="logout()" title="Logout" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
+    <button class="btn btn-acc" id="loginBtn" onclick="openAuth()" style="padding:11px 22px">Login</button>
+    <button class="icon-btn hamburger" onclick="document.getElementById('mobileMenu').classList.toggle('open')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+  </div>
+</nav>
+<div id="mobileMenu">
+  <a href="#home" onclick="closeMM()">Home</a><a href="#menu" onclick="closeMM()">Menu</a><a href="#about" onclick="closeMM()">About Us</a><a href="#contact" onclick="closeMM()">Contact</a>
+  <a href="javascript:logout()" id="mmLogout" style="display:none;color:#FCA5A5" target="_self">Logout</a>
+</div>
+
+<header id="home">
+  <div class="hero-bg"></div><div class="blob b1"></div><div class="blob b2"></div>
+  <div class="hero-grid">
+    <div class="hero">
+      <div class="hero-eyebrow reveal in"><span class="dot"></span> OPEN DAILY · 11 AM – 11 PM · SINGHPORA PATTAN</div>
+      <h1 class="reveal in">Good Food.<br>Great Times.<br>Always <em>TIME&nbsp;PASS</em>.</h1>
+      <p class="reveal in">From smoky Kashmiri tandoor to midnight momos — <b>TIME PASS Restaurant</b> serves Singhpora Pattan's favourite plates, delivered hot to your door within <b>25 KM</b>.</p>
+      <div class="hero-cta reveal in">
+        <button class="btn btn-acc" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Explore Menu
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+        <button class="btn btn-ghost" onclick="startOrderNow()">Order Now</button>
+      </div>
+      <div class="hero-stats reveal in">
+        <div><b>40+</b><span>Dishes</span></div>
+        <div><b>25 KM</b><span>Delivery</span></div>
+        <div><b>4.6★</b><span>Rated</span></div>
+        <div><b>30 min</b><span>Avg. delivery</span></div>
+      </div>
+    </div>
+    <div class="hero-visual reveal in">
+      <div class="dish-card dc1"><div class="steam"><i></i><i></i><i></i></div><img src="05_chicken_tikka.jpg" alt="Chicken Tikka"><div class="dc-tag"><b>Chicken Tikka</b><span>₹220</span></div></div>
+      <div class="dish-card dc2"><img src="26_chicken_biryani.jpg" alt="Chicken Biryani"><div class="dc-tag"><b>Biryani</b><span>₹200</span></div></div>
+      <div class="dish-card dc3"><img src="01_mutton_rogan_josh.jpg" alt="Rogan Josh"><div class="dc-tag"><b>Rogan Josh</b><span>₹320</span></div></div>
+    </div>
+  </div>
+  <div class="scroll-hint">SCROLL<i></i></div>
+</header>
+
+<div class="marquee"><div class="marquee-track" id="mqTrack">
+  <span>KASHMIRI SPECIALS</span><span>TANDOOR FRESH</span><span>STEAMED MOMOS</span><span>CHINESE WOK</span><span>SAMOVAR KAHWA</span><span>DUM BIRYANI</span><span>SOUTH INDIAN</span><span>HOT & FRESH IN 30 MIN</span>
+</div></div>
+
+<section id="categories" style="padding-top:70px">
+  <div class="sec-head reveal"><span class="kicker">Craving something?</span><h2>Browse by <em>Category</em></h2></div>
+  <div class="cat-row reveal" id="catRow"></div>
+</section>
+
+<section id="popular" style="padding-top:0">
+  <div class="sec-head reveal"><span class="kicker">Loved by Pattan</span><h2>Popular <em>Dishes</em></h2><p>The plates our regulars can't stop ordering.</p></div>
+  <div class="dish-grid reveal" id="popularGrid"></div>
+</section>
+
+<section id="menu" style="padding-top:40px">
+  <div class="sec-head reveal"><span class="kicker">The full spread</span><h2>Our <em>Menu</em></h2></div>
+  <div class="verify-banner" style="margin-bottom:18px"><div class="vb" id="verifyBanner">
+    <span><b style="color:var(--accent)">Note:</b> Live Justdial menu was unreachable while building — prices below are starter placeholders. Owner can verify &amp; edit everything from the Admin panel.</span>
+    <button onclick="document.getElementById('verifyBanner').parentElement.style.display='none'">GOT IT</button>
+  </div></div>
+  <div class="menu-tools reveal">
+    <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="menuSearch" placeholder="Search dishes — rogan josh, momos, biryani…" oninput="renderMenu()"></div>
+    <div class="tool-right">
+      <div class="switch" id="vegSwitch" onclick="toggleVeg()"><i></i> Veg only</div>
+      <select class="dark" id="sortSel" onchange="renderMenu()"><option value="pop">Sort: Popular</option><option value="lo">Price: Low → High</option><option value="hi">Price: High → Low</option><option value="az">Name: A → Z</option></select>
+    </div>
+  </div>
+  <div class="pill-scroll" id="pillScroll"></div>
+  <div class="dish-grid" id="menuGrid"></div>
+</section>
+
+<section id="about" style="padding-top:30px">
+  <div class="sec-head reveal"><span class="kicker">Why TIME PASS</span><h2>Cooked with <em>Kashmiri dil</em></h2></div>
+  <div class="why-grid reveal">
+    <div class="why-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div><b>Charcoal Tandoor</b><p>Everything tandoori is fired on real charcoal, the way Kashmiri streets love it.</p></div>
+    <div class="why-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div><b>25 KM Delivery Zone</b><p>Hot food, honestly delivered. We deliver within 25 KM of Singhpora Pattan — no cold surprises.</p></div>
+    <div class="why-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div><b>Fresh, Always</b><p>Marinated fresh every morning. No shortcuts, no stale gravies, ever.</p></div>
+    <div class="why-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><b>Open Till 11 PM</b><p>Late-night biryani cravings? We're firing the kitchen till 11 PM, every day.</p></div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="sec-head reveal"><span class="kicker">The vibe</span><h2>From our <em>Gallery</em></h2></div>
+  <div class="gal reveal">
+    <div class="gal-item big" onclick="lightbox('1_Delicious_Indian_Food_Displayed_on.jpg')"><img src="1_Delicious_Indian_Food_Displayed_on.jpg" alt="Food spread" loading="lazy"></div>
+    <div class="gal-item" onclick="lightbox('07_chicken_seekh_kebab.jpg')"><img src="07_chicken_seekh_kebab.jpg" alt="Seekh kebabs" loading="lazy"></div>
+    <div class="gal-item" onclick="lightbox('2_Restaurant_Lighting_Why_Warm_Light.jpg')"><img src="2_Restaurant_Lighting_Why_Warm_Light.jpg" alt="Restaurant interior" loading="lazy"></div>
+    <div class="gal-item" onclick="lightbox('30_kashmiri_kahwa.jpg')"><img src="30_kashmiri_kahwa.jpg" alt="Kashmiri kahwa samovar" loading="lazy"></div>
+    <div class="gal-item" onclick="lightbox('10_chilli_chicken.jpg')"><img src="10_chilli_chicken.jpg" alt="Chilli chicken" loading="lazy"></div>
+    <div class="gal-item" onclick="lightbox('15_chicken_momos.jpg')"><img src="15_chicken_momos.jpg" alt="Momos" loading="lazy"></div>
+    <div class="gal-item" onclick="lightbox('2_Restaurant_Lighting_Why_Warm_Light.jpg')"><img src="2_Restaurant_Lighting_Why_Warm_Light.jpg" alt="Dining hall" loading="lazy"></div>
+  </div>
+</section>
+
+<section id="testimonials">
+  <div class="sec-head reveal"><span class="kicker">Word on the street</span><h2>Pattan <em>approves</em></h2></div>
+  <div class="testi-grid reveal">
+    <div class="testi"><div class="stars">★★★★★</div><p>"Best chicken biryani this side of Baramulla. Delivered hot in 25 minutes, even in snow season."</p><div class="testi-who"><div class="avatar">AR</div><div><b>Aaqib Rashid</b><small>Singhpora Pattan</small></div></div></div>
+    <div class="testi"><div class="stars">★★★★★</div><p>"Their Kashmiri kahwa after dinner is a ritual for our family now. The rogan josh tastes like a proper wazwan."</p><div class="testi-who"><div class="avatar">FN</div><div><b>Faheema Nabi</b><small>Pattan</small></div></div></div>
+    <div class="testi"><div class="stars">★★★★☆</div><p>"Late-night momos and chilli chicken — TIME PASS is literally our time pass after 10 PM. Highly recommended."</p><div class="testi-who"><div class="avatar">MK</div><div><b>Mehraj Khan</b><small>Bulgham</small></div></div></div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="sec-head reveal"><span class="kicker">Find us</span><h2>Visit or <em>call</em></h2></div>
+  <div class="contact-grid reveal">
+    <div class="contact-card">
+      <div class="c-row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div><div><b>Address</b><span id="footAddr">Near Bulgham Chowk, Singhpora Pattan,<br>Baramulla, Jammu &amp; Kashmir 193121</span></div></div>
+      <div class="c-row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div><div><b>Call / WhatsApp</b><span id="footPhone">070062 32101</span></div></div>
+      <div class="c-row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><b>Hours</b><span>Open daily · 11:00 AM – 11:00 PM<br>Delivery within <span id="radiusFoot">25</span> KM radius</span></div></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
+        <button class="btn btn-acc" onclick="callRestaurant()">Call Now</button>
+        <button class="btn btn-ghost" onclick="window.open('https://wa.me/917006232101','_blank')">WhatsApp Us</button>
+      </div>
+      <div id="preciseLocBadge" style="margin-top:18px"></div>
+    </div>
+    <div class="map-wrap">
+      <div id="contactMap"><div class="map-fallback">Loading Google Map…</div></div>
+      <div class="map-badge">
+        <span>Pin wrong? Tap the pin in Google Maps.</span>
+        <button class="mini-btn" id="goMyLocBtn" onclick="locateMeOnContactMap()">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>Use my current location
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-grid">
+    <div>
+      <div class="logo" style="margin-bottom:16px"><div class="logo-mark">TP</div><div class="logo-txt">TIME PASS<small>SINGHPORA · PATTAN</small></div></div>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.7;font-weight:300;max-width:300px">Good food, great times. Kashmiri specials, tandoor, Chinese &amp; more — delivered hot within 25 KM of Singhpora Pattan.</p>
+    </div>
+    <div><h4>Explore</h4><a href="#home">Home</a><a href="#menu">Menu</a><a href="#about">About Us</a><a href="#contact">Contact</a></div>
+    <div><h4>Ordering</h4><a href="javascript:openCart()" target="_self">My Cart</a><a href="javascript:openProfile()" target="_self">My Orders</a><a href="javascript:startOrderNow()" target="_self">Order Now</a><a href="javascript:openAdmin()" target="_self">Admin Login</a></div>
+    <div><h4>Contact</h4><a href="tel:+917006232101">070062 32101</a><a>Near Bulgham Chowk, Singhpora Pattan, Baramulla 193121</a><a>Open daily 11 AM – 11 PM</a></div>
+  </div>
+  <div class="foot-bottom"><span>© 2026 TIME PASS Restaurant. All rights reserved.</span><span>Made with ❤ in Kashmir</span></div>
+</footer>
+
+<!-- Cart drawer -->
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+<aside class="drawer" id="cartDrawer">
+  <div class="drawer-head"><div><h3>Your Cart</h3><small id="cartSub">0 items</small></div><button class="x-btn" onclick="closeAll()">✕</button></div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot" id="cartFoot"></div>
+</aside>
+
+<!-- Profile drawer -->
+<aside class="drawer" id="profileDrawer">
+  <div class="drawer-head"><div><h3>My Profile</h3><small id="profPhone"></small></div><button class="x-btn" onclick="closeAll()">✕</button></div>
+  <div class="drawer-body" id="profileBody"></div>
+</aside>
+
+<!-- Auth modal -->
+<div class="modal" id="authModal"><div class="modal-card">
+  <button class="x-btn" style="position:absolute;top:16px;right:16px" onclick="closeAll()">✕</button>
+  <div id="authStep1">
+    <h3>Login / Sign up</h3><p class="sub">Enter your mobile number. We'll send a One-Time Password to verify it's you.</p>
+    <div class="field"><label>Mobile Number</label><div class="phone-wrap"><span class="cc">+91</span><input id="phoneInput" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number" oninput="this.value=this.value.replace(/\D/g,'')"></div></div>
+    <button class="btn btn-acc w-full" onclick="sendOTP()">Send OTP</button>
+  </div>
+  <div id="authStep2" style="display:none">
+    <h3>Verify OTP</h3><p class="sub">Enter the 4-digit code sent to <b id="otpPhone" style="color:var(--accent)"></b></p>
+    <div class="demo-otp">📱 <b>Demo gateway active</b> — no SMS is actually sent in this preview. Your OTP is <b id="demoOtp"></b><br><small style="color:var(--muted)">Connect Firebase Phone Auth keys to send real SMS (see Admin → Settings).</small></div>
+    <div class="otp-boxes"><input maxlength="1" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');otpAutoNext(this,0)"><input maxlength="1" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');otpAutoNext(this,1)"><input maxlength="1" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');otpAutoNext(this,2)"><input maxlength="1" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');otpAutoNext(this,3)"></div>
+    <button class="btn btn-acc w-full" onclick="verifyOTP()">Verify &amp; Continue</button>
+    <p class="resend">Didn't get it? <button id="resendBtn" onclick="sendOTP(true)">Resend OTP</button></p>
+  </div>
+  <div id="authStep3" style="display:none">
+    <h3>Almost done!</h3><p class="sub">Tell us your name so we know who to shout "order's here!" to.</p>
+    <div class="field"><label>Full Name</label><input id="nameInput" placeholder="e.g. Aaqib Rashid"></div>
+    <button class="btn btn-acc w-full" onclick="completeSignup()">Start Ordering</button>
+  </div>
+  <div class="auth-admin-foot" id="authAdminFoot">
+    <span>Restaurant owner / staff?</span>
+    <button type="button" onclick="openAdmin()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Admin Login</button>
+  </div>
+</div></div>
+
+<!-- Checkout modal -->
+<div class="modal" id="checkoutModal"><div class="modal-card" style="width:min(560px,100%)">
+  <button class="x-btn" style="position:absolute;top:16px;right:16px" onclick="closeAll()">✕</button>
+  <h3>Checkout</h3><p class="sub">Confirm your details — we deliver within <b style="color:var(--accent)" id="radiusLbl">25 KM</b> of TIME PASS, Singhpora Pattan.</p>
+  <div class="field-row">
+    <div class="field"><label>Full Name</label><input id="coName" placeholder="Your name"></div>
+    <div class="field"><label>Mobile</label><input id="coPhone" maxlength="10" inputmode="numeric"></div>
+  </div>
+  <div class="field"><label>Saved addresses</label><div class="saved-addr" id="savedAddrChips"></div></div>
+  <div class="field"><label>House / Flat No.</label><input id="coHouse" placeholder="e.g. House 12, 2nd floor"></div>
+  <div class="field-row">
+    <div class="field"><label>Area / Locality</label><input id="coArea" placeholder="e.g. Singhpora"></div>
+    <div class="field"><label>Landmark</label><input id="coLandmark" placeholder="Optional"></div>
+  </div>
+  <div class="field-row">
+    <div class="field"><label>City</label><input id="coCity" value="Pattan"></div>
+    <div class="field"><label>PIN Code</label><input id="coPin" maxlength="6" inputmode="numeric" placeholder="193121"></div>
+  </div>
+  <div class="field"><label>Delivery Instructions (optional)</label><textarea id="coNotes" rows="2" placeholder="e.g. Call on arrival, no onion…"></textarea></div>
+  <button class="btn btn-ghost w-full" onclick="useMyLocation()" id="locBtn">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+    Use my current location</button>
+  <div id="locPrecision" style="margin:-6px 0 12px"></div>
+  <div class="dist-box" id="distBox"></div>
+  <div class="field" style="margin-top:16px"><label>Payment</label>
+    <div class="pay-opts">
+      <div class="pay-opt sel" id="payCod" onclick="selectPay('cod')"><span class="radio"></span><div><b>Cash on Delivery</b><small>Pay when your food arrives</small></div></div>
+      <div class="pay-opt" id="payOnline" onclick="selectPay('online')"><span class="radio"></span><div><b>Pay Online (UPI / Card)</b><small>Via Razorpay — activate merchant keys to enable</small></div></div>
+    </div>
+  </div>
+  <div id="coSummary"></div>
+  <button class="btn btn-acc w-full" id="placeBtn" onclick="placeOrder()" style="margin-top:14px">Place Order</button>
+</div></div>
+
+<!-- Success modal -->
+<div class="modal" id="successModal"><div class="modal-card success-card">
+  <div class="success-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+  <h3>Order Placed!</h3><p class="sub">Shukriya! The kitchen has been notified on WhatsApp.<br>Track your order live in <b style="color:var(--accent)">My Profile → Orders</b>.</p>
+  <div class="oid" id="succOrderId">#TP1001</div>
+  <div id="succSummary" style="text-align:left;font-size:13.5px;color:#cfcfcf;line-height:1.8;font-weight:300"></div>
+  <button class="btn btn-acc w-full" style="margin-top:20px" onclick="trackNewOrder()">Track My Order</button>
+  <button class="btn btn-ghost w-full" style="margin-top:10px" onclick="closeAll()">Continue Browsing</button>
+</div></div>
+
+<div id="lightbox" onclick="this.classList.remove('open')"><button class="lb-x">✕</button><img id="lbImg" src="" alt=""></div>
+
+<!-- Variant picker (choose portion: Half / Full, Regular / Large…) -->
+<div class="modal" id="variantModal"><div class="modal-card" id="variantCard"></div></div>
+
+<!-- Google Map picker (admin: set the restaurant pin) -->
+<div class="modal" id="mapModal"><div class="modal-card">
+  <button class="x-btn" style="position:absolute;top:16px;right:16px" onclick="closeAll()">✕</button>
+  <h3>Set Restaurant Location</h3>
+  <p class="sub">Drag the pin to your exact shop door, or tap <b style="color:var(--accent)">Use my current location</b> while standing inside the restaurant. Then save.</p>
+  <div class="map-canvas"><div id="pickMap"><div class="map-fallback">Loading Google Map…</div></div></div>
+  <div id="pickMapBadge" style="margin-top:12px"></div>
+  <div class="field-row" style="margin-top:4px">
+    <div class="field"><label>Latitude</label><input id="pickLat" readonly></div>
+    <div class="field"><label>Longitude</label><input id="pickLng" readonly></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn btn-acc" onclick="useMyLocationOnMap()">Use my current location</button>
+    <button class="btn btn-ghost" onclick="savePickedLocation()">Save this pin</button>
+    <button class="btn btn-ghost" onclick="closeAll()">Cancel</button>
+  </div>
+</div></div>
+
+<a id="waFloat" title="Chat on WhatsApp" target="_blank" href="https://wa.me/917006232101"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+
+<!-- Admin -->
+<div id="adminView">
+  <div class="admin-shell" id="adminShell"></div>
+</div>
+
+<script>
+/* ============ DATA ============ */
+const ICONS={
+flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+kebab:'<path d="M12 2v20"/><path d="M7 6c2.5 1.5 7.5 1.5 10 0"/><path d="M7 12c2.5 1.5 7.5 1.5 10 0"/><path d="M7 18c2.5 1.5 7.5 1.5 10 0"/>',
+wok:'<path d="M3 11h18"/><path d="M4 11a8 8 0 0 0 16 0"/><path d="M12 3v3"/><path d="M7 5l1.5 2.5M17 5l-1.5 2.5"/>',
+momos:'<path d="M12 4c-4 0-7 2.5-7 6h14c0-3.5-3-6-7-6z"/><path d="M5 10c0 5 3 9 7 9s7-4 7-9"/><path d="M12 4V2"/><path d="M9 6l.8-1.8M15 6l-.8-1.8"/>',
+dosa:'<path d="M4 17a8 8 0 0 1 16 0z"/><path d="M4 17h16"/><path d="M9 13c1-1 5-1 6 0"/>',
+pot:'<path d="M5 11h14v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M2 11h20"/><path d="M9 7c0-2 1-2 1-4M14 7c0-2 1-2 1-4"/>',
+rice:'<path d="M4 10h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M4 10c0-1.5 1.5-3 3-3s2 1 3 1 1.5-2 3-2 2 1 3 1 2-1.5 3-1.5 2 1.5 2 3"/><path d="M8 2c0 1 1 1 1 2M12 2c0 1 1 1 1 2M16 2c0 1 1 1 1 2"/>',
+cup:'<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 5c0-1 1-1 1-2M12 5c0-1 1-1 1-2"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+plus:'<path d="M12 5v14M5 12h14"/>'
+};
+const ic=(n,s=24)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICONS[n]+'</svg>';
+
+const CATEGORIES=[
+ {id:'kashmiri',name:'Kashmiri Specials',icon:'flame'},
+ {id:'tandoor',name:'Tandoor & Kebabs',icon:'kebab'},
+ {id:'chinese',name:'Chinese',icon:'wok'},
+ {id:'momos',name:'Momos',icon:'momos'},
+ {id:'south',name:'South Indian',icon:'dosa'},
+ {id:'main',name:'Main Course',icon:'pot'},
+ {id:'biryani',name:'Biryani & Rice',icon:'rice'},
+ {id:'bev',name:'Beverages',icon:'cup'}
+];
+const catName=id=>(CATEGORIES.find(c=>c.id===id)||{}).name||id;
+
+/* Serving-size options. A dish stores its own `variants` array: [{label,price,stock?}].
+   Dishes without variants behave exactly as before (single price). */
+const VARIANT_TEMPLATES=[
+ {id:'',name:'No sizes (single price)'},
+ {id:'halffull',name:'Half / Full',variants:()=>[{label:'Half'},{label:'Full'}]},
+ {id:'qtrhalf',name:'Quarter / Half / Full',variants:()=>[{label:'Quarter'},{label:'Half'},{label:'Full'}]},
+ {id:'platefull',name:'Plate / Full',variants:()=>[{label:'Plate'},{label:'Full'}]},
+ {id:'mlxl',name:'Medium / Large / XL',variants:()=>[{label:'Medium'},{label:'Large'},{label:'XL'}]},
+ {id:'ml',name:'Medium / Large',variants:()=>[{label:'Medium'},{label:'Large'}]},
+ {id:'sf',name:'Small / Full',variants:()=>[{label:'Small'},{label:'Full'}]}
+];
+const VAR_RATIO={Half:.55,Quarter:.3,Medium:.7,Small:.7,Plate:1,Full:1,Large:1,XL:1.35};
+/* Seeds variant prices from the base price (the base = largest portion).
+   Everything is editable later from Admin → Menu. */
+const mkVariants=(tpl,base)=>{
+ const t=VARIANT_TEMPLATES.find(x=>x.id===tpl);
+ if(!t)return[];
+ return t.variants().map(v=>({label:v.label,price:Math.max(1,Math.round(base*(VAR_RATIO[v.label]||1)))}));
+};
+
+const DEFAULT_MENU=[
+ {id:1,name:'Mutton Rogan Josh',price:320,cat:'kashmiri',veg:false,img:'01_mutton_rogan_josh.jpg',desc:'Slow-cooked mutton in fiery Kashmiri chilli gravy — our signature.',badge:"Chef's Special",pop:98,avail:true,variants:mkVariants('halffull',320)},
+ {id:2,name:'Kashmiri Mutton Yakhni',price:300,cat:'kashmiri',veg:false,img:'02_mutton_yakhni.jpg',desc:'Delicate yogurt-based mutton curry with whole spices.',badge:'',pop:74,avail:true,variants:mkVariants('halffull',300)},
+ {id:3,name:'Dum Aloo Kashmiri',price:180,cat:'kashmiri',veg:true,img:'03_dum_aloo_kashmiri.jpg',desc:'Baby potatoes simmered in spicy Kashmiri red gravy.',badge:'',pop:66,avail:true,variants:mkVariants('halffull',180)},
+ {id:4,name:'Kashmiri Rajma',price:160,cat:'kashmiri',veg:true,img:'04_kashmiri_rajma.jpg',desc:'Crimson Kashmiri rajma, slow-cooked overnight.',badge:'',pop:55,avail:true,variants:mkVariants('halffull',160)},
+ {id:5,name:'Chicken Tikka (8 pc)',price:220,cat:'tandoor',veg:false,img:'05_chicken_tikka.jpg',desc:'Charcoal-grilled tikka with mint chutney & onion rings.',badge:'Bestseller',pop:97,avail:true,variants:mkVariants('halffull',220)},
+ {id:6,name:'Tandoori Chicken',price:440,cat:'tandoor',veg:false,img:'06_tandoori_chicken.jpg',desc:'Classic smoky tandoori, marinated overnight.',badge:'',pop:85,avail:true,variants:mkVariants('qtrhalf',440)},
+ {id:7,name:'Chicken Seekh Kebab',price:230,cat:'tandoor',veg:false,img:'07_chicken_seekh_kebab.jpg',desc:'Hand-minced kebabs off the skewer, served sizzling.',badge:'',pop:80,avail:true,variants:mkVariants('halffull',230)},
+ {id:8,name:'Malai Chicken Tikka',price:250,cat:'tandoor',veg:false,img:'08_malai_chicken_tikka.jpg',desc:'Creamy, melt-in-mouth tandoori chicken with capsicum.',badge:'',pop:70,avail:true,variants:mkVariants('halffull',250)},
+ {id:9,name:'Paneer Tikka (8 pc)',price:190,cat:'tandoor',veg:true,img:'09_paneer_tikka.jpg',desc:'Smoky paneer cubes with peppers & chaat masala.',badge:'',pop:72,avail:true,variants:mkVariants('halffull',190)},
+ {id:10,name:'Chilli Chicken Dry',price:210,cat:'chinese',veg:false,img:'10_chilli_chicken.jpg',desc:'Crispy chicken tossed with peppers & burnt garlic.',badge:'Popular',pop:93,avail:true,variants:mkVariants('halffull',210)},
+ {id:11,name:'Chilli Paneer Dry',price:190,cat:'chinese',veg:true,img:'11_chilli_paneer.jpg',desc:'Indo-Chinese paneer, wok-tossed on high flame.',badge:'',pop:75,avail:true,variants:mkVariants('halffull',190)},
+ {id:12,name:'Veg Hakka Noodles',price:130,cat:'chinese',veg:true,img:'12_veg_hakka_noodles.jpg',desc:'Springy noodles, crunchy veggies, smoky wok hei.',badge:'',pop:68,avail:true,variants:mkVariants('halffull',130)},
+ {id:13,name:'Veg Manchurian',price:150,cat:'chinese',veg:true,img:'13_veg_manchurian.jpg',desc:'Fried veg dumplings in garlicky soy glaze.',badge:'',pop:64,avail:true,variants:mkVariants('halffull',150)},
+ {id:14,name:'Chicken Fried Rice',price:170,cat:'chinese',veg:false,img:'14_chicken_fried_rice.jpg',desc:'Smoky fried rice loaded with chicken & spring onion.',badge:'',pop:71,avail:true,variants:mkVariants('platefull',170)},
+ {id:15,name:'Steamed Chicken Momos (8)',price:90,cat:'momos',veg:false,img:'15_chicken_momos.jpg',desc:'Juicy momos with our fiery red chutney.',badge:'Popular',pop:95,avail:true,variants:mkVariants('platefull',90)},
+ {id:16,name:'Steamed Veg Momos (8)',price:70,cat:'momos',veg:true,img:'16_veg_momos.jpg',desc:'Classic cabbage-carrot momos, steamed soft.',badge:'',pop:82,avail:true,variants:mkVariants('platefull',70)},
+ {id:17,name:'Fried Veg Momos (8)',price:80,cat:'momos',veg:true,img:'17_fried_veg_momos.jpg',desc:'Golden-crisp fried momos with red chutney.',badge:'',pop:69,avail:true,variants:mkVariants('platefull',80)},
+ {id:18,name:'Tandoori Momos (8)',price:110,cat:'momos',veg:false,img:'18_tandoori_momos.jpg',desc:'Momos kissed by the charcoal tandoor.',badge:'Must Try',pop:88,avail:true,variants:mkVariants('platefull',110)},
+ {id:19,name:'Masala Dosa',price:90,cat:'south',veg:true,img:'19_masala_dosa.jpg',desc:'Crisp golden dosa, spiced potato, coconut chutney & sambar.',badge:'Popular',pop:86,avail:true,variants:mkVariants('platefull',90)},
+ {id:20,name:'Plain Dosa',price:70,cat:'south',veg:true,img:'20_plain_dosa.jpg',desc:'Simple, crisp, buttery — a South Indian classic.',badge:'',pop:58,avail:true,variants:mkVariants('platefull',70)},
+ {id:21,name:'Idli Sambar (4 pc)',price:60,cat:'south',veg:true,img:'21_idli_sambar.jpg',desc:'Fluffy idlis drowned in hot sambar.',badge:'',pop:52,avail:true,variants:mkVariants('platefull',60)},
+ {id:22,name:'Paneer Butter Masala',price:200,cat:'main',veg:true,img:'22_paneer_butter_masala.jpg',desc:'Silky tomato-cashew gravy with soft paneer.',badge:'Bestseller',pop:94,avail:true,variants:mkVariants('halffull',200)},
+ {id:23,name:'Dal Makhani',price:160,cat:'main',veg:true,img:'23_dal_makhani.jpg',desc:'Creamy black dal simmered for hours.',badge:'',pop:76,avail:true,variants:mkVariants('halffull',160)},
+ {id:24,name:'Butter Chicken',price:470,cat:'main',veg:false,img:'24_butter_chicken.jpg',desc:'Tandoori chicken folded into buttery makhani gravy.',badge:'',pop:90,avail:true,variants:mkVariants('halffull',470)},
+ {id:25,name:'Kadhai Chicken',price:240,cat:'main',veg:false,img:'25_kadhai_chicken.jpg',desc:'Rustic chicken with crushed coriander & kadhai masala.',badge:'',pop:65,avail:true,variants:mkVariants('halffull',240)},
+ {id:26,name:'Chicken Biryani',price:200,cat:'biryani',veg:false,img:'26_chicken_biryani.jpg',desc:'Layered dum biryani with saffron & fried onion.',badge:'Bestseller',pop:99,avail:true,variants:mkVariants('halffull',200)},
+ {id:27,name:'Mutton Biryani',price:260,cat:'biryani',veg:false,img:'27_mutton_biryani.jpg',desc:'Tender mutton under fragrant long-grain rice.',badge:'',pop:84,avail:true,variants:mkVariants('halffull',260)},
+ {id:28,name:'Veg Biryani',price:150,cat:'biryani',veg:true,img:'28_veg_biryani.jpg',desc:'Garden veggies & biryani spices, sealed on dum.',badge:'',pop:67,avail:true,variants:mkVariants('halffull',150)},
+ {id:29,name:'Jeera Rice',price:90,cat:'biryani',veg:true,img:'29_jeera_rice.jpg',desc:'Basmati tossed with ghee & toasted cumin.',badge:'',pop:48,avail:true,variants:mkVariants('platefull',90)},
+ {id:30,name:'Kashmiri Kahwa',price:60,cat:'bev',veg:true,img:'30_kashmiri_kahwa.jpg',desc:'Saffron green tea brewed in samovar, topped with almonds.',badge:'Must Try',pop:87,avail:true,variants:mkVariants('ml',60)},
+ {id:31,name:'Hot Kulhad Chai',price:20,cat:'bev',veg:true,img:'31_kulhad_chai.jpg',desc:'Strong doodh patti chai in an earthen kulhad.',badge:'',pop:73,avail:true,variants:mkVariants('ml',20)},
+ {id:32,name:'Cold Coffee',price:90,cat:'bev',veg:true,img:'32_cold_coffee.jpg',desc:'Thick-blended cold coffee, Kashmiri summer style.',badge:'',pop:60,avail:true,variants:mkVariants('ml',90)}
+];
+
+const DEFAULT_SETTINGS={phone:'070062 32101',whatsapp:'917006232101',lat:34.1504624,lng:74.6160571,radius:25,deliveryFee:30,freeAbove:499,open:true,adminPass:'timepass123',gmapsKey:''};
+
+/* Optional Google Maps API key. Leave empty to use Google Maps' free keyless embed
+   for the contact map, and OpenStreetMap tiles + Nominatim search for the picker.
+   Paste a key here (or in Admin -> Settings) to unlock the full Google map everywhere. */
+const GOOGLE_MAPS_API_KEY='';
+
+/* ============ STORE ============ */
+const DB={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
+const arr=(v,d)=>Array.isArray(v)?v:d;
+let menu=arr(DB.get('tp_menu',DEFAULT_MENU),DEFAULT_MENU);
+let settings=DB.get('tp_settings',DEFAULT_SETTINGS);
+/* --- one-time repair: earlier builds shipped a restaurant pin that was ~22 km away
+   from Singhpora Pattan (in Kreeri), so genuine nearby customers were rejected.
+   Anyone with that stale pin saved in localStorage gets moved to the real location.
+   The owner can still change it later from Admin -> Settings. --- */
+const OLD_BAD_PIN={lat:34.1657,lng:74.3715};
+if(settings&&Math.abs(settings.lat-OLD_BAD_PIN.lat)<1e-6&&Math.abs(settings.lng-OLD_BAD_PIN.lng)<1e-6){
+ settings.lat=DEFAULT_SETTINGS.lat;settings.lng=DEFAULT_SETTINGS.lng;
+ DB.set('tp_settings',settings);
+}
+/* --- delivery zone was widened from 10 KM to 25 KM; upgrade older saved settings
+   so returning visitors are not stuck on the old 10 KM limit. --- */
+if(settings&&Number(settings.radius)===10){
+ settings.radius=25;
+ DB.set('tp_settings',settings);
+}
+let orders=arr(DB.get('tp_orders',[]),[]);
+let users=arr(DB.get('tp_users',[]),[]);
+let session=DB.get('tp_session',null);
+let cart=arr(DB.get('tp_cart',[]),[]);
+let pendingAdd=null, currentOTP=null, otpPhone='', resendTimer=null, selPayMethod='cod', userCoords=null, lastOrderId=null, adminAuthed=false;
+let editingId=null, adminTab='dash', orderFilter='active', lastAdminPass='';
+
+/* --- one-time upgrade: dishes saved in localStorage before serving sizes existed
+   get the Half/Full (or Quartet/Plate) options seeded from the default menu. --- */
+(function upgradeMenuVariants(){
+ const SEED=DEFAULT_MENU.reduce((o,d)=>(o[d.id]=d,o),{});
+ let changed=false;
+ menu.forEach(m=>{
+  if(!Array.isArray(m.variants)){
+   const sd=SEED[m.id];
+   if(sd&&sd.variants&&sd.variants.length){
+    m.variants=sd.variants.map(v=>({label:v.label,price:v.price}));
+    if(/Half|single/i.test(m.name)&&m.name!==sd.name){m.price=sd.price;m.name=sd.name}
+   }else m.variants=[];
+   changed=true;
+  }
+ });
+ if(changed)DB.set('tp_menu',menu);
+})();
+
+const save=()=>{DB.set('tp_menu',menu);DB.set('tp_settings',settings);DB.set('tp_orders',orders);DB.set('tp_users',users);DB.set('tp_session',session);DB.set('tp_cart',cart)};
+const user=()=>users.find(u=>u.phone===(session||{}).phone)||null;
+const rupee=n=>'₹'+Number(n).toLocaleString('en-IN');
+
+function toast(msg,cls){
+ const t=document.createElement('div');t.className='toast '+(cls||'');t.innerHTML=msg;
+ document.getElementById('toasts').appendChild(t);
+ setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),300)},3600);
+}
+function closeMM(){document.getElementById('mobileMenu').classList.remove('open')}
+function lightbox(src){document.getElementById('lbImg').src=src;document.getElementById('lightbox').classList.add('open')}
+function callRestaurant(){window.location.href='tel:+917006232101'}
+
+/* ============ RENDER: categories / menu ============ */
+let activeCat='all', vegOnly=false;
+function renderCats(){
+ document.getElementById('catRow').innerHTML=CATEGORIES.map(c=>{
+  const n=menu.filter(d=>d.cat===c.id&&d.avail).length;
+  return '<div class="cat-card" onclick="jumpCat(\''+c.id+'\')">'+ic(c.icon,34)+'<b>'+c.name+'</b><small>'+n+' items</small></div>';
+ }).join('');
+}
+function jumpCat(id){activeCat=id;document.getElementById('menu').scrollIntoView({behavior:'smooth'});renderPills();renderMenu()}
+function renderPills(){
+ document.getElementById('pillScroll').innerHTML='<button class="pill'+(activeCat==='all'?' active':'')+'" onclick="setCat(\'all\')">All Dishes</button>'+CATEGORIES.map(c=>'<button class="pill'+(activeCat===c.id?' active':'')+'" onclick="setCat(\''+c.id+'\')">'+c.name+'</button>').join('');
+}
+function setCat(id){activeCat=id;renderPills();renderMenu()}
+
+function hasVariants(d){return !!(d&&Array.isArray(d.variants)&&d.variants.length)}
+function stockLeft(d,label){
+ if(!d)return 0;
+ if(label!==undefined){
+  const v=(d.variants||[]).find(x=>x.label===label);
+  return v&&typeof v.stock==='number'?v.stock:Infinity;
+ }
+ if(typeof d.stock==='number')return d.stock;
+ if(hasVariants(d)){
+  const nums=d.variants.map(v=>v.stock).filter(n=>typeof n==='number');
+  return nums.length?nums.reduce((a,b)=>a+b,0):Infinity;
+ }
+ return Infinity;
+}
+function stockTag(n){
+ if(n===Infinity)return'';
+ if(n<=0)return '<span class="dish-stock zero">Sold out today</span>';
+ if(n<=5)return '<span class="dish-stock low">Only '+n+' left</span>';
+ return '<span class="dish-stock low" style="background:rgba(34,197,94,.12);color:#86EFAC">In stock: '+n+'</span>';
+}
+function dishCard(d){
+ const hasVar=hasVariants(d);
+ const inCart=hasVar?null:cart.find(c=>c.id===d.id);
+ const sold=!d.avail||stockLeft(d)===0;
+ let btn;
+ if(!hasVar){
+  btn=sold?'<button class="add-btn" disabled style="opacity:.4">SOLD OUT</button>'
+   :inCart?'<div class="qty"><button onclick="chQty('+d.id+',-1)">−</button><span>'+inCart.qty+'</span><button onclick="chQty('+d.id+',1)">+</button></div>'
+   :'<button class="add-btn" onclick="addToCart('+d.id+')">ADD +</button>';
+ }else if(sold){
+  btn='<button class="add-btn" disabled style="opacity:.4">SOLD OUT</button>';
+ }else{
+  btn='<div class="vc-btns">'+d.variants.map((v,i)=>'<button class="opt-btn'+(stockLeft(d,v.label)<=0?' off':'')+'" onclick="openVariant('+d.id+','+i+')">'+esc(v.label)+' +</button>').join('')+'</div>';
+ }
+ const priceHTML=hasVar
+  ?'<div class="price"><span class="price-from">From</span>'+rupee(Math.min.apply(null,d.variants.map(v=>v.price)))+'</div>'
+  :'<div class="price">'+rupee(d.price)+'</div>';
+ return '<div class="dish'+(sold?' na':'')+' reveal in">'
+  +'<div class="dish-img"><img src="'+d.img+'" alt="'+esc(d.name)+'" loading="lazy">'
+  +'<span class="veg-dot '+(d.veg?'veg':'nonveg')+'"></span>'
+  +(d.badge?'<span class="dish-badge">'+esc(d.badge)+'</span>':'')
+  +(sold?'<span class="na-tag">'+(!d.avail?'Currently unavailable':'Sold out for today')+'</span>':'')+'</div>'
+  +'<div class="dish-body"><h3>'+esc(d.name)+'</h3><p class="desc">'+esc(d.desc)+'</p>'
+  +(d.avail&&!hasVar?stockTag(stockLeft(d)):'')
+  +'<div class="dish-foot">'+priceHTML+btn+'</div></div></div>';
+}
+function renderMenu(){
+ const q=(document.getElementById('menuSearch').value||'').toLowerCase();
+ let list=menu.filter(d=>(activeCat==='all'||d.cat===activeCat)&&(!vegOnly||d.veg)&&d.name.toLowerCase().includes(q));
+ const minP=d=>hasVariants(d)?Math.min.apply(null,d.variants.map(v=>v.price)):d.price;
+ const s=document.getElementById('sortSel').value;
+ if(s==='lo')list.sort((a,b)=>minP(a)-minP(b));else if(s==='hi')list.sort((a,b)=>minP(b)-minP(a));
+ else if(s==='az')list.sort((a,b)=>a.name.localeCompare(b.name));else list.sort((a,b)=>b.pop-a.pop);
+ document.getElementById('menuGrid').innerHTML=list.length?list.map(dishCard).join(''):
+  '<div class="empty-state" style="grid-column:1/-1">'+ic('wok',52).replace('currentColor','#444')+'<h3 style="font-family:Outfit;font-weight:600">No dishes found</h3><p style="font-size:13.5px;margin-top:6px">Try a different search or category.</p></div>';
+}
+function renderPopular(){
+ const list=[...menu].filter(d=>d.avail).sort((a,b)=>b.pop-a.pop).slice(0,8);
+ document.getElementById('popularGrid').innerHTML=list.map(dishCard).join('');
+}
+function toggleVeg(){vegOnly=!vegOnly;document.getElementById('vegSwitch').classList.toggle('on',vegOnly);renderMenu()}
+
+/* ============ CART ============ */
+function cartTotals(){
+ const sub=cart.reduce((s,c)=>s+c.price*c.qty,0);
+ const fee=cart.length?(sub>=settings.freeAbove?0:settings.deliveryFee):0;
+ return{sub,fee,total:sub+fee,count:cart.reduce((s,c)=>s+c.qty,0)};
+}
+function updateBadge(pop){
+ const t=cartTotals(),b=document.getElementById('cartCount');
+ b.textContent=t.count;b.style.display=t.count?'grid':'none';
+ if(pop){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+}
+const cartKey=(it)=>it.id+'::'+(it.variant||'');
+const cartQtyFor=(d)=>cart.filter(c=>c.id===d.id).reduce((a,c)=>a+c.qty,0);
+const MAX_QTY=20;
+function addToCart(id,variant){
+ if(!settings.open){toast('Online ordering is currently closed. Please call us directly.','err');return}
+ if(!session){pendingAdd={id,variant};openAuth();toast('Please login with your mobile number to add items.','err');return}
+ const d=menu.find(m=>m.id===id);if(!d||!d.avail)return;
+ let price=d.price,label='';
+ if(variant!==undefined&&variant!==null&&variant!==''){
+  const v=(d.variants||[]).find(x=>x.label===variant);
+  if(!v)return;price=v.price;label=v.label;
+ }else if(hasVariants(d)){openVariant(d.id);return}
+ const left=stockLeft(d,label||undefined);
+ const have=label?((cart.find(c=>cartKey(c)===id+'::'+label)||{}).qty||0):cartQtyFor(d);
+ if(have>=left){toast('Sorry — only '+left+' left of <b>'+esc(d.name)+(label?' ('+esc(label)+')':'')+'</b>.','err');return}
+ const ex=cart.find(c=>cartKey(c)===id+'::'+label);
+ if(ex)ex.qty=Math.min(ex.qty+1,MAX_QTY);else cart.push({id:d.id,name:d.name,price,qty:1,img:d.img,variant:label});
+ save();updateBadge(true);renderMenu();renderPopular();
+ toast('<b>'+esc(d.name)+(label?' <span style="color:var(--muted)">('+esc(label)+')</span>':'')+'</b> added to cart','ok');
+}
+function chQty(id,delta,variant){
+ const key=id+'::'+(variant||'');
+ const it=cart.find(c=>cartKey(c)===key);if(!it)return;
+ if(delta>0){
+  const d=menu.find(m=>m.id===id);
+  if(d){const left=stockLeft(d,variant||undefined);
+   if(it.qty>=left){toast('Only '+left+' left of this item.','err');return}}
+ }
+ it.qty+=delta;
+ if(it.qty<=0)cart=cart.filter(c=>cartKey(c)!==key);
+ save();updateBadge();renderMenu();renderPopular();renderCart();
+}
+function removeItem(id,variant){const key=id+'::'+(variant||'');cart=cart.filter(c=>cartKey(c)!==key);save();updateBadge();renderMenu();renderPopular();renderCart()}
+function renderCart(){
+ const t=cartTotals();
+ document.getElementById('cartSub').textContent=t.count+' item'+(t.count===1?'':'s');
+ const body=document.getElementById('cartBody'),foot=document.getElementById('cartFoot');
+ if(!cart.length){
+  body.innerHTML='<div class="empty-state">'+ic('pot',52).replace('currentColor','#444')+'<h3 style="font-family:Outfit;font-weight:600">Your cart is empty</h3><p style="font-size:13.5px;margin-top:6px">Good food is one tap away. Go grab something tasty!</p><button class="btn btn-acc" style="margin-top:18px" onclick="closeAll();document.getElementById(\'menu\').scrollIntoView({behavior:\'smooth\'})">Browse Menu</button></div>';
+  foot.innerHTML='';return;
+ }
+ body.innerHTML=cart.map(c=>'<div class="cart-item"><img src="'+c.img+'" alt=""><div class="ci-info"><b>'+esc(c.name)+'</b>'+(c.variant?'<br><span class="ci-variant">'+esc(c.variant)+'</span>':'')+'<br><small>'+rupee(c.price)+' each</small><br><button class="ci-del" onclick="removeItem('+c.id+',\''+esc(c.variant||'')+'\')">Remove</button></div><div class="ci-right"><div class="price">'+rupee(c.price*c.qty)+'</div><div class="qty" style="margin-top:8px"><button onclick="chQty('+c.id+',-1,\''+esc(c.variant||'')+'\')">−</button><span>'+c.qty+'</span><button onclick="chQty('+c.id+',1,\''+esc(c.variant||'')+'\')">+</button></div></div></div>').join('');
+ const left=settings.freeAbove-t.sub;
+ foot.innerHTML='<div class="free-note">'+(t.fee===0?'🎉 You unlocked FREE delivery!':('Add '+rupee(left)+' more for FREE delivery'))+'</div>'
+  +'<div class="sum-row"><span>Subtotal</span><span>'+rupee(t.sub)+'</span></div>'
+  +'<div class="sum-row"><span>Delivery fee</span><span>'+(t.fee?rupee(t.fee):'FREE')+'</span></div>'
+  +'<div class="sum-row total"><span>Total</span><span class="price">'+rupee(t.total)+'</span></div>'
+  +'<button class="btn btn-ghost w-full" style="margin:12px 0 10px" onclick="closeAll();document.getElementById(\'menu\').scrollIntoView({behavior:\'smooth\'})">Continue Shopping</button>'
+  +'<button class="btn btn-acc w-full" onclick="openCheckout()">Proceed to Checkout</button>';
+}
+function openCart(){if(!settings.open){toast('Online ordering is currently closed.','err');return}renderCart();document.getElementById('overlay').classList.add('open');document.getElementById('cartDrawer').classList.add('open');document.body.style.overflow='hidden'}
+function startOrderNow(){closeMM();if(!settings.open){toast('Online ordering is currently closed.','err');return}document.getElementById('menu').scrollIntoView({behavior:'smooth'})}
+function closeAll(){
+ document.getElementById('overlay').classList.remove('open');
+ ['cartDrawer','profileDrawer'].forEach(i=>document.getElementById(i).classList.remove('open'));
+ ['authModal','checkoutModal','successModal','mapModal','variantModal'].forEach(i=>document.getElementById(i).classList.remove('open'));
+ document.body.style.overflow='';
+}
+/* ============ VARIANT PICKER ============ */
+let vpDishId=null, vpSel=0, vpQty=1;
+function suitableIndex(d,prefer){
+ const idx=Math.max(0,Math.min(prefer||0,d.variants.length-1));
+ if(stockLeft(d,d.variants[idx].label)>0)return idx;
+ const alt=d.variants.findIndex(v=>stockLeft(d,v.label)>0);
+ return alt<0?idx:alt;
+}
+function openVariant(id,sel){
+ const d=menu.find(m=>m.id===id);if(!d||!hasVariants(d))return;
+ if(!settings.open){toast('Online ordering is currently closed.','err');return}
+ if(!session){pendingAdd={id,variant:''};openVariantAfterLogin=id;openAuth();toast('Please login with your mobile number to add items.','err');return}
+ vpDishId=id;vpQty=1;vpSel=suitableIndex(d,sel==null?0:sel);
+ renderVariant();closeAll();
+ document.getElementById('variantModal').classList.add('open');
+ document.body.style.overflow='hidden';
+}
+let openVariantAfterLogin=null;
+function renderVariant(){
+ const d=menu.find(m=>m.id===vpDishId);if(!d){closeAll();return}
+ const v=d.variants[vpSel]||d.variants[0];
+ vpSel=d.variants.indexOf(v);
+ const left=stockLeft(d,v.label);
+ document.getElementById('variantCard').innerHTML=
+ '<button class="x-btn" style="position:absolute;top:16px;right:16px" onclick="closeAll()">✕</button>'
+ +'<h3>Choose size</h3><p class="sub">Pick your portion, then add it to the cart.</p>'
+ +'<div class="vp-dish"><img src="'+d.img+'" alt=""><div><b>'+esc(d.name)+'</b><small>'+esc(d.desc)+'</small></div></div>'
+ +'<div class="vp-opts">'+d.variants.map((x,i)=>{
+   const l=stockLeft(d,x.label);
+   return '<div class="vp-opt'+(i===vpSel?' sel':'')+(l<=0?' off':'')+'" onclick="vpSel='+i+';renderVariant()">'
+    +'<span class="radio"></span><div><b>'+esc(x.label)+'</b><small>'+(l<=0?'Sold out':(l<=5?'Only '+l+' left':'Available'))+'</small></div>'
+    +'<span class="vp-price">'+rupee(x.price)+'</span></div>';
+  }).join('')+'</div>'
+ +'<div class="vp-qty"><span>Quantity</span><div class="qty"><button onclick="vpQty=Math.max(1,vpQty-1);renderVariant()">−</button><span>'+vpQty+'</span><button onclick="vpQty=Math.min(MAX_QTY,'+(left===Infinity?MAX_QTY:Math.max(1,left))+',vpQty+1);renderVariant()">+</button></div></div>'
+ +'<button class="btn btn-acc w-full" '+(left<=0?'disabled':'')+' onclick="confirmVariant()">Add to cart · '+rupee(v.price*vpQty)+'</button>';
+}
+function confirmVariant(){
+ const d=menu.find(m=>m.id===vpDishId);if(!d)return;
+ const v=d.variants[vpSel];if(!v)return;
+ const left=stockLeft(d,v.label);
+ if(left<=0){toast('That size is sold out.','err');return}
+ const already=(cart.find(c=>cartKey(c)===d.id+'::'+v.label)||{}).qty||0;
+ const canAdd=Math.max(0,Math.min(vpQty,(left===Infinity?MAX_QTY:left)-already));
+ if(canAdd<=0){toast('You already have all remaining stock of this size in your cart.','err');return}
+ openVariantAfterLogin=null;
+ for(let i=0;i<canAdd;i++)addToCart(d.id,v.label);
+ closeAll();
+}
+/* Clicking the dim backdrop (outside the card) closes any open modal. */
+['authModal','checkoutModal','successModal','variantModal'].forEach(id=>{
+ const m=document.getElementById(id);
+ if(m)m.addEventListener('click',e=>{if(e.target===m)closeAll()});
+});
+
+/* ============ AUTH ============ */
+function openAuth(step){
+ closeAll();
+ step=step||1;
+ document.getElementById('authStep1').style.display=step===1?'block':'none';
+ document.getElementById('authStep2').style.display=step===2?'block':'none';
+ document.getElementById('authStep3').style.display=step===3?'block':'none';
+ document.getElementById('authModal').classList.add('open');
+ if(step===1)setTimeout(()=>{const el=document.getElementById('phoneInput');if(el)el.focus()},80);
+}
+function sendOTP(isResend){
+ const p=document.getElementById('phoneInput').value.trim();
+ if(!/^[6-9]\d{9}$/.test(p)){toast('Please enter a valid 10-digit Indian mobile number.','err');return}
+ otpPhone=p;
+ currentOTP=String(Math.floor(1000+Math.random()*9000));
+ document.getElementById('otpPhone').textContent='+91 '+p;
+ document.getElementById('demoOtp').textContent=currentOTP;
+ openAuth(2);
+ document.querySelectorAll('.otp-boxes input').forEach(i=>i.value='');
+ setTimeout(()=>document.querySelector('.otp-boxes input').focus(),80);
+ if(isResend){toast('OTP resent to +91 '+p);startResendCooldown()}
+ else toast('OTP sent to +91 '+p+' (demo mode)','ok');
+ /* >>> REAL SMS: replace the 3 lines above with Firebase Phone Auth:
+    firebase.auth().signInWithPhoneNumber('+91'+p, window.recaptchaVerifier).then(c=>window.confirmationResult=c) <<< */
+}
+function startResendCooldown(){
+ const btn=document.getElementById('resendBtn');let s=30;btn.disabled=true;
+ clearInterval(resendTimer);
+ resendTimer=setInterval(()=>{s--;btn.textContent=s>0?('Resend in '+s+'s'):'Resend OTP';if(s<=0){clearInterval(resendTimer);btn.disabled=false}},1000);
+ btn.textContent='Resend in 30s';
+}
+function otpAutoNext(el,i){
+ if(el.value&&i<3)el.parentElement.children[i+1].focus();
+}
+function verifyOTP(){
+ const code=[...document.querySelectorAll('.otp-boxes input')].map(i=>i.value).join('');
+ if(code.length<4){toast('Please enter the complete 4-digit OTP.','err');return}
+ if(code!==currentOTP){toast('Incorrect OTP. Please try again.','err');return}
+ let u=users.find(x=>x.phone===otpPhone);
+ if(!u){openAuth(3);setTimeout(()=>document.getElementById('nameInput').focus(),80);return}
+ loginDone(u,false);
+}
+function completeSignup(){
+ const n=document.getElementById('nameInput').value.trim();
+ if(n.length<2){toast('Please enter your name.','err');return}
+ const u={phone:otpPhone,name:n,addresses:[],created:Date.now()};
+ users.push(u);loginDone(u,true);
+}
+function loginDone(u,isNew){
+ session={phone:u.phone};save();syncAuthUI();closeAll();
+ toast(isNew?'Welcome to TIME PASS, <b>'+u.name+'</b>!':'Welcome back, <b>'+u.name+'</b>!','ok');
+ if(pendingAdd){const p=pendingAdd;pendingAdd=null;if(p.variant===undefined||p.variant==='')openVariant(p.id);else addToCart(p.id,p.variant)}
+ else if(openVariantAfterLogin){const vid=openVariantAfterLogin;openVariantAfterLogin=null;openVariant(vid)}
+ else if(cart.length)openCart();
+ renderProfile();
+}
+function logout(){session=null;cart=[];save();syncAuthUI();updateBadge();closeAll();renderMenu();renderPopular();toast('Logged out. Khuda hafiz!')}
+function syncAuthUI(){
+ const u=user();
+ document.getElementById('loginBtn').style.display=u?'none':'inline-flex';
+ document.getElementById('profileBtn').style.display=u?'grid':'none';
+ const lo=document.getElementById('logoutBtn');if(lo)lo.style.display=u?'grid':'none';
+ const ml=document.getElementById('mmLogout');if(ml)ml.style.display=u?'block':'none';
+}
+
+/* ============ PROFILE ============ */
+let profTab='orders';
+function openProfile(){if(!session){openAuth();return}renderProfile();document.getElementById('overlay').classList.add('open');document.getElementById('profileDrawer').classList.add('open');document.body.style.overflow='hidden'}
+const FLOW=['placed','accepted','preparing','out','delivered'];
+const SLBL={placed:'Order Placed',accepted:'Accepted',preparing:'Preparing',out:'Out for Delivery',delivered:'Delivered',rejected:'Rejected'};
+const SCHL='st-';
+function statusChip(s){return '<span class="status-chip '+SCHL+s+'">'+SLBL[s]+'</span>'}
+function itemLabel(i){return esc(i.name)+(i.variant?' <span style="color:var(--accent)">('+esc(i.variant)+')</span>':'')}
+function esc(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function timelineHTML(st){
+ if(st==='rejected')return '<p style="color:#FCA5A5;font-size:13px;margin-top:12px">This order was rejected by the restaurant. Amount was not charged (COD).</p>';
+ const idx=FLOW.indexOf(st);
+ return '<div class="timeline">'+FLOW.map((f,i)=>'<div class="tl-step '+(i<idx?'done':i===idx?'now':'')+'"><div class="tl-dot">'+ic('check',15)+'</div><div><b>'+SLBL[f]+'</b><small>'+(i<idx?'Done':i===idx?'In progress':'Pending')+'</small></div></div>').join('')+'</div>';
+}
+function renderProfile(){
+ const u=user();if(!u)return;
+ document.getElementById('profPhone').textContent='+91 '+u.phone;
+ const av=u.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+ let html='<div class="prof-head"><div class="avatar">'+av+'</div><div><b style="font-size:18px">'+esc(u.name)+'</b><br><small style="color:var(--muted)">Member since '+new Date(u.created).toLocaleDateString('en-IN')+'</small></div></div>'
+ +'<div class="prof-tabs"><button class="'+(profTab==='orders'?'active':'')+'" onclick="profTab=\'orders\';renderProfile()">Orders</button><button class="'+(profTab==='addr'?'active':'')+'" onclick="profTab=\'addr\';renderProfile()">Addresses</button><button class="'+(profTab==='det'?'active':'')+'" onclick="profTab=\'det\';renderProfile()">Details</button></div>';
+ if(profTab==='orders'){
+  const mine=orders.filter(o=>o.phone===u.phone);
+  html+=mine.length?mine.map(o=>'<div class="order-card" id="ord-'+o.id+'"><div class="oc-head"><b>#'+o.id+'</b>'+statusChip(o.status)+'</div><div class="oc-items">'+o.items.map(i=>itemLabel(i)+' × '+i.qty).join('<br>')+'</div><div class="oc-foot"><b style="font-family:Fraunces">'+rupee(o.total)+'</b><div style="display:flex;gap:8px"><button class="mini-btn" onclick="reorder(\''+o.id+'\')">Reorder</button><button class="mini-btn red" onclick="const t=document.getElementById(\'tl-'+o.id+'\');t.style.display=t.style.display===\'none\'?\'block\':\'none\'">Track</button></div></div><div id="tl-'+o.id+'" style="display:none">'+timelineHTML(o.status)+'</div></div>').join('')
+  :'<div class="empty-state"><p>No orders yet — your first biryani awaits!</p></div>';
+ }else if(profTab==='addr'){
+  html+=u.addresses.length?u.addresses.map((a,i)=>'<div class="addr-card"><b>'+esc(a.label||'Address '+(i+1))+'</b><br>'+esc(a.house)+', '+esc(a.area)+', '+esc(a.city)+' - '+esc(a.pin)+(a.landmark?'<br>Near: '+esc(a.landmark):'')+'<br><button class="ci-del" onclick="delAddr('+i+')">Delete</button></div>').join(''):'<p style="color:var(--muted);font-size:13.5px;margin-bottom:14px">No saved addresses yet.</p>';
+  html+='<div class="admin-form" style="margin:0"><h3>Save a new address</h3><div class="field"><label>Label</label><input id="adLabel" placeholder="Home / Office"></div><div class="field-row"><div class="field"><label>House / Flat</label><input id="adHouse"></div><div class="field"><label>Area</label><input id="adArea"></div></div><div class="field-row"><div class="field"><label>City</label><input id="adCity" value="Pattan"></div><div class="field"><label>PIN</label><input id="adPin" maxlength="6"></div></div><div class="field"><label>Landmark</label><input id="adLandmark"></div><button class="btn btn-acc" style="width:100%;justify-content:center" onclick="saveAddr()">Save Address</button></div>';
+ }else{
+  html+='<div class="admin-form" style="margin:0"><div class="field"><label>Full Name</label><input id="detName" value="'+esc(u.name)+'"></div><div class="field"><label>Mobile</label><input value="+91 '+u.phone+'" disabled style="opacity:.5"></div><button class="btn btn-acc" style="width:100%;justify-content:center" onclick="saveDetails()">Save Changes</button></div>';
+ }
+ html+='<button class="btn btn-ghost w-full prof-logout" style="color:#FCA5A5;border-color:rgba(239,68,68,.4)" onclick="logout()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Logout</button>';
+ document.getElementById('profileBody').innerHTML=html;
+}
+function reorder(oid){const o=orders.find(x=>x.id===oid);if(!o)return;let added=0,skipped=0;o.items.forEach(i=>{const d=menu.find(m=>m.id===i.id);if(!d||!d.avail||stockLeft(d)===0){skipped++;return}
+ if(hasVariants(d)){
+  const v=(d.variants||[]).find(x=>x.label===i.variant)||(d.variants||[]).find(x=>stockLeft(d,x.label)>0);
+  if(!v){skipped++;return}
+  const ex=cart.find(c=>cartKey(c)===d.id+'::'+v.label);
+  if(ex)ex.qty=Math.min(ex.qty+i.qty,MAX_QTY);else cart.push({id:d.id,name:d.name,price:v.price,qty:Math.min(i.qty,MAX_QTY),img:d.img,variant:v.label});
+  added++;return;
+ }
+ const ex=cart.find(c=>cartKey(c)===d.id+'::');
+ const q=Math.min(i.qty,MAX_QTY);
+ if(ex)ex.qty=Math.min(ex.qty+q,MAX_QTY);else cart.push({id:d.id,name:d.name,price:d.price,qty:q,img:d.img,variant:''});
+ added++;});
+ save();updateBadge(true);renderMenu();renderPopular();
+ if(added){toast(added+' item(s) added back to your cart'+(skipped?' · '+skipped+' unavailable skipped':''),'ok');openCart()}
+ else toast('Those dishes are currently unavailable','err')}
+function saveAddr(){const g=id=>document.getElementById(id).value.trim();if(g('adHouse').length<2||g('adArea').length<2||!/^\d{6}$/.test(g('adPin'))){toast('Please fill house, area and a valid 6-digit PIN.','err');return}user().addresses.push({label:g('adLabel'),house:g('adHouse'),area:g('adArea'),city:g('adCity')||'Pattan',pin:g('adPin'),landmark:g('adLandmark')});save();renderProfile();toast('Address saved','ok')}
+function delAddr(i){user().addresses.splice(i,1);save();renderProfile()}
+function saveDetails(){const n=document.getElementById('detName').value.trim();if(n.length<2){toast('Name too short','err');return}user().name=n;save();renderProfile();toast('Profile updated','ok')}
+
+/* ============ CHECKOUT ============ */
+function openCheckout(){
+ if(!cart.length){toast('Your cart is empty','err');return}
+ if(!session){pendingAdd=null;openAuth();toast('Please login to checkout','err');return}
+ if(!settings.open){toast('Online ordering is currently closed.','err');return}
+ closeAll();userCoords=null;
+ document.getElementById('coName').value=user().name;
+ document.getElementById('coPhone').value=user().phone;
+ document.getElementById('radiusLbl').textContent=settings.radius+' KM';
+ document.getElementById('distBox').style.display='none';document.getElementById('distBox').className='dist-box';
+ const lp=document.getElementById('locPrecision');if(lp)lp.innerHTML='';
+ const chips=user().addresses.map((a,i)=>'<span class="chip" onclick="fillAddr('+i+')">'+esc(a.label||a.area)+'</span>').join('');
+ document.getElementById('savedAddrChips').innerHTML=chips||'<small style="color:var(--muted)">No saved addresses — fill below or use current location.</small>';
+ const t=cartTotals();
+ document.getElementById('coSummary').innerHTML='<div class="sum-row"><span>'+t.count+' items · subtotal</span><span>'+rupee(t.sub)+'</span></div><div class="sum-row"><span>Delivery</span><span>'+(t.fee?rupee(t.fee):'FREE')+'</span></div><div class="sum-row total"><span>To pay</span><span class="price">'+rupee(t.total)+'</span></div>';
+ document.getElementById('checkoutModal').classList.add('open');
+}
+function fillAddr(i){const a=user().addresses[i];document.getElementById('coHouse').value=a.house||'';document.getElementById('coArea').value=a.area||'';document.getElementById('coCity').value=a.city||'';document.getElementById('coPin').value=a.pin||'';document.getElementById('coLandmark').value=a.landmark||''}
+function selectPay(m){if(m==='online'){toast('Online payment goes live once Razorpay merchant keys are added — using COD for now.','err');m='cod'}selPayMethod=m;document.getElementById('payCod').classList.add('sel');document.getElementById('payOnline').classList.remove('sel')}
+function hav(a,b){const R=6371,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;const h=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+/* Full-precision position. The extra digits on lat/lng are the point — the old
+   single call returned whatever tower fix the phone had, which could easily be
+   a few hundred metres (or a different village) off. */
+function getPrecisePosition(){
+ return new Promise((resolve,reject)=>{
+  if(!navigator.geolocation)return reject(new Error('Geolocation is not supported on this device.'));
+  if(!window.isSecureContext)return reject(new Error('Your browser only shares GPS on a secure (https) page.'));
+  let best=null,settled=false,attempt=0;
+  const opts={enableHighAccuracy:true,maximumAge:0,timeout:18000};
+  const finish=ok=>{if(settled)return;settled=true;ok?resolve(best):reject(new Error('Could not get your location.'))};
+  const good=p=>p&&p.coords&&(p.coords.accuracy>=0)&&(!best||p.coords.accuracy<best.coords.accuracy);
+  const request=()=>{
+   navigator.geolocation.getCurrentPosition(pos=>{
+    if(good(pos))best=pos;
+    attempt++;
+    if(best&&(best.coords.accuracy<=25||attempt>=3))finish(true);else request();
+   },()=>{best?finish(true):finish(false)},opts);
+  };
+  request();
+ });
+}
+function locBadge(label,href){
+ const ok=href&&href.ok;
+ return '<span class="loc-badge '+(ok?'ok':'bad')+'">'
+  +(ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+      :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.01"/></svg>')
+  +label+'</span>';
+}
+function useMyLocation(){
+ const btn=document.getElementById('locBtn'),badge=document.getElementById('locPrecision');
+ btn.disabled=true;btn.innerHTML='Locating…';
+ badge.innerHTML=locBadge('Getting a high-accuracy GPS fix… (allow location)');
+ document.getElementById('distBox').className='dist-box';
+ getPrecisePosition().then(pos=>{
+  userCoords={lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:pos.coords.accuracy};
+  updateDistBox();
+  btn.innerHTML='✓ Location captured';
+  btn.disabled=false;
+  badge.innerHTML=locBadge('GPS fix · accurate to ~'+Math.round(pos.coords.accuracy)+' m · <code>'+pos.coords.latitude.toFixed(6)+', '+pos.coords.longitude.toFixed(6)+'</code>',{ok:true});
+  if(pos.coords.accuracy>500)badge.innerHTML=locBadge('Signal is weak (~'+Math.round(pos.coords.accuracy)+' m off). Step outside, enable high-accuracy GPS, and tap again.',{ok:false});
+ }).catch(err=>{
+  btn.innerHTML='Use my current location';
+  btn.disabled=false;
+  badge.innerHTML=locBadge(err.message+' Check browser permission → Location → Allow.',{ok:false});
+  toast('Could not get your location. Allow location permission and retry.','err');
+ });
+}
+function distText(d){
+ if(d<1)return Math.round(d*1000)+' m';
+ return d.toFixed(2)+' KM';
+}
+function updateDistBox(){
+ if(!userCoords)return;
+ const d=hav({lat:settings.lat,lng:settings.lng},userCoords),box=document.getElementById('distBox');
+ if(d<=settings.radius){box.className='dist-box ok';box.innerHTML='📍 You are <b>'+distText(d)+'</b> from TIME PASS — we deliver here!'}
+ else{box.className='dist-box bad';box.innerHTML='Sorry! We deliver only within '+settings.radius+' KM of TIME PASS, Singhpora Pattan. Your device location is <b>'+distText(d)+'</b> away — if that looks wrong, turn on high-accuracy GPS or call us at '+settings.phone+'.'}
+}
+let placing=false;
+function placeOrder(){
+ if(placing)return;
+ const g=id=>document.getElementById(id).value.trim();
+ const name=g('coName'),phone=g('coPhone'),house=g('coHouse'),area=g('coArea'),city=g('coCity'),pin=g('coPin'),landmark=g('coLandmark'),notes=g('coNotes');
+ if(name.length<2){toast('Please enter your full name.','err');return}
+ if(!/^[6-9]\d{9}$/.test(phone)){toast('Please enter a valid 10-digit mobile number.','err');return}
+ if(house.length<1||area.length<2||!/^\d{6}$/.test(pin)){toast('Please complete your delivery address (house, area, 6-digit PIN).','err');return}
+ const stale=cart.find(c=>{const d=menu.find(m=>m.id===c.id);return !d||!d.avail});
+ if(stale){toast('<b>'+esc(stale.name)+'</b> is no longer available — please remove it from the cart.','err');return}
+ if(!userCoords){toast('Please tap "Use my current location" so we can verify the delivery zone.','err');return}
+ const dist=hav({lat:settings.lat,lng:settings.lng},userCoords);
+ if(dist>settings.radius){updateDistBox();toast('Sorry! We deliver only within '+settings.radius+' KM of TIME PASS, Singhpora Pattan. Your location reads '+distText(dist)+' away — if that is wrong, enable high-accuracy GPS or call '+settings.phone+'.','err');return}
+ placing=true;document.getElementById('placeBtn').textContent='Placing order…';document.getElementById('placeBtn').disabled=true;
+ const t=cartTotals();
+ const order={id:'TP'+(1001+orders.length),phone,name,items:cart.map(c=>({id:c.id,name:c.name,price:c.price,qty:c.qty,variant:c.variant||''})),sub:t.sub,fee:t.fee,total:t.total,pay:'COD',status:'placed',addr:{house,area,city,pin,landmark},notes,dist:+dist.toFixed(2),time:Date.now()};
+ orders.unshift(order);
+ if(!user().addresses.some(a=>a.house===house&&a.area===area))user().addresses.push({label:'Saved',house,area,city,pin,landmark});
+ /* decrement stock for every ordered portion */
+ order.items.forEach(i=>{const d=menu.find(m=>m.id===i.id);if(!d)return;
+  if(hasVariants(d)&&i.variant){const v=d.variants.find(x=>x.label===i.variant);if(v&&typeof v.stock==='number')v.stock=Math.max(0,v.stock-i.qty)}
+  else if(typeof d.stock==='number')d.stock=Math.max(0,d.stock-i.qty);
+ });
+ cart=[];save();updateBadge();renderMenu();renderPopular();renderCats();
+ const L=['NEW ORDER - TIME PASS','','Order ID: #'+order.id,'Customer Name: '+name,'Phone: +91 '+phone,'','Delivery Address:',[house,area,landmark,''].filter(Boolean).join(', ')+city+' - '+pin,'','ORDER DETAILS:'];
+ order.items.forEach((i,n)=>L.push((n+1)+'. '+i.name+(i.variant?' ('+i.variant+')':'')+' × '+i.qty+' - ₹'+i.price*i.qty));
+ L.push('','Subtotal: ₹'+order.sub,'Delivery: ₹'+(order.fee||'0'),'TOTAL: ₹'+order.total,'','Payment Method: COD','Distance from Restaurant: '+order.dist+' KM');
+ window.open('https://wa.me/'+settings.whatsapp+'?text='+encodeURIComponent(L.join('\n')),'_blank');
+ lastOrderId=order.id;
+ document.getElementById('succOrderId').textContent='#'+order.id;
+ document.getElementById('succSummary').innerHTML=order.items.map(i=>itemLabel(i)+' × '+i.qty+' — <b>'+rupee(i.price*i.qty)+'</b>').join('<br>')+'<hr style="border-color:var(--line);margin:10px 0"><div class="sum-row total"><span>Total (incl. delivery)</span><span class="price">'+rupee(order.total)+'</span></div>';
+ document.getElementById('checkoutModal').classList.remove('open');
+ document.getElementById('successModal').classList.add('open');
+ placing=false;document.getElementById('placeBtn').textContent='Place Order';document.getElementById('placeBtn').disabled=false;
+}
+function trackNewOrder(){closeAll();profTab='orders';openProfile();setTimeout(()=>{const el=document.getElementById('ord-'+lastOrderId);if(el)el.scrollIntoView({behavior:'smooth'})},150)}
+
+/* ============ GOOGLE MAPS ============ */
+let contactMap=null, pickMap=null, pickMarker=null, pick=null, gmapsLoading=null, gmapsReady=false;
+const MAPS_KEY=()=>String(settings.gmapsKey||GOOGLE_MAPS_API_KEY||'').trim();
+function hasGoogleKey(){return MAPS_KEY().length>10}
+
+/* Keyless path: Google's own embed endpoint (no API key). We read the saved pin
+   back out of the embed's permalink, so tapping the pin opens exact coordinates
+   in Google Maps for the owner. */
+function keylessEmbedUrl(lat,lng,extra){
+ return 'https://maps.google.com/maps?q='+encodeURIComponent(lat.toFixed(6)+','+lng.toFixed(6))
+  +'&z=17&hl=en&output=embed'+(extra||'');
+}
+function mapFallback(el,msg,href,label){
+ el.innerHTML='<div class="map-fallback"><div>'+msg+(href?'<br><br><a class="mini-btn" href="'+href+'" target="_blank" rel="noopener">'+label+'</a>':'')+'</div></div>';
+}
+
+function loadGoogleMaps(){
+ if(!hasGoogleKey())return Promise.reject(new Error('No Google Maps API key'));
+ if(gmapsReady)return Promise.resolve();
+ if(gmapsLoading)return gmapsLoading;
+ gmapsLoading=new Promise((res,rej)=>{
+  window.__gmapsReady=()=>{gmapsReady=true;res()};
+  window.gm_authFailure=()=>rej(new Error('Google Maps rejected the API key — check it is enabled for Maps JavaScript API.'));
+  const s=document.createElement('script');
+  s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(MAPS_KEY())+'&libraries=marker&loading=async&callback=__gmapsReady';
+  s.async=true;s.onerror=()=>rej(new Error('Could not load Google Maps script (network blocked?)'));
+  document.head.appendChild(s);
+  setTimeout(()=>{if(!gmapsReady)rej(new Error('Google Maps did not load in time'))},15000);
+ });
+ return gmapsLoading;
+}
+
+/* --- read-only contact map --- */
+function buildContactMap(){
+ const el=document.getElementById('contactMap');
+ if(!el)return;
+ if(!hasGoogleKey()){buildContactMapKeyless();return}
+ loadGoogleMaps().then(()=>{
+  contactMap=new google.maps.Map(el,{center:{lat:settings.lat,lng:settings.lng},zoom:15,mapTypeControl:false,streetViewControl:false,fullscreenControl:false});
+  const m=new google.maps.marker.AdvancedMarkerElement({map:contactMap,position:{lat:settings.lat,lng:settings.lng},title:'TIME PASS'});
+  m.addEventListener('click',()=>{
+   window.open('https://www.google.com/maps/search/?api=1&query='+settings.lat+','+settings.lng,'_blank');
+  });
+  new google.maps.Circle({map:contactMap,center:{lat:settings.lat,lng:settings.lng},radius:settings.radius*1000,fillColor:'#F59E0B',fillOpacity:.08,strokeColor:'#F59E0B',strokeOpacity:.5,strokeWeight:2});
+ }).catch(err=>buildContactMapKeyless(err.message));
+}
+function buildContactMapKeyless(note){
+ const el=document.getElementById('contactMap');
+ if(!el)return;
+ el.innerHTML='<iframe title="TIME PASS location on Google Maps" style="width:100%;height:100%;min-height:380px;border:0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="'+keylessEmbedUrl(settings.lat,settings.lng)+'"></iframe>';
+ if(note)console.warn('[maps] using keyless embed:',note);
+}
+
+/* Tap the pin on the contact map (keyless mode) and read its coordinates from the
+   embed permalink, then offer to use them for delivery. */
+function readEmbeddedPin(e){
+ const f=e.target;
+ if(!f||f.tagName!=='IFRAME')return;
+ try{
+  const u=new URL(f.src),q=u.searchParams.get('q')||'',m=q.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+  if(!m||f.contentWindow.name.indexOf('-')<0)return;
+  const lat=parseFloat(m[1]),lng=parseFloat(m[2]);
+  if(hav({lat,lng},{lat:settings.lat,lng:settings.lng})<0.15)return; /* tiny move = just a click */
+  setRestaurantLocation(lat,lng,true);
+  toast('<b>Pin moved</b> to '+lat.toFixed(6)+', '+lng.toFixed(6)+' — delivery zone updated.','ok');
+  buildContactMapKeyless();
+ }catch(err){}
+}
+
+/* --- "Use my current location" from the public contact map --- */
+function locateMeOnContactMap(){
+ const btn=document.getElementById('goMyLocBtn'),badge=document.getElementById('preciseLocBadge');
+ btn.disabled=true;
+ getPrecisePosition().then(pos=>{
+  const {latitude,longitude,accuracy}=pos.coords;
+  const dist=hav({lat:settings.lat,lng:settings.lng},{lat:latitude,lng:longitude});
+  badge.innerHTML=locBadge('Your device: <code>'+latitude.toFixed(6)+', '+longitude.toFixed(6)+'</code><br>'+Math.round(accuracy)+' m accuracy · '+distText(dist)+' from the restaurant pin',{ok:true})
+   +' <button class="mini-btn" style="margin-top:8px" onclick="copyCoords('+latitude+','+longitude+')">Copy these coordinates</button>';
+  if(contactMap&&gmapsReady)contactMap.panTo({lat:latitude,lng:longitude});
+  else{
+   const el=document.getElementById('contactMap');
+   const old=el.querySelector('iframe');
+   if(old)el.insertAdjacentHTML('beforeend','<div style="position:absolute;left:0;right:0;bottom:70px;display:flex;justify-content:center;z-index:5"><a class="mini-btn" target="_blank" rel="noopener" href="'+keylessEmbedUrl(latitude,longitude)+'">Open my location in Google Maps</a></div>');
+  }
+  btn.disabled=false;
+ }).catch(err=>{
+  badge.innerHTML=locBadge(err.message+' Check browser permission → Location → Allow.',{ok:false});
+  btn.disabled=false;
+ });
+}
+function copyCoords(lat,lng){
+ const t=lat.toFixed(6)+', '+lng.toFixed(6);
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied <b>'+t+'</b>','ok')).catch(()=>toast('Your coordinates: <b>'+t+'</b>'));
+}
+
+/* --- admin: full map picker --- */
+const TILE_SRC='https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+function tileUrl(z,x,y,retina){return 'https://'+(retina?'a':['a','b','c'][(x+y)%3])+'.basemaps.cartocdn.com/rastertiles/voyager/'+z+'/'+x+'/'+y+(retina?'@2x':'.png');}
+function openMapPicker(){
+ closeAll();userCoords=null;
+ const el=document.getElementById('pickMap');
+ /* Reopening reuses the same DOM node, so tear down any previous map first —
+    Leaflet throws "Map container is already initialized" otherwise. */
+ if(pickMap){
+  try{if(window.google&&pickMap instanceof google.maps.Map){if(pickMarker){pickMarker.map=null;pickMarker=null}}else{pickMap.remove()}}catch(e){}
+  pickMap=null;pickMarker=null;
+ }
+ el.innerHTML='<div class="map-fallback">Loading Google Map…</div>';
+ document.getElementById('pickMapBadge').innerHTML=locBadge('Drag the pin to your shop door — or press “Use my current location”.');
+ pick=null;
+ document.getElementById('mapModal').classList.add('open');
+ if(hasGoogleKey())buildGooglePicker(el);else buildLeafletPicker(el);
+}
+function buildGooglePicker(el){
+ loadGoogleMaps().then(()=>{
+  el.innerHTML='';
+  pickMap=new google.maps.Map(el,{center:{lat:settings.lat,lng:settings.lng},zoom:17,mapTypeControl:false,streetViewControl:false,fullscreenControl:false});
+  pickMarker=new google.maps.marker.AdvancedMarkerElement({map:pickMap,position:{lat:settings.lat,lng:settings.lng},gmpDraggable:true,title:'TIME PASS'});
+  const sync=p=>{pick={lat:p.lat(),lng:p.lng()};fillPickFields();};
+  pickMarker.addListener('dragend',e=>sync(new google.maps.LatLng(e.latLng.lat(),e.latLng.lng())));
+  pickMap.addListener('click',e=>{pickMarker.position=e.latLng;sync(e.latLng);});
+  pick={lat:settings.lat,lng:settings.lng};fillPickFields();
+ }).catch(err=>buildLeafletPicker(el,err.message));
+}
+function buildLeafletPicker(el,note){
+ if(!window.L){
+  const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
+  const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>buildLeafletPicker(el);
+  s.onerror=()=>mapFallback(el,'Could not load the map library. Open Google Maps instead:',keylessEmbedUrl(settings.lat,settings.lng),'Open in Google Maps');
+  document.head.appendChild(s);return;
+ }
+ el.innerHTML='';
+ pickMap=L.map(el,{zoomControl:true}).setView([settings.lat,settings.lng],17);
+ L.tileLayer(TILE_SRC,{maxZoom:19,subdomains:'abc',attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(pickMap);
+ /* A CSS pin instead of Leaflet's default image: no extra network requests,
+    and it matches the site's amber theme. */
+ const pinIcon=L.divIcon({
+  className:'tp-pin',
+  html:'<svg viewBox="0 0 24 24" width="38" height="38" fill="#F59E0B" stroke="#111" stroke-width="1.2" stroke-linejoin="round" style="filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#111" stroke="none"/></svg>',
+  iconSize:[38,38],iconAnchor:[19,36]
+ });
+ pickMarker=L.marker([settings.lat,settings.lng],{draggable:true,icon:pinIcon,keyboard:false}).addTo(pickMap);
+ pick={lat:settings.lat,lng:settings.lng};fillPickFields();
+ pickMarker.on('dragend',()=>{const p=pickMarker.getLatLng();pick={lat:p.lat,lng:p.lng};fillPickFields();});
+ pickMap.on('click',e=>{pickMarker.setLatLng(e.latlng);pick={lat:e.latlng.lat,lng:e.latlng.lng};fillPickFields();});
+ setTimeout(()=>pickMap.invalidateSize(),120);
+ if(note)console.warn('[maps] picker fallback:',note);
+}
+function fillPickFields(){
+ if(!pick)return;
+ document.getElementById('pickLat').value=pick.lat.toFixed(6);
+ document.getElementById('pickLng').value=pick.lng.toFixed(6);
+}
+function useMyLocationOnMap(){
+ const badge=document.getElementById('pickMapBadge');
+ badge.innerHTML=locBadge('Getting a high-accuracy GPS fix… (allow location)');
+ getPrecisePosition().then(pos=>{
+  const {latitude,longitude,accuracy}=pos.coords;
+  pick={lat:latitude,lng:longitude};fillPickFields();
+  if(pickMap&&pickMarker){
+   if(gmapsReady){pickMap.setCenter({lat:latitude,lng:longitude});pickMap.setZoom(18);pickMarker.position={lat:latitude,lng:longitude};}
+   else{pickMap.setView([latitude,longitude],18);pickMarker.setLatLng([latitude,longitude]);}
+  }
+  badge.innerHTML=locBadge('GPS fix · accurate to ~'+Math.round(accuracy)+' m. Drag if needed, then “Save this pin”.',{ok:accuracy<=100});
+ }).catch(err=>{badge.innerHTML=locBadge(err.message+' Check browser permission → Location → Allow.',{ok:false})});
+}
+function savePickedLocation(){
+ if(!pick){toast('Move the pin to your restaurant first.','err');return}
+ setRestaurantLocation(pick.lat,pick.lng,true);
+ closeAll();refreshLocationUI();
+ toast('Restaurant location saved · '+pick.lat.toFixed(6)+', '+pick.lng.toFixed(6),'ok');
+}
+function setRestaurantLocation(lat,lng,persist){
+ settings.lat=+lat;settings.lng=+lng;
+ if(persist){try{DB.set('tp_settings',settings)}catch(e){}}
+}
+function openAdmin(){closeMM();closeAll();document.getElementById('adminView').classList.add('open');document.body.style.overflow='hidden';armAdminOpen();adminAuthed?renderAdmin('dash'):renderAdminLogin()}
+function closeAdmin(){document.getElementById('adminView').classList.remove('open');document.body.style.overflow=''}
+/* Safety net: if the panel was opened from a link whose click also bubbles to
+   something that calls closeAll()/closeAdmin() (e.g. a stray overlay click),
+   re-open it once straight after so the owner never gets a blank screen. */
+let survivingAdmin=false;
+function armAdminOpen(){
+ survivingAdmin=true;
+ setTimeout(()=>{
+  if(!survivingAdmin)return;
+  survivingAdmin=false;
+  const v=document.getElementById('adminView');
+  if(v&&!v.classList.contains('open')&&document.getElementById('authModal').classList.contains('open')===false){
+   v.classList.add('open');
+   if(!document.getElementById('admPass')&&!adminAuthed)renderAdminLogin();
+  }
+ },0);
+}
+function renderAdminLogin(fail){
+ document.getElementById('adminShell').innerHTML='<div class="admin-login"><div class="modal-card"><h3>Admin Access</h3><p class="sub">Restricted to TIME PASS management. <br><small>Default password: <b style="color:var(--accent)">timepass123</b> (change it in Settings → Security after login).</small></p><div class="field"><label>Password</label><input type="password" id="admPass" '+(fail?'style="border-color:var(--red)"':'')+' onkeydown="if(event.key===\'Enter\')adminLogin()"></div><button class="btn btn-acc w-full" onclick="adminLogin()">Unlock Dashboard</button><button class="btn btn-ghost w-full" style="margin-top:10px" onclick="closeAdmin()">Back to Store</button></div></div>';
+ setTimeout(()=>{const el=document.getElementById('admPass');if(el)el.focus()},80);
+}
+function adminLogin(){
+ const el=document.getElementById('admPass'),pass=el?el.value:'';
+ if(pass===settings.adminPass){adminAuthed=true;toast('Welcome, boss!','ok');renderAdmin('dash')}
+ else{renderAdminLogin(true);toast('Wrong password.','err')}
+}
+function renderAdmin(tab){
+ adminTab=tab||adminTab;
+ const pending=orders.filter(o=>o.status==='placed'||o.status==='accepted'||o.status==='preparing'||o.status==='out').length;
+ const tabs=[['dash','Dashboard'],['orders','Orders'+(pending?' ('+pending+')':'')],['menu','Menu & Stock'],['cust','Customers'],['set','Settings']];
+ document.getElementById('adminShell').innerHTML='<div class="admin-top"><div class="logo"><div class="logo-mark">TP</div><div class="logo-txt">ADMIN<small>TIME PASS CONTROL PANEL</small></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost" style="padding:10px 18px" onclick="closeAdmin()">← View Store</button><button class="btn btn-ghost" style="padding:10px 18px" onclick="adminLogout()">Logout</button><button class="btn btn-acc" style="padding:10px 18px" onclick="adminLock()">Lock</button></div></div>'
+ +'<div class="admin-tabs">'+tabs.map(t=>'<button class="'+(adminTab===t[0]?'active':'')+'" onclick="renderAdmin(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div><div id="admContent"></div>';
+ const c=document.getElementById('admContent');
+ if(adminTab==='dash'){
+  const today=new Date().toDateString();
+  const tOrders=orders.filter(o=>new Date(o.time).toDateString()===today);
+  const rev=orders.filter(o=>o.status!=='rejected').reduce((s,o)=>s+o.total,0);
+  const revToday=tOrders.filter(o=>o.status!=='rejected').reduce((s,o)=>s+o.total,0);
+  const pop={};orders.forEach(o=>o.items.forEach(i=>{const k=i.name+(i.variant?' ('+i.variant+')':'');pop[k]=(pop[k]||0)+i.qty}));
+  const top=Object.entries(pop).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const lowStock=menu.filter(m=>m.avail&&hasVariants(m)&&m.variants.some(v=>typeof v.stock==='number'&&v.stock<=5)||m.avail&&!hasVariants(m)&&typeof m.stock==='number'&&m.stock<=5);
+  c.innerHTML='<div class="stat-grid"><div class="stat-card"><small>Total Orders</small><b>'+orders.length+'</b></div><div class="stat-card acc"><small>Today</small><b>'+tOrders.length+'</b></div><div class="stat-card grn"><small>Revenue</small><b>'+rupee(rev)+'</b></div><div class="stat-card"><small>Today Revenue</small><b>'+rupee(revToday)+'</b></div></div>'
+  +'<div class="stat-grid"><div class="stat-card"><small>Pending / Active</small><b>'+pending+'</b></div><div class="stat-card"><small>Delivered</small><b>'+orders.filter(o=>o.status==='delivered').length+'</b></div><div class="stat-card"><small>Customers</small><b>'+users.length+'</b></div><div class="stat-card"><small>Low stock</small><b>'+lowStock.length+'</b></div></div>'
+  +'<h3 style="margin-bottom:14px">Popular Dishes</h3><div class="table-wrap" style="margin-bottom:26px"><table class="a-table"><tr><th>#</th><th>Dish</th><th>Qty sold</th></tr>'+(top.length?top.map((t,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(t[0])+'</td><td>'+t[1]+'</td></tr>').join(''):'<tr><td colspan="3" style="color:var(--muted)">No orders yet</td></tr>')+'</table></div>'
+  +'<h3 style="margin-bottom:14px">Recent Orders</h3><div class="table-wrap"><table class="a-table"><tr><th>ID</th><th>Customer</th><th>Total</th><th>Status</th></tr>'+(orders.length?orders.slice(0,6).map(o=>'<tr><td>#'+o.id+'</td><td>'+esc(o.name)+'<br><small style="color:var(--muted)">'+o.phone+'</small></td><td>'+rupee(o.total)+'</td><td>'+statusChip(o.status)+'</td></tr>').join(''):'<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:26px">No orders yet</td></tr>')+'</table></div>'
+  +adminHelpCard();
+ }else if(adminTab==='orders'){
+  const active=['placed','accepted','preparing','out','delivered','rejected'];
+  const counts=Object.fromEntries(active.map(st=>[st,orders.filter(o=>o.status===st).length]));
+  const list=orders;
+  c.innerHTML='<div class="admin-filter">'
+   +'<button class="'+(orderFilter==='active'?'active':'')+'" onclick="orderFilter=\'active\';renderAdmin(\'orders\')">Active ('+Object.values(counts).slice(0,4).reduce((a,b)=>a+b,0)+')</button>'
+   +active.map(st=>'<button class="'+(orderFilter===st?'active':'')+'" onclick="orderFilter=\''+st+'\';renderAdmin(\'orders\')">'+SLBL[st]+' ('+counts[st]+')</button>').join('')
+   +'<button class="'+(orderFilter==='all'?'active':'')+'" onclick="orderFilter=\'all\';renderAdmin(\'orders\')">All ('+orders.length+')</button></div>'
+   +'<div class="table-wrap"><table class="a-table"><tr><th>Order</th><th>Customer</th><th>Address</th><th>Items</th><th>Total / Pay</th><th>Status & Actions</th></tr>'
+   +(list.length?list.map(o=>'<tr><td><b>#'+o.id+'</b><br><small style="color:var(--muted)">'+new Date(o.time).toLocaleString('en-IN')+'<br>'+o.dist+' KM · '+esc(o.pay)+'</small></td><td>'+esc(o.name)+'<br><small style="color:var(--muted)">'+o.phone+'</small><br><small style="color:var(--accent);cursor:pointer" onclick="viewOrder(\''+o.id+'\')">View details ›</small></td><td style="max-width:170px">'+esc(o.addr.house)+', '+esc(o.addr.area)+', '+esc(o.addr.city)+' - '+esc(o.addr.pin)+(o.addr.landmark?'<br><small style="color:var(--muted)">Near '+esc(o.addr.landmark)+'</small>':'')+'</td><td style="max-width:190px">'+o.items.map(i=>itemLabel(i)+' ×'+i.qty).join('<br>')+(o.notes?'<br><small style="color:var(--accent)">Note: '+esc(o.notes)+'</small>':'')+'</td><td><b>'+rupee(o.total)+'</b></td><td style="min-width:200px"><div style="margin-bottom:8px">'+statusChip(o.status)+'</div><div class="status-btns">'+FLOW.concat(['rejected']).map(f=>'<button class="'+(o.status===f?'cur':'')+(f==='delivered'&&o.status!=='delivered'?' ok':'')+'" onclick="setOrderStatus(\''+o.id+'\',\''+f+'\')">'+SLBL[f]+'</button>').join('')+'</div>'+(o.status==='delivered'?'<small style="display:block;margin-top:8px;color:var(--green)">✓ Delivered'+(o.deliveredAt?' on '+new Date(o.deliveredAt).toLocaleString('en-IN'):'')+'</small>':'')+'</td></tr>').join(''):'<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:30px">No orders in this filter</td></tr>')+'</table></div>';
+ }else if(adminTab==='menu'){
+  const d=editingId?menu.find(m=>m.id===editingId):null;
+  c.innerHTML='<div class="admin-form"><h3>'+(d?'Edit Dish — #'+d.id:'Add New Dish')+'</h3>'
+  +'<div class="field-row"><div class="field"><label>Dish Name</label><input id="mName" value="'+(d?esc(d.name):'')+'"></div><div class="field"><label>'+(d&&hasVariants(d)?'Base price (₹) — used if you remove sizes':'Price (₹)')+'</label><input id="mPrice" type="number" value="'+(d?d.price:'')+'"></div></div>'
+  +'<div class="field-row"><div class="field"><label>Category</label><select id="mCat">'+CATEGORIES.map(x=>'<option value="'+x.id+'"'+(d&&d.cat===x.id?' selected':'')+'>'+x.name+'</option>').join('')+'</select></div><div class="field"><label>Badge</label><input id="mBadge" value="'+(d?esc(d.badge||''):'')+'" placeholder="Popular / Chef’s Special…"></div></div>'
+  +'<div class="field"><label>Description</label><input id="mDesc" value="'+(d?esc(d.desc):'')+'"></div>'
+  +'<div class="field-row"><div class="field"><label>Type</label><select id="mVeg"><option value="veg"'+(d&&d.veg?' selected':'')+'>Veg</option><option value="nonveg"'+(d&&!d.veg?' selected':'')+'>Non-Veg</option></select></div><div class="field"><label>Image path / URL</label><input id="mImg" value="'+(d?esc(d.img):'')+'" placeholder="e.g. 26_chicken_biryani.jpg"></div></div>'
+  +'<div class="field"><label>Upload image from device</label><label class="img-drop" id="mImgDrop"><small>TAP TO CHOOSE / DRAG & DROP</small><img id="mImgPrev" src="'+(d?esc(d.img):'1_Delicious_Indian_Food_Displayed_on.jpg')+'" alt="" style="'+(d?'':'display:none')+'"><b id="mImgDropLbl">'+(d?'Replace image':'Pick a photo')+'</b><input type="file" accept="image/*" style="display:none" onchange="handleDishImage(this)"></label></div>'
+  +'<div class="field"><label>Serving sizes</label><select id="mTpl" onchange="applyVariantTemplate()">'+VARIANT_TEMPLATES.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('')+'</select></div>'
+  +'<div class="field"><label>Size options & prices (leave stock blank for unlimited)</label><div class="variant-rows" id="mVariants"></div><button class="mini-btn" style="margin-top:10px" onclick="addVariantRow(\'\',\'\')">+ Add size row</button></div>'
+  +'<div class="field-row"><div class="field"><label>Stock (blank = unlimited)</label><input id="mStock" type="number" min="0" value="'+(d&&typeof d.stock==='number'?d.stock:'')+'" placeholder="e.g. 50"></div><div class="field"><label>Available today</label><select id="mAvail"><option value="1"'+(d&&d.avail?' selected':(!d?' selected':''))+'>Yes — visible & orderable</option><option value="0"'+(d&&!d.avail?' selected':'')+'>No — hide as sold out</option></select></div></div>'
+  +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-acc" onclick="saveDish()">'+(d?'Update Dish':'Add Dish')+'</button>'+(d?'<button class="btn btn-ghost" onclick="editingId=null;renderAdmin(\'menu\')">Cancel</button>':'')+'</div></div>'
+  +'<div class="table-wrap"><table class="a-table"><tr><th></th><th>Dish</th><th>Category</th><th>Sizes / Prices</th><th>Stock</th><th>Available</th><th></th></tr>'
+  +menu.map(m=>'<tr style="'+(m.avail?'':'opacity:.5')+'"><td><img class="a-img" src="'+m.img+'"></td><td><b>'+esc(m.name)+'</b>'+(m.badge?' <small style="color:var(--accent)">'+esc(m.badge)+'</small>':'')+'<br><small style="color:var(--muted)">'+esc(m.desc)+'</small></td><td>'+catName(m.cat)+'</td>'
+   +'<td style="white-space:nowrap">'+(hasVariants(m)?m.variants.map(v=>esc(v.label)+' '+rupee(v.price)+'<small style="color:var(--muted)">'+(typeof v.stock==='number'?' · '+v.stock+' left':'')+'</small>').join('<br>'):rupee(m.price))+'</td>'
+   +'<td>'+(hasVariants(m)?'<small style="color:var(--muted)">per size</small>':(typeof m.stock==='number'?'<b style="color:'+(m.stock<=5?'#FCA5A5':'#86EFAC')+'">'+m.stock+'</b>':'<small style="color:var(--muted)">∞</small>'))+'</td>'
+   +'<td><button class="mini-btn" onclick="toggleAvail('+m.id+')">'+(m.avail?'✓ Yes':'✗ No')+'</button></td><td><button class="mini-btn" onclick="editDish('+m.id+')">Edit</button> <button class="mini-btn red" onclick="delDish('+m.id+')">Delete</button></td></tr>').join('')+'</table></div>';
+  initVariantEditor(d);
+ }else if(adminTab==='cust'){
+  c.innerHTML='<div class="table-wrap"><table class="a-table"><tr><th>Customer</th><th>Phone</th><th>Orders</th><th>Lifetime Spend</th></tr>'
+  +(users.length?users.map(u=>{const uo=orders.filter(o=>o.phone===u.phone);return '<tr><td><b>'+esc(u.name)+'</b></td><td>'+u.phone+'</td><td>'+uo.length+'</td><td>'+rupee(uo.filter(o=>o.status!=='rejected').reduce((s,o)=>s+o.total,0))+'</td></tr>'}).join(''):'<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:30px">No registered customers yet</td></tr>')+'</table></div>';
+ }else{
+  c.innerHTML='<div class="admin-form"><h3>Restaurant Settings</h3><div class="field-row"><div class="field"><label>Restaurant Phone</label><input id="sPhone" value="'+esc(settings.phone)+'"></div><div class="field"><label>WhatsApp Number (with country code)</label><input id="sWa" value="'+esc(settings.whatsapp)+'"></div></div>'
+  +'<div class="field"><label>Restaurant Address</label><input id="sAddr" value="Near Bulgham Chowk, Singhpora Pattan, Baramulla 193121"></div>'
+  +'<div class="field-row"><div class="field"><label>Latitude</label><input id="sLat" type="number" step="0.000001" value="'+settings.lat+'"></div><div class="field"><label>Longitude</label><input id="sLng" type="number" step="0.000001" value="'+settings.lng+'"></div></div>'
+  +'<button class="btn btn-acc" style="margin:-4px 0 18px" onclick="openMapPicker()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Set on Google Map (drag the pin)</button>'
+  +'<div class="field"><label>Google Maps API key (optional)</label><input id="sGkey" value="'+esc(settings.gmapsKey||'')+'" placeholder="Leave blank to use the free keyless embed" style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px"></div>'
+  +'<div class="field-row"><div class="field"><label>Delivery Radius (KM)</label><input id="sRadius" type="number" value="'+settings.radius+'"></div><div class="field"><label>Delivery Fee (₹)</label><input id="sFee" type="number" value="'+settings.deliveryFee+'"></div></div>'
+  +'<div class="field-row"><div class="field"><label>Free delivery above (₹)</label><input id="sFree" type="number" value="'+settings.freeAbove+'"></div><div class="field"><label>Admin Password</label><input id="sPass" value="'+esc(settings.adminPass)+'"></div></div>'
+  +'<label class="switch '+(settings.open?'on':'')+'" id="sOpenSw" onclick="this.classList.toggle(\'on\')"><i></i> Online ordering OPEN</label>'
+  +'<button class="btn btn-acc w-full" style="margin-top:16px" onclick="saveSettings()">Save Settings</button></div>'
+  +'<div class="admin-form"><h3>Integrations (need real credentials)</h3><p style="color:var(--muted);font-size:13px;line-height:1.7;font-weight:300">• <b style="color:var(--cream)">Firebase Phone Auth</b> — drop your config into the marked block in the source to send real OTP SMS.<br>• <b style="color:var(--cream)">Razorpay</b> — add key_id/key_secret to enable online payments (COD works now).<br>• <b style="color:var(--cream)">WhatsApp Cloud API</b> — currently using the wa.me fallback link; add a Meta token for server-side notifications.<br>• <b style="color:var(--cream)">MongoDB / backend</b> — this build persists to localStorage on the owner&rsquo;s device; swap the DB helper for API calls when deploying online (see README notes).</p>'
+  +'<button class="btn btn-ghost" onclick="resetDemoData()">Reset Demo Data</button></div>';
+ }
+}
+function resetDemoData(){if(!confirm('Reset ALL data (menu, orders, customers, settings)? This cannot be undone.'))return;Object.keys(localStorage).filter(k=>k.startsWith('tp_')).forEach(k=>localStorage.removeItem(k));location.reload()}
+/* Lock keeps the store open (panel hidden) but requires the password again;
+   Logout locks AND closes the panel back to the shop. */
+function adminLock(){adminAuthed=false;renderAdminLogin();toast('Admin locked — password required again')}
+function adminLogout(){adminAuthed=false;closeAdmin();toast('Logged out of the admin panel. Khuda hafiz!','ok')}
+function adminHelpCard(){
+ return '<div class="admin-form" style="margin-top:26px"><h3>Quick guide</h3><p style="color:var(--muted);font-size:13px;line-height:1.9;font-weight:300">'
+ +'• <b style="color:var(--cream)">Menu &amp; Stock</b> — add a new dish, set a price, pick serving sizes (Half/Full, Med/Large…), give each size its own price &amp; stock, upload a photo and press <b style="color:var(--accent)">Add Dish</b>. It appears on the website instantly.<br>'
+ +'• <b style="color:var(--cream)">Stock</b> — leave blank for unlimited. When a size reaches 0 the website shows it as sold out; stock is reduced automatically as orders come in.<br>'
+ +'• <b style="color:var(--cream)">Orders</b> — open the Orders tab, filter by Active / Delivered / Rejected, and press <b style="color:var(--accent)">Delivered</b> to confirm an order is delivered. Tap <b style="color:var(--accent)">View details</b> for the full receipt and customer address.<br>'
+ +'• <b style="color:var(--cream)">Opening the panel</b> — footer link “Admin Login”, the Admin button in the mobile menu, or add <code style="color:var(--accent)">?admin</code> to the website URL. Default password is <b style="color:var(--accent)">timepass123</b> — change it in Settings.<br>'
+ +'• <b style="color:var(--cream)">Note:</b> this build saves everything in the browser on this device. To take real orders from customers&rsquo; phones online, connect a small backend/database (Menu → Settings → Integrations).</p></div>';
+}
+
+/* ---- orders ---- */
+function setOrderStatus(id,st){
+ const o=orders.find(x=>x.id===id);if(!o)return;
+ if(st===o.status){toast('Order #'+id+' is already '+SLBL[st].toLowerCase());return}
+ if(st==='rejected'&&!confirm('Reject order #'+id+'? The customer will see it as rejected.'))return;
+ /* rejected orders give their stock back */
+ if(st==='rejected'&&o.status!=='rejected'){
+  o.items.forEach(i=>{const d=menu.find(m=>m.id===i.id);if(!d)return;
+   if(hasVariants(d)&&i.variant){const v=d.variants.find(x=>x.label===i.variant);if(v&&typeof v.stock==='number')v.stock+=i.qty}
+   else if(typeof d.stock==='number')d.stock+=i.qty;});
+ }
+ o.status=st;o.updatedAt=Date.now();
+ if(st==='delivered')o.deliveredAt=Date.now();
+ save();renderAdmin('orders');renderMenu();renderPopular();renderCats();
+ toast('Order #'+id+' → <b>'+SLBL[st]+'</b>'+(st==='delivered'?' ✓':'') ,'ok');
+}
+function viewOrder(id){
+ const o=orders.find(x=>x.id===id);if(!o)return;
+ closeAdmin();
+ const rows=[
+  ['Order ID','#'+o.id],['Placed',new Date(o.time).toLocaleString('en-IN')],
+  ['Status',SLBL[o.status]],['Payment',o.pay],['Distance',o.dist+' KM from restaurant'],
+  ['Customer',esc(o.name)],['Phone','<a href="tel:+91'+o.phone+'" style="color:var(--accent)">+91 '+o.phone+'</a>'],
+  ['Address',esc([o.addr.house,o.addr.area].filter(Boolean).join(', '))+(o.addr.landmark?'<br><small>Near '+esc(o.addr.landmark)+'</small>':'')+'<br>'+esc(o.addr.city)+' - '+esc(o.addr.pin)],
+  ['Delivery note',esc(o.notes||'—')],
+  ['Subtotal',rupee(o.sub)],['Delivery fee',o.fee?rupee(o.fee):'FREE']
+ ];
+ document.getElementById('variantCard').innerHTML='<button class="x-btn" style="position:absolute;top:16px;right:16px" onclick="closeAll()">✕</button>'
+  +'<h3>Order #'+o.id+'</h3><p class="sub">'+statusChip(o.status)+'</p>'
+  +'<div class="od-section"><h4>Items</h4>'+o.items.map(i=>'<div class="od-row"><span>'+itemLabel(i)+' × '+i.qty+'</span><span>'+rupee(i.price*i.qty)+'</span></div>').join('')
+  +'<div class="od-row"><span><b style="color:#fff">Total</b></span><span style="color:var(--accent);font-family:Fraunces;font-size:17px">'+rupee(o.total)+'</span></div></div>'
+  +'<div class="od-section"><h4>Details</h4>'+rows.map(r=>'<div class="od-row"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join('')+'</div>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">'
+  +(o.status!=='delivered'?'<button class="btn btn-acc" style="flex:1;justify-content:center" onclick="setOrderStatus(\''+o.id+'\',\'delivered\');closeAdmin();setTimeout(()=>openAdmin(),120)">✓ Mark Delivered</button>':'')
+  +(o.status!=='rejected'?'<button class="btn btn-ghost" style="flex:1;justify-content:center;color:#FCA5A5;border-color:rgba(239,68,68,.4)" onclick="setOrderStatus(\''+o.id+'\',\'rejected\');closeAdmin();setTimeout(()=>openAdmin(),120)">Reject</button>':'')
+  +'<button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="closeAll();openAdmin()">Back to orders</button></div>';
+ document.getElementById('variantModal').classList.add('open');
+ document.body.style.overflow='hidden';
+}
+
+/* ---- menu / stock editor ---- */
+function editDish(id){editingId=id;renderAdmin('menu');window.scrollTo({top:0,behavior:'smooth'})}
+function initVariantEditor(d){
+ const wrap=document.getElementById('mVariants');if(!wrap)return;
+ wrap.innerHTML='';
+ (d&&hasVariants(d)?d.variants:[]).forEach(v=>addVariantRow(v.label,v.price,typeof v.stock==='number'?v.stock:''));
+ if(!wrap.children.length)addVariantRow('','');
+ const tpl=document.getElementById('mTpl');
+ if(tpl) tpl.value=d&&hasVariants(d)?(detectTemplate(d.variants)||''):'';
+}
+function detectTemplate(variants){
+ const labels=variants.map(v=>v.label).join('|');
+ const found=VARIANT_TEMPLATES.find(t=>t.id&&t.variants().map(v=>v.label).join('|')===labels);
+ return found?found.id:'';
+}
+function addVariantRow(label,price,stock){
+ const wrap=document.getElementById('mVariants');if(!wrap)return;
+ const row=document.createElement('div');row.className='variant-row';
+ row.innerHTML='<input class="vlabel" placeholder="Label (Half)" value="'+(label!=null?esc(String(label)):'')+'"><input class="vprice" type="number" min="1" placeholder="Price ₹" value="'+(price!=null&&price!==''?price:'')+'"><input class="vstock" type="number" min="0" placeholder="Stock" value="'+(stock!=null&&stock!==''?stock:'')+'"><button class="vdel" title="Remove" onclick="this.parentElement.remove()">✕</button>';
+ wrap.appendChild(row);
+}
+function applyVariantTemplate(){
+ const tpl=document.getElementById('mTpl').value;
+ const wrap=document.getElementById('mVariants');
+ if(!tpl){wrap.innerHTML='';addVariantRow('','');return}
+ const d=editingId?menu.find(m=>m.id===editingId):null;
+ const base=parseInt((document.getElementById('mPrice')||{}).value,10)||(d?d.price:0);
+ const t=VARIANT_TEMPLATES.find(x=>x.id===tpl);
+ wrap.innerHTML='';
+ t.variants().forEach(v=>addVariantRow(v.label,base?Math.max(1,Math.round(base*(VAR_RATIO[v.label]||1))):'','') );
+}
+function handleDishImage(input){
+ const file=input.files&&input.files[0];if(!file)return;
+ if(!/^image\//.test(file.type)){toast('Please choose an image file.','err');return}
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const img=new Image();
+   img.onload=()=>{
+    const max=900,scale=Math.min(1,max/Math.max(img.width,img.height));
+    const cv=document.createElement('canvas');cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    let data=cv.toDataURL('image/jpeg',.82);
+    if(data.length>1500000)data=cv.toDataURL('image/jpeg',.6);
+    document.getElementById('mImg').value=data;
+    const p=document.getElementById('mImgPrev');p.src=data;p.style.display='block';
+    const l=document.getElementById('mImgDropLbl');if(l)l.textContent='Image ready — '+Math.round(data.length/1024)+' KB (tap to replace)';
+    toast('Image loaded. Press Update/Add Dish to save it.','ok');
+   };
+   img.onerror=()=>toast('That image could not be read.','err');
+   img.src=r.result;
+  }catch(e){toast('Could not process the image.','err')}
+ };
+ r.readAsDataURL(file);
+}
+function saveDish(){
+ const g=id=>document.getElementById(id).value.trim();
+ const name=g('mName'),price=parseInt(g('mPrice'),10)||0;
+ const variants=[...document.querySelectorAll('#mVariants .variant-row')].map(r=>{
+  const label=r.querySelector('.vlabel').value.trim();
+  const p=parseInt(r.querySelector('.vprice').value,10);
+  const sv=r.querySelector('.vstock').value;
+  if(!label)return null;
+  const o={label,price:p>0?p:price||1};
+  if(sv!==''&&!isNaN(parseInt(sv,10)))o.stock=Math.max(0,parseInt(sv,10));
+  return o;
+ }).filter(Boolean);
+ const anyPrice=price>0||variants.some(v=>v.price>0);
+ if(name.length<2||!anyPrice){toast('Enter a valid name and at least one price.','err');return}
+ if(variants.length&&variants.every(v=>!(v.price>0))){toast('Set a price for each size.','err');return}
+ const stockStr=g('mStock');
+ const data={name,price:price||Math.max.apply(null,variants.map(v=>v.price)),cat:g('mCat'),badge:g('mBadge'),desc:g('mDesc'),img:g('mImg')||'1_Delicious_Indian_Food_Displayed_on.jpg',veg:g('mVeg')==='veg',variants,avail:g('mAvail')==='1'};
+ if(stockStr!==''&&!isNaN(parseInt(stockStr,10)))data.stock=Math.max(0,parseInt(stockStr,10));else delete data.stock;
+ if(editingId){Object.assign(menu.find(m=>m.id===editingId),data);toast('Dish updated','ok')}
+ else{menu.push(Object.assign({id:Date.now(),pop:50},data));toast('Dish added — it is now live on the menu','ok')}
+ editingId=null;save();renderAdmin('menu');renderCats();renderPills();renderMenu();renderPopular();
+}
+function toggleAvail(id){const m=menu.find(x=>x.id===id);m.avail=!m.avail;save();renderAdmin('menu');renderMenu();renderPopular();renderCats();toast(m.name+(m.avail?' is visible again':' marked sold out'))}
+function delDish(id){const m=menu.find(x=>x.id===id);if(!m)return;if(!confirm('Delete "'+m.name+'" from the menu?'))return;menu=menu.filter(x=>x.id!==id);save();renderAdmin('menu');renderMenu();renderPopular();renderCats();toast('Dish deleted')}
+function saveSettings(){const g=id=>document.getElementById(id).value.trim();
+ settings.phone=g('sPhone');settings.whatsapp=g('sWa').replace(/\D/g,'');settings.lat=parseFloat(g('sLat'))||settings.lat;settings.lng=parseFloat(g('sLng'))||settings.lng;
+ settings.radius=parseFloat(g('sRadius'))||25;settings.deliveryFee=parseInt(g('sFee'),10)||0;settings.freeAbove=parseInt(g('sFree'),10)||0;settings.adminPass=g('sPass')||'timepass123';
+ settings.gmapsKey=g('sGkey');
+ settings.open=document.getElementById('sOpenSw').classList.contains('on');
+ save();applySettings();refreshLocationUI();if(gmapsReady){buildContactMap()}toast('Settings saved','ok')}
+
+/* ============ INIT ============ */
+function refreshLocationUI(){
+ const rf=document.getElementById('radiusFoot');if(rf)rf.textContent=settings.radius;
+ const rl=document.getElementById('radiusLbl');if(rl)rl.textContent=settings.radius+' KM';
+ buildContactMap();
+}
+function applySettings(){
+ document.getElementById('footPhone').textContent=settings.phone;
+ document.getElementById('waFloat').href='https://wa.me/'+settings.whatsapp;
+ let cn=document.getElementById('closedNote');
+ if(!settings.open){if(!cn){cn=document.createElement('div');cn.id='closedNote';cn.className='closed-note';cn.textContent='⏸ Online ordering is temporarily closed — please call '+settings.phone;document.getElementById('menu').prepend(cn)}}
+ else if(cn)cn.remove();
+}
+window.addEventListener('scroll',()=>document.getElementById('mainNav').classList.toggle('scrolled',scrollY>40));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAll();document.getElementById('lightbox').classList.remove('open');document.getElementById('mobileMenu').classList.remove('open')}});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+document.getElementById('mqTrack').innerHTML+=document.getElementById('mqTrack').innerHTML;
+renderCats();renderPills();renderMenu();renderPopular();syncAuthUI();updateBadge();applySettings();refreshLocationUI();
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('preloader').classList.add('done'),900));
+setTimeout(()=>document.getElementById('preloader').classList.add('done'),2600);
+/* open the panel directly with ?admin in the URL (e.g. timepass.html?admin) */
+if(/(^|[?&])admin(=|&|$)/.test(location.search)){setTimeout(()=>{if(!document.getElementById('adminView').classList.contains('open'))openAdmin()},400)}
+</script>
+</body>
+</html>

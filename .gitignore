@@ -1,0 +1,15 @@
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editor / tooling
+.vscode/
+.idea/
+node_modules/
+npm-debug.log*
+
+# local test artifacts
+_shot*.png
+_qa*.mjs
+_check.js
