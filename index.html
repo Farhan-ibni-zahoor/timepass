@@ -1218,12 +1218,13 @@ function renderGoogleButton(){
  }
  if(!GOOGLE_CLIENT_ID){
   slot.innerHTML='';note.style.display='block';
-  note.innerHTML='Google sign-in is not set up yet — add <b style="color:var(--accent)">GOOGLE_CLIENT_ID</b> in <code style="color:var(--cream)">api/auth.js</code> (from Google Cloud Console) to enable the Google button. Name + mobile works right now.';
+  note.innerHTML='Google sign-in is not set up yet — add <b style="color:var(--accent)">GOOGLE_CLIENT_ID</b> to <code style="color:var(--cream)">index.html</code> and to the server environment variables (from Google Cloud Console) to enable the Google button. Name + mobile works right now.';
   return;
  }
  loadGsi().then(()=>{
   note.style.display='none';
-  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential,auto_select:false,cancel_on_tap_outside:true});
+  if(gsiRendered)return;
+  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential,auto_select:false,cancel_on_tap_outside:true,error_callback:googleAuthError});
   google.accounts.id.renderButton(slot,{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',width:280,logo_alignment:'left'});
   gsiRendered=true;
  }).catch(err=>{
@@ -1237,6 +1238,19 @@ async function onGoogleCredential(resp){
   const r=await api('/auth/google',{method:'POST',body:{idToken:resp.credential}});
   loginDone(r.user,false,r.auth);
  }catch(e){toast(e.message,'err')}
+}
+/* Turns Google's raw popup errors (returned as a "type" string, not the visible
+   page text) into something the shop owner can actually act on. */
+function googleAuthError(type){
+ const err=String(type&&type.type||'').toLowerCase();
+ if(err==='popup_closed'||err==='popup_closed_by_user')return;
+ if(err==='origin_mismatch'){
+  toast('This site\u2019s address is not registered in Google Cloud Console. Ask the site owner to add '+location.origin+' under Authorised JavaScript origins.','err');
+  return;
+ }
+ if(err==='access_denied'){toast('Google sign-in was blocked. Name + mobile works instead.','err');return}
+ if(err==='popup_failed_to_open'){toast('Your browser blocked the Google popup. Allow popups for this site and try again.','err');return}
+ if(err)toast('Google sign-in failed ('+(type.type||'unknown')+'). Name + mobile still works.','err');
 }
 
 /* Name + mobile, no OTP. */
