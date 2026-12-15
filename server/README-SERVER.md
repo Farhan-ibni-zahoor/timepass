@@ -1,117 +1,148 @@
-# TIME PASS — Server setup (public menu + real SMS OTP)
+# TIME PASS — Server setup (shared menu, orders, Google login)
 
-This `server/` folder turns the site from "one browser" into a **real shop**: the menu,
-stock, orders and customers live in a database, so whatever you add or change in the
-Admin panel shows on **every customer's phone**.
+This folder is the backend. It makes the menu, stock, orders and customers **shared**
+(one database for every phone) and handles customer sign-in.
 
-It also sends a **real SMS OTP** when someone signs up.
+**There is no SMS OTP any more.** Customers sign in with **Google** (one tap) or just
+their **name + mobile number**. The mobile is printed on the order and included in the
+WhatsApp message to the restaurant, so the delivery rider can still call. No SMS wallet,
+no DLT registration, no per-SMS cost.
 
-Everything here has a free tier. You need ~20 minutes.
+| Where                    | Sleeps?                                                                                                                                         | Use it for                              |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| **Vercel** (recommended) | **No** — it is serverless: it is not running when nobody visits, and starts itself on the next request. Nothing to keep awake, nothing to ping. | Your live site                          |
+| Render free tier         | **Yes** — spins down after 15 min idle; the next visit takes ~30–50 s                                                                           | Don't use it for the live site any more |
 
 ---
 
 ## What you need (all free)
 
-| Service                   | What for                       | Free tier                                |
-| ------------------------- | ------------------------------ | ---------------------------------------- |
-| **Render**                | Hosts the website + API        | Free web service                         |
-| **MongoDB Atlas**         | Stores menu, orders, customers | M0 free cluster (512 MB — plenty)        |
-| **Twilio** _or_ **MSG91** | Sends the SMS OTP              | Twilio trial credit / MSG91 free credits |
-
-> India note: Twilio trial SMS to Indian numbers often does not deliver until the account is
-> upgraded. **MSG91** is built for Indian DLT-verified OTP and is the smoother option here.
+| Service             | What for                  | Notes                                     |
+| ------------------- | ------------------------- | ----------------------------------------- |
+| **Vercel**          | Hosts the site + API      | Free hobby plan                           |
+| **MongoDB Atlas**   | Menu / orders / customers | Free M0 cluster (512 MB — plenty)         |
+| **Google Cloud**    | Google sign-in button     | Free — just an OAuth client ID, no billing needed for this |
 
 ---
 
-## Step 1 — Create the database (MongoDB Atlas)
+## Step 1 — Database (MongoDB Atlas)
 
-1. Go to <https://www.mongodb.com/cloud/atlas/register> and create a free account.
-2. Create a **free M0 cluster** (any region close to India, e.g. Mumbai).
-3. **Database Access** → _Add New Database User_ → username + password (remember them).
-4. **Network Access** → _Add IP Address_ → **Allow access from anywhere** `0.0.0.0/0`
-   (needed because Render's IP changes).
-5. **Clusters → Connect → Drivers** → copy the connection string, it looks like:
+1. <https://www.mongodb.com/cloud/atlas/register> → **Create free M0 cluster** (Mumbai).
+2. **Database Access** → Add New Database User → pick a username + password.
+3. **Network Access** → Add IP Address → **Allow access from anywhere** `0.0.0.0/0`
+   (Vercel's IPs change, so this is required).
+4. **Clusters → Connect → Drivers** → copy the string and put `/timepass` before the `?`:
    ```
-   mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority
+   mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/timepass?retryWrites=true&w=majority
    ```
-   Replace `USER` and `PASSWORD` with the ones from step 3.
+   Replace `USER` / `PASSWORD`. If the password has `@ : / ? # % &` you must URL-encode it
+   (`@` → `%40`, `#` → `%23`, `/` → `%2F`, `?` → `%3F`).
 
-## Step 2 — Get SMS OTP keys
+### Is your Mongo user/password "done"?
 
-### Option A — MSG91 (recommended in India / J&K)
+You can't see it from here — only Atlas knows. Test it: start the server locally
+(`server/.env` already has the URI) and open <http://localhost:8080/api/health>.
+`"store":"mongo"` means the user and password work. `"store":"file"` means it failed —
+check the password encoding, then the Atlas IP allow-list.
 
-1. Sign up at <https://msg91.com>.
-2. **OTP → Templates**: create an OTP template. The message text must contain `##OTP##`,
-   e.g. `##OTP## is your TIME PASS verification code. Valid for 10 minutes.`
-   Submit it for DLT approval (MSG91 walks you through this) — approval can take a few hours.
-3. Copy your **Auth Key** and the **Template ID**.
+---
 
-### Option B — Twilio
+## Step 2 — Google sign-in (optional but recommended)
 
-1. Sign up at <https://www.twilio.com>.
-2. Get a phone number that can send SMS.
-3. Copy **Account SID**, **Auth Token** and the **From** number (e.g. `+12025550123`).
+1. <https://console.cloud.google.com> → create a project (any name).
+2. **APIs & Services → OAuth consent screen** → External → fill app name, your email →
+   save. You do **not** need Google verification for a restaurant site.
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID**
+   → Application type: **Web application**.
+4. Under **Authorised JavaScript origins** add:
+   ```
+   https://your-project.vercel.app
+   http://localhost:8080
+   ```
+   (No redirect URI, no client secret needed for this flow.)
+5. Copy the **Client ID** (ends in `.apps.googleusercontent.com`). It goes in **two** places:
+   - Vercel → Settings → Environment Variables → `GOOGLE_CLIENT_ID`
+   - `index.html` → `const GOOGLE_CLIENT_ID='...';` (it is public by design)
+6. In the site, the Login dialog now shows the official **Sign in with Google** button.
+   The server verifies Google's signed token before trusting it.
 
-## Step 3 — Deploy on Render
+If you skip this, the name + mobile form still works — the Google button just explains
+that it needs the client ID.
 
-1. Push this repo to GitHub (the HTML and the `server/` folder together).
-2. Render → **New → Web Service** → connect the repo.
-3. Settings:
-   - **Root Directory:** `server`
-   - **Build Command:** `npm install`
-   - **Start Command:** `node index.js`
-4. **Environment** → add these variables:
+---
 
-   | Key                 | Value                                        |
-   | ------------------- | -------------------------------------------- |
-   | `MONGODB_URI`       | the string from Step 1                       |
-   | `ADMIN_PASS`        | your own admin password (e.g. a long phrase) |
-   | `OTP_SECRET`        | any long random text                         |
-   | `MSG91_AUTH_KEY`    | from Step 2A                                 |
-   | `MSG91_TEMPLATE_ID` | from Step 2A                                 |
-   | `MSG91_SENDER`      | optional                                     |
+## Step 3 — What goes where (Vercel)
 
-   _(or `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` if using Twilio)_
+**You never paste the .env file into Vercel.** `server/.env` is only for your laptop.
+Add the keys one by one: Vercel → your project → **Settings → Environment Variables**.
 
-5. Deploy. Open the URL — the site now runs in **Live mode**.
+| Name               | Value                                                                                                 | Required |
+| ------------------ | ----------------------------------------------------------------------------------------------------- | -------- |
+| `MONGODB_URI`      | `mongodb+srv://…/timepass?retryWrites=true&w=majority`                                                | ✅       |
+| `ADMIN_PASS`       | the password for **Admin Login** — a long phrase; the old `timepass123` is rejected on purpose        | ✅       |
+| `OTP_SECRET`       | any long random text — `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`     | ✅       |
+| `GOOGLE_CLIENT_ID` | from Google Cloud Console                                                                             | optional |
 
-Check it worked: open `https://your-app.onrender.com/api/health` — it should say
-`{"ok":true,"store":"mongo","sms":true}`.
+Then **Redeploy** — environment changes only apply to new deployments.
+
+### Deploy steps
+
+1. Push the repo to GitHub (HTML files + `server/` + `api/` + `vercel.json` together).
+2. On Vercel: **Add New → Project → Import** that repo.
+3. Framework Preset: **Other**. Build Command: empty. Output Directory: empty.
+   Root Directory: **`/`** (NOT `server`).
+4. Add the variables → **Deploy**.
+5. Open `https://your-project.vercel.app/api/health`. You want:
+   ```json
+   { "ok": true, "store": "mongo", "googleLogin": true, "adminConfigured": true, "platform": "vercel" }
+   ```
+   - `store:"file"` → `MONGODB_URI` missing/wrong, or Atlas IP access isn't `0.0.0.0/0`.
+   - `adminConfigured:false` → `ADMIN_PASS` not set; admin login is blocked until it is.
+
+---
 
 ## Step 4 — First login
 
-1. Open the site → **Admin Login** (bottom of the Login dialog) → your `ADMIN_PASS`.
-2. The Dashboard shows a green **Live mode** banner.
-3. Edit a dish or add a new one. Open the site on your phone — it appears there
-   (the menu refreshes by itself within a minute, or immediately on reload).
+1. Open the site → **Admin Login** (footer / login dialog) → your `ADMIN_PASS`.
+2. The dashboard shows a green **Live mode** banner.
+3. Add/edit a dish, then reload on your phone — it's there.
 
 ---
 
-## How it works now
+## Running locally
 
-- **Menu / prices / sizes / stock** — saved on the server on every edit; every phone
-  downloads it on load and re-checks about once a minute.
-- **Orders** — saved to the server; they appear in Admin → Orders on any device with
-  your password. Delivered/Rejected buttons update the customer's tracking screen.
-- **Customers** — stored in the database by phone number.
-- **OTP** — 6-digit code sent by SMS, valid 10 minutes, max 5 wrong tries,
-  30-second cooldown between sends.
-- **WhatsApp** — the order still opens a WhatsApp message to your number as an extra alert.
+```bash
+cd server
+npm install
+node index.js          # http://localhost:8080
+```
 
-### Without the backend
-
-If you open the HTML as a plain file (or host on GitHub Pages), the site still works but
-falls back to that browser's storage. The admin panel then shows an **Offline mode**
-banner so you always know which one you are in.
+It reads `server/.env`. Without `MONGODB_URI` it uses `server/data.json` (quick test only).
 
 ---
 
 ## Common problems
 
-| Symptom                             | Fix                                                                                                |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `store":"file"` in /api/health      | `MONGODB_URI` missing or wrong; also confirm Atlas IP access allows `0.0.0.0/0`                    |
-| SMS not arriving                    | DLT/template not approved (MSG91), or Twilio trial — check the provider's logs                     |
-| "Could not load live data" in admin | Server sleeping on Render free tier — wait 30 s and hit **⟳ Refresh**                              |
-| Wrong OTP every time                | Server clock/timezone is fine — the code is checked server-side; make sure you type the newest SMS |
-| Menu empty on first run             | The server seeds itself from the built-in default menu on first `/api/boot`                        |
+| Symptom | Cause / fix |
+| --- | --- |
+| Admin says "Admin password not set on the server" | Add `ADMIN_PASS` in your host's environment variables, then redeploy. The public default is blocked. |
+| Google button missing / says "not set up" | No `GOOGLE_CLIENT_ID` in `index.html`, or the API isn't reachable. Add it and redeploy. |
+| "This Google app ID does not match the server" | `GOOGLE_CLIENT_ID` in `index.html` and in the server env are different. Make them identical. |
+| Google popup: "origin not allowed" | Add your exact site URL (https, no trailing slash) under **Authorised JavaScript origins**. |
+| `store:"file"` in `/api/health` | `MONGODB_URI` missing or password not URL-encoded; Atlas Network Access must be `0.0.0.0/0`. Redeploy after adding env vars. |
+| Vercel `/api/*` returns 404 | `api/index.js` or `vercel.json` not in the repo root, or Root Directory was set to `server`. |
+| Render takes 30 s to wake | Render's free tier sleeping. Move to Vercel. |
+| Menu empty on first visit | The server seeds it from the built-in menu on the first `/api/boot`. |
+
+---
+
+## How it works now
+
+- **Menu / prices / sizes / stock** — saved in MongoDB on every admin edit; every phone
+  downloads it on load and re-checks about once a minute.
+- **Orders** — saved to MongoDB with the customer's mobile and email; visible in
+  Admin → Orders from any device.
+- **Customers** — one record per person, keyed by Google account or mobile number.
+- **Login** — Google (server-verified token) or name + mobile. No OTP.
+- **WhatsApp** — placing an order opens a pre-filled message with the order, address and
+  mobile number to your restaurant number.

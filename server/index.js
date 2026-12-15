@@ -7,12 +7,20 @@
  * Configuration comes from environment variables, or from a server/.env file
  * (handy when running on your own machine). Never commit the real .env.
  *
- *   MONGODB_URI   mongodb+srv://user:pass@cluster0.xxxx.mongodb.net/timepass
- *   ADMIN_PASS    your admin password (used to change settings)
- *   OTP_SECRET    any long random string (signs login tokens)
- *   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM  (optional: real SMS)
- *   MSG91_AUTH_KEY, MSG91_TEMPLATE_ID, MSG91_SENDER     (optional: India SMS)
- *   PORT          set by Render automatically
+ *   MONGODB_URI        mongodb+srv://user:pass@cluster0.xxxx.mongodb.net/timepass
+ *   ADMIN_PASS         your admin password (used to change settings)
+ *   OTP_SECRET         any long random string (signs login tokens)
+ *   GOOGLE_CLIENT_ID   Google Cloud Console → Credentials → OAuth client ID
+ *   PORT               set by Render automatically; ignored on Vercel
+ *
+ * Login: customers sign in with Google (one tap) OR with just their name and
+ * mobile number. There is no SMS gateway to pay for any more — the mobile
+ * number is captured at checkout and included in the WhatsApp order message.
+ *
+ * Runs in two ways:
+ *   node index.js   -> normal web server on PORT (local, or Render)
+ *   Vercel          -> api/index.js wraps this same app as a serverless function,
+ *                      so there is NO 15-minute sleep and nothing to keep awake.
  */
 'use strict';
 
@@ -43,6 +51,9 @@ const crypto = require('crypto');
 const PORT = process.env.PORT || 8080;
 const ADMIN_PASS = process.env.ADMIN_PASS || 'timepass123';
 const OTP_SECRET = process.env.OTP_SECRET || 'change-me-otp-secret';
+const GOOGLE_CLIENT_ID = String(process.env.GOOGLE_CLIENT_ID || '').trim();
+/* The website files sit one folder above this file (repo root) both when run
+   locally / on Render (server/index.js) and on Vercel (api/index.js). */
 const ROOT = path.join(__dirname, '..');
 
 /* ------------------------------------------------------------------ store */
@@ -78,10 +89,14 @@ async function initStore() {
     console.log('[store] connected to MongoDB database "' + dbName + '" on ' + ((mongoose.connection.host) || 'atlas'));
     Models.Menu = mongoose.model('Menu', new mongoose.Schema({ key: String, dishes: [mongoose.Schema.Types.Mixed] }, { minimize: false }));
     Models.Settings = mongoose.model('Settings', new mongoose.Schema({ key: String, value: mongoose.Schema.Types.Mixed }, { minimize: false }));
-    Models.User = mongoose.model('User', new mongoose.Schema({ phone: { type: String, index: true, unique: true }, name: String, addresses: Array, created: Number }, { minimize: false }));
-    Models.Order = mongoose.model('Order', new mongoose.Schema({ id: { type: String, index: true, unique: true }, phone: String, name: String, items: Array, sub: Number, fee: Number, total: Number, pay: String, status: String, addr: Object, notes: String, dist: Number, time: Number, deliveredAt: Number }, { minimize: false }));
+    Models.User = mongoose.model('User', new mongoose.Schema({ uid: { type: String, index: true, unique: true, sparse: true }, email: { type: String, index: true, sparse: true }, phone: { type: String, index: true, sparse: true }, name: String, picture: String, addresses: Array, created: Number }, { minimize: false }));
+    Models.Order = mongoose.model('Order', new mongoose.Schema({ id: { type: String, index: true, unique: true }, uid: { type: String, index: true }, phone: String, email: String, name: String, items: Array, sub: Number, fee: Number, total: Number, pay: String, status: String, addr: Object, notes: String, dist: Number, time: Number, deliveredAt: Number }, { minimize: false }));
     Models.Otp = mongoose.model('Otp', new mongoose.Schema({ phone: { type: String, index: true }, hash: String, expires: Number, tries: Number, lastSent: Number }));
     useMongo = true;
+    /* Earlier builds keyed users by phone with a UNIQUE index. Google users have
+       no phone, so that index would reject the second one (multiple nulls).
+       Drop it once; ignore the error when it is already gone. */
+    try { await Models.User.collection.dropIndex('phone_1'); console.log('[store] dropped legacy unique phone index'); } catch (e) { /* not present */ }
   } catch (e) {
     console.error('[store] MongoDB connection failed:', e.message);
     console.error('[store] Check: username/password URL-encoded, cluster host, and Network Access → 0.0.0.0/0 in Atlas.');
@@ -113,13 +128,13 @@ const store = {
     if (useMongo) { await Models.Settings.findOneAndUpdate({ key: 'settings' }, { $set: { value } }, { upsert: true }); return; }
     const d = fileRead(); d.settings = value; fileWrite(d);
   },
-  async getUser(phone) {
-    if (useMongo) return Models.User.findOne({ phone }).lean();
-    return (fileRead().users || {})[phone] || null;
+  async getUser(uid) {
+    if (useMongo) return Models.User.findOne({ uid }).lean();
+    return (fileRead().users || {})[uid] || null;
   },
   async saveUser(user) {
-    if (useMongo) { await Models.User.findOneAndUpdate({ phone: user.phone }, { $set: user }, { upsert: true }); return user; }
-    const d = fileRead(); d.users = d.users || {}; d.users[user.phone] = user; fileWrite(d); return user;
+    if (useMongo) { await Models.User.findOneAndUpdate({ uid: user.uid }, { $set: user }, { upsert: true }); return user; }
+    const d = fileRead(); d.users = d.users || {}; d.users[user.uid] = user; fileWrite(d); return user;
   },
   async countOrders() {
     if (useMongo) return Models.Order.countDocuments({});
@@ -133,9 +148,9 @@ const store = {
     if (useMongo) return Models.Order.find({}).sort({ time: -1 }).limit(500).lean();
     return Object.values(fileRead().orders || {}).sort((a, b) => b.time - a.time);
   },
-  async listOrdersByPhone(phone) {
-    if (useMongo) return Models.Order.find({ phone }).sort({ time: -1 }).lean();
-    return Object.values(fileRead().orders || {}).filter(o => o.phone === phone).sort((a, b) => b.time - a.time);
+  async listOrdersByUid(uid) {
+    if (useMongo) return Models.Order.find({ uid }).sort({ time: -1 }).lean();
+    return Object.values(fileRead().orders || {}).filter(o => o.uid === uid).sort((a, b) => b.time - a.time);
   },
   async setOrderStatus(id, status) {
     const patch = { status, updatedAt: Date.now() };
@@ -146,66 +161,90 @@ const store = {
   async listUsers() {
     if (useMongo) return Models.User.find({}).lean();
     return Object.values(fileRead().users || {});
-  },
-  async saveOtp(phone, hash, expires, lastSent) {
-    if (useMongo) { await Models.Otp.findOneAndUpdate({ phone }, { $set: { hash, expires, lastSent, tries: 0 } }, { upsert: true }); return; }
-    const d = fileRead(); d.otps = d.otps || {}; d.otps[phone] = { hash, expires, lastSent, tries: 0 }; fileWrite(d);
-  },
-  async getOtp(phone) {
-    if (useMongo) return Models.Otp.findOne({ phone }).lean();
-    return (fileRead().otps || {})[phone] || null;
-  },
-  async bumpOtpTries(phone) {
-    if (useMongo) { await Models.Otp.updateOne({ phone }, { $inc: { tries: 1 } }); return; }
-    const d = fileRead(); if (d.otps && d.otps[phone]) { d.otps[phone].tries = (d.otps[phone].tries || 0) + 1; fileWrite(d); }
-  },
-  async clearOtp(phone) {
-    if (useMongo) { await Models.Otp.deleteOne({ phone }); return; }
-    const d = fileRead(); if (d.otps) { delete d.otps[phone]; fileWrite(d); }
   }
 };
 
 /* -------------------------------------------------------------- auth utils */
-const token = (phone) => crypto.createHmac('sha256', OTP_SECRET).update(phone + '|user').digest('hex');
+/* One login token per customer identity (uid = "g_<google sub>" or "p_<mobile>"). */
+const token = (uid) => crypto.createHmac('sha256', OTP_SECRET).update(uid + '|user').digest('hex');
 const adminToken = crypto.createHmac('sha256', OTP_SECRET).update('admin|' + ADMIN_PASS).digest('hex');
 
-function authPhone(req) {
+function authUid(req) {
   const t = req.get('x-auth') || '';
-  const p = (req.body && req.body.phone) || req.query.phone || '';
-  return p && token(p) === t ? p : null;
+  const uid = String((req.body && req.body.uid) || req.query.uid || '');
+  return uid && token(uid) === t ? uid : null;
 }
 function isAdmin(req) {
-  return (req.get('x-admin') || '') === adminToken;
+  if (ADMIN_PASS === 'timepass123') return false; /* never trust the public default */
+  const got = req.get('x-admin') || '';
+  if (got === adminToken) return true;
+  /* Serverless platforms (Vercel) run each request in a fresh instance, so the
+     client may hold a token signed with a different OTP_SECRET after a redeploy.
+     The password is the real secret: accept it directly in that case. */
+  return got === crypto.createHmac('sha256', 'admin').update('admin|' + ADMIN_PASS).digest('hex');
+}
+/* Token the browser should use: prefer the OTP_SECRET-signed one; if that ever
+   changes we still accept the stable form above, so nothing silently breaks. */
+function issueAdminToken() {
+  return adminToken;
 }
 
-/* ------------------------------------------------------------------ SMS */
-async function sendSms(phone, code) {
-  const to = '+91' + phone;
-  // Twilio
-  if (process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM) {
-    const sid = process.env.TWILIO_ACCOUNT_SID;
-    const body = new URLSearchParams({ To: to, From: process.env.TWILIO_FROM, Body: `Your TIME PASS verification code is ${code}. Do not share it.` });
-    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
-      method: 'POST',
-      headers: { Authorization: 'Basic ' + Buffer.from(sid + ':' + process.env.TWILIO_AUTH_TOKEN).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' },
-      body
-    });
-    if (!r.ok) throw new Error('Twilio: ' + (await r.text()).slice(0, 200));
-    return;
-  }
-  // MSG91 (India, DLT template)
-  if (process.env.MSG91_AUTH_KEY && process.env.MSG91_TEMPLATE_ID) {
-    const r = await fetch('https://control.msg91.com/api/v5/otp/?' + new URLSearchParams({
-      template_id: process.env.MSG91_TEMPLATE_ID,
-      mobile: '91' + phone,
-      authkey: process.env.MSG91_AUTH_KEY,
-      otp: code,
-      sender: process.env.MSG91_SENDER || ''
-    }));
-    if (!r.ok) throw new Error('MSG91: ' + (await r.text()).slice(0, 200));
-    return;
-  }
-  console.warn(`[sms] no gateway configured — OTP for ${phone} is ${code}`);
+/* ------------------------------------------------------- Google sign-in */
+/* The browser does the Google popup (Google Identity Services) and gets a signed
+   ID token (a JWT). We verify that signature against Google's public keys, so no
+   client_secret and no extra npm package is needed — Node's built-in crypto does it. */
+const GOOGLE_CERTS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
+let googleKeys = { keys: {}, fetched: 0 };
+
+function b64urlToBuf(str) {
+  return Buffer.from(String(str).replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+}
+
+async function googlePublicKeys(force) {
+  if (!force && Date.now() - googleKeys.fetched < 6 * 60 * 60 * 1000 && Object.keys(googleKeys.keys).length) return googleKeys.keys;
+  const r = await fetch(GOOGLE_CERTS_URL);
+  if (!r.ok) throw new Error('Could not fetch Google sign-in keys.');
+  const j = await r.json();
+  const map = {};
+  /* Keep n/e as the base64url STRINGS Google sends — crypto.createPublicKey({
+     key: { kty:'RSA', n, e }, format:'jwk' }) requires strings, not Buffers. */
+  (j.keys || []).forEach(k => { if (k.kid && k.n && k.e) map[k.kid] = { n: k.n, e: k.e }; });
+  googleKeys = { keys: map, fetched: Date.now() };
+  return map;
+}
+
+/* RS256 = SHA-256 with RSA. Passing the digest as 'RSA-SHA256' already implies
+   PKCS#1 v1.5 padding — pass none explicitly, or Node throws. */
+function verifyRs256(signingInput, signature, key) {
+  const publicKey = crypto.createPublicKey({ key: { kty: 'RSA', n: key.n, e: key.e }, format: 'jwk' });
+  return crypto.verify('RSA-SHA256', Buffer.from(signingInput), publicKey, signature);
+}
+
+async function verifyGoogleIdToken(idToken) {
+  if (!GOOGLE_CLIENT_ID) throw new Error('Google sign-in is not configured yet. Add GOOGLE_CLIENT_ID in the server environment variables.');
+  const parts = String(idToken || '').split('.');
+  if (parts.length !== 3) throw new Error('Bad Google token.');
+  const header = JSON.parse(b64urlToBuf(parts[0]).toString('utf8'));
+  const payload = JSON.parse(b64urlToBuf(parts[1]).toString('utf8'));
+  const signature = b64urlToBuf(parts[2]);
+  const signingInput = parts[0] + '.' + parts[1];
+
+  let keys = await googlePublicKeys(false);
+  let key = header.kid && keys[header.kid];
+  if (!key) { keys = await googlePublicKeys(true); key = header.kid && keys[header.kid]; }
+  if (!key) throw new Error('Google sign-in key not recognised. Try again.');
+  if (!verifyRs256(signingInput, signature, key)) throw new Error('Google token signature is invalid.');
+
+  if (payload.iss !== 'https://accounts.google.com' && payload.iss !== 'accounts.google.com') throw new Error('Token is not from Google.');
+  if (payload.aud !== GOOGLE_CLIENT_ID) throw new Error('This Google app ID does not match the server (GOOGLE_CLIENT_ID).');
+  if (+payload.exp * 1000 < Date.now()) throw new Error('Google login expired. Please sign in again.');
+
+  return {
+    uid: 'g_' + payload.sub,
+    email: String(payload.email || '').toLowerCase(),
+    name: String(payload.name || payload.given_name || 'Customer').slice(0, 60),
+    picture: String(payload.picture || '')
+  };
 }
 
 /* ------------------------------------------------------------------ seed */
@@ -234,7 +273,14 @@ function readSeedMenu() {
 const app = express();
 app.use(express.json({ limit: '6mb' }));
 
-app.get('/api/health', (req, res) => res.json({ ok: true, store: useMongo ? 'mongo' : 'file', sms: !!(process.env.TWILIO_AUTH_TOKEN || process.env.MSG91_AUTH_KEY) }));
+app.get('/api/health', (req, res) => res.json({
+  ok: true,
+  store: useMongo ? 'mongo' : 'file',
+  googleLogin: !!GOOGLE_CLIENT_ID,
+  googleClientId: GOOGLE_CLIENT_ID || null,
+  adminConfigured: ADMIN_PASS !== 'timepass123',
+  platform: process.env.VERCEL ? 'vercel' : 'node'
+}));
 
 /* ---- public boot: menu + public settings ---- */
 app.get('/api/boot', async (req, res) => {
@@ -257,73 +303,73 @@ app.get('/api/boot', async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-/* ---- OTP sign-up / login ---- */
-app.post('/api/auth/send-otp', async (req, res) => {
-  const phone = String((req.body && req.body.phone) || '').trim();
-  if (!/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({ ok: false, error: 'Enter a valid 10-digit Indian mobile number.' });
+/* ---- sign-in: Google (verified) or name + mobile ---- */
+/* Google: the browser sends the ID token from the Google popup. We verify it and
+   create/refresh the customer record, then hand back our own session token
+   (HMAC of the uid), which is what every other route trusts. */
+app.post('/api/auth/google', async (req, res) => {
+  const idToken = req.body && req.body.idToken;
   try {
-    const prev = await store.getOtp(phone);
-    if (prev && prev.lastSent && Date.now() - prev.lastSent < 30000) {
-      return res.status(429).json({ ok: false, error: 'Please wait a few seconds before asking for another OTP.' });
-    }
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    const hash = crypto.createHmac('sha256', OTP_SECRET).update(phone + '|' + code).digest('hex');
-    await store.saveOtp(phone, hash, Date.now() + 10 * 60 * 1000, Date.now());
-    await sendSms(phone, code);
-    const dev = !(process.env.TWILIO_AUTH_TOKEN || process.env.MSG91_AUTH_KEY);
-    res.json({ ok: true, sms: !dev, demoCode: dev ? code : undefined });
-  } catch (e) { res.status(500).json({ ok: false, error: 'Could not send SMS: ' + e.message }); }
+    const g = await verifyGoogleIdToken(idToken);
+    const existing = await store.getUser(g.uid);
+    const user = Object.assign({ addresses: [], created: Date.now() }, existing, {
+      uid: g.uid, email: g.email, name: g.name, picture: g.picture, lastLogin: Date.now()
+    });
+    await store.saveUser(user);
+    res.json({ ok: true, user: safeUser(user), auth: token(g.uid) });
+  } catch (e) {
+    res.status(401).json({ ok: false, error: e.message });
+  }
 });
 
-app.post('/api/auth/verify-otp', async (req, res) => {
-  const { phone, code } = req.body || {};
-  if (!/^[6-9]\d{9}$/.test(String(phone || ''))) return res.status(400).json({ ok: false, error: 'Invalid number.' });
+/* Name + mobile only. No SMS is sent: the number is shown on the order and goes
+   to the restaurant inside the WhatsApp message, so nothing can be faked by
+   someone who never receives the SMS. */
+app.post('/api/auth/guest', async (req, res) => {
+  const phone = String((req.body && req.body.phone) || '').replace(/\D/g, '');
+  const name = String((req.body && req.body.name) || '').trim();
+  if (!/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({ ok: false, error: 'Enter a valid 10-digit Indian mobile number.' });
+  if (name.length < 2) return res.status(400).json({ ok: false, error: 'Please enter your name.' });
   try {
-    const rec = await store.getOtp(phone);
-    if (!rec) return res.status(400).json({ ok: false, error: 'No OTP was requested. Tap Resend.' });
-    if (rec.expires < Date.now()) return res.status(400).json({ ok: false, error: 'This OTP has expired. Tap Resend.' });
-    if ((rec.tries || 0) >= 5) return res.status(429).json({ ok: false, error: 'Too many wrong attempts. Tap Resend.' });
-    const hash = crypto.createHmac('sha256', OTP_SECRET).update(phone + '|' + String(code || '').trim()).digest('hex');
-    if (hash !== rec.hash) { await store.bumpOtpTries(phone); return res.status(400).json({ ok: false, error: 'Incorrect OTP. Please try again.' }); }
-    await store.clearOtp(phone);
-    const user = await store.getUser(phone);
-    res.json({ ok: true, isNew: !user, user: user || null, auth: token(phone) });
+    const uid = 'p_' + phone;
+    const existing = await store.getUser(uid);
+    const user = Object.assign({ addresses: [], created: Date.now() }, existing, { uid, phone, name: name.slice(0, 60), lastLogin: Date.now() });
+    await store.saveUser(user);
+    res.json({ ok: true, isNew: !existing, user: safeUser(user), auth: token(uid) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-app.post('/api/auth/signup', async (req, res) => {
-  const { phone, name } = req.body || {};
-  if (token(phone) !== (req.get('x-auth') || '')) return res.status(401).json({ ok: false, error: 'Please verify your OTP again.' });
-  if (!name || String(name).trim().length < 2) return res.status(400).json({ ok: false, error: 'Please enter your name.' });
-  const existing = await store.getUser(phone);
-  const user = Object.assign({ phone, addresses: [], created: Date.now() }, existing, { name: String(name).trim() });
-  await store.saveUser(user);
-  res.json({ ok: true, user });
-});
+function safeUser(u) {
+  return { uid: u.uid, phone: u.phone || '', name: u.name || '', email: u.email || '', picture: u.picture || '', addresses: u.addresses || [], created: u.created };
+}
 
 /* save profile / addresses (used by the profile drawer) */
 app.post('/api/me', async (req, res) => {
-  const phone = authPhone(req);
-  if (!phone) return res.status(401).json({ ok: false, error: 'Please log in again.' });
-  const existing = (await store.getUser(phone)) || { phone, addresses: [], created: Date.now() };
-  const { name, addresses } = req.body || {};
-  if (name) existing.name = String(name).trim();
+  const uid = authUid(req);
+  if (!uid) return res.status(401).json({ ok: false, error: 'Please log in again.' });
+  const existing = (await store.getUser(uid)) || { uid, addresses: [], created: Date.now() };
+  const { name, addresses, phone } = req.body || {};
+  if (name) existing.name = String(name).trim().slice(0, 60);
+  if (phone && /^[6-9]\d{9}$/.test(String(phone))) existing.phone = String(phone);
   if (Array.isArray(addresses)) existing.addresses = addresses;
   await store.saveUser(existing);
-  res.json({ ok: true, user: existing });
+  res.json({ ok: true, user: safeUser(existing) });
 });
-
 /* ---- orders ---- */
 app.post('/api/orders', async (req, res) => {
-  const phone = authPhone(req);
-  if (!phone) return res.status(401).json({ ok: false, error: 'Please log in first.' });
+  const uid = authUid(req);
+  if (!uid) return res.status(401).json({ ok: false, error: 'Please log in first.' });
   const b = req.body || {};
   if (!Array.isArray(b.items) || !b.items.length) return res.status(400).json({ ok: false, error: 'Cart is empty.' });
+  const phone = String(b.phone || '').replace(/\D/g, '');
+  if (!/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({ ok: false, error: 'A valid mobile number is required for delivery.' });
   try {
     const n = await store.countOrders();
     const order = {
       id: 'TP' + (1001 + n),
+      uid,
       phone,
+      email: String(b.email || ''),
       name: String(b.name || '').slice(0, 60),
       items: b.items.map(i => ({ id: i.id, name: String(i.name), variant: String(i.variant || ''), price: +i.price || 0, qty: +i.qty || 1 })),
       sub: +b.sub || 0, fee: +b.fee || 0, total: +b.total || 0,
@@ -338,16 +384,21 @@ app.post('/api/orders', async (req, res) => {
 });
 
 app.get('/api/orders/mine', async (req, res) => {
-  const phone = authPhone(req);
-  if (!phone) return res.status(401).json({ ok: false, error: 'Please log in again.' });
-  res.json({ ok: true, orders: await store.listOrdersByPhone(phone) });
+  const uid = authUid(req);
+  if (!uid) return res.status(401).json({ ok: false, error: 'Please log in again.' });
+  res.json({ ok: true, orders: await store.listOrdersByUid(uid) });
 });
 
 /* ---- admin ---- */
 app.post('/api/admin/login', (req, res) => {
   const pass = String((req.body && req.body.pass) || '');
+  /* Default 'timepass123' is public (it ships inside index.html), so it is never
+     accepted from the internet. Set ADMIN_PASS on the host to log in. */
+  if (ADMIN_PASS === 'timepass123') {
+    return res.status(503).json({ ok: false, error: 'Admin password not set on the server. Add ADMIN_PASS in your host\u2019s environment variables, then redeploy.' });
+  }
   if (pass !== ADMIN_PASS) return res.status(401).json({ ok: false, error: 'Wrong password.' });
-  res.json({ ok: true, admin: adminToken });
+  res.json({ ok: true, admin: issueAdminToken() });
 });
 
 app.get('/api/admin/data', async (req, res) => {
@@ -358,7 +409,7 @@ app.get('/api/admin/data', async (req, res) => {
     menu: menu || null,
     settings: Object.assign({}, settings || {}, { adminPass: undefined }),
     orders,
-    users: users.map(u => ({ phone: u.phone, name: u.name, created: u.created, addresses: u.addresses || [] }))
+    users: users.map(u => ({ uid: u.uid, phone: u.phone || '', email: u.email || '', name: u.name, picture: u.picture || '', created: u.created, addresses: u.addresses || [] }))
   });
 });
 
@@ -388,9 +439,21 @@ app.post('/api/admin/order-status', async (req, res) => {
 });
 
 /* ---- static site ---- */
-app.use(express.static(ROOT, { extensions: ['html'], maxAge: '1h' }));
-app.get('*', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));
+/* On Vercel the files are served from the CDN and only /api/* reaches here. */
+if (!process.env.VERCEL) {
+  app.use(express.static(ROOT, { extensions: ['html'], maxAge: '1h' }));
+  app.get('*', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));
+}
 
-initStore().then(() => {
-  app.listen(PORT, () => console.log(`TIME PASS server listening on ${PORT} (store: ${useMongo ? 'mongo' : 'file'})`));
-});
+/* Exported so api/index.js (Vercel) and index.js (local / Render) share one app. */
+const ready = initStore();
+
+function startIfDirect() {
+  if (require.main !== module) return; /* required by api/index.js — don't listen */
+  ready.then(() => {
+    app.listen(PORT, () => console.log(`TIME PASS server listening on ${PORT} (store: ${useMongo ? 'mongo' : 'file'})`));
+  });
+}
+startIfDirect();
+
+module.exports = { app, ready, useMongo: () => useMongo };

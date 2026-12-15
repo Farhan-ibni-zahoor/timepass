@@ -305,12 +305,6 @@ footer a:hover{color:var(--accent)}
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .phone-wrap{display:flex;gap:10px}
 .cc{flex:none;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:13px 14px;color:var(--accent);font-weight:700;font-size:14.5px}
-.otp-boxes{display:flex;gap:8px;justify-content:space-between;margin:6px 0 4px}
-.otp-boxes input{width:48px;height:60px;text-align:center;font-size:24px;font-weight:800;background:var(--bg2);border:1px solid var(--line);border-radius:14px;color:#fff;outline:none;transition:.2s}
-.otp-boxes input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,158,11,.16)}
-.demo-otp{margin:14px 0;padding:12px 16px;border-radius:14px;background:rgba(245,158,11,.09);border:1px dashed rgba(245,158,11,.5);font-size:13px;color:var(--cream);line-height:1.55}
-.demo-otp b{color:var(--accent);font-size:16px;letter-spacing:3px}
-.resend{font-size:13px;color:var(--muted);text-align:center;margin-top:16px}
 .resend button{background:none;color:var(--accent);font-weight:600;text-decoration:underline}
 .resend button[disabled]{color:#555;text-decoration:none;cursor:default}
 .pay-opts{display:flex;flex-direction:column;gap:10px;margin:6px 0 4px}
@@ -492,7 +486,6 @@ footer a:hover{color:var(--accent)}
   .dc1{width:210px;height:270px}.dc2{width:170px;height:180px;top:150px}.dc3{width:150px;height:150px}
   section{padding:70px 5vw}
   .menu-tools{top:56px}
-  .otp-boxes input{width:44px;height:54px;font-size:21px}
   .foot-grid{grid-template-columns:1fr}
   .field-row{grid-template-columns:1fr}
   .hero h1{font-size:40px}
@@ -674,22 +667,14 @@ footer a:hover{color:var(--accent)}
 <div class="modal" id="authModal"><div class="modal-card">
   <button class="x-btn" style="position:absolute;top:16px;right:16px" onclick="closeAll()">✕</button>
   <div id="authStep1">
-    <h3>Login / Sign up</h3><p class="sub">Enter your mobile number. We'll send a One-Time Password to verify it's you.</p>
-    <div class="field"><label>Mobile Number</label><div class="phone-wrap"><span class="cc">+91</span><input id="phoneInput" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number" oninput="this.value=this.value.replace(/\D/g,'')"></div></div>
-    <button class="btn btn-acc w-full" onclick="sendOTP()">Send OTP</button>
-  </div>
-  <div id="authStep2" style="display:none">
-    <h3>Verify OTP</h3><p class="sub">Enter the code sent to <b id="otpPhone" style="color:var(--accent)"></b></p>
-    <p id="otpModeNote" style="font-size:12.5px;color:var(--muted);margin:-10px 0 12px;line-height:1.6"></p>
-    <div class="demo-otp" id="demoBox" style="display:none">📱 Demo code: <b id="demoOtp"></b></div>
-    <div class="otp-boxes"><input maxlength="1" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');otpAutoNext(this,0)"><input maxlength="1" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');otpAutoNext(this,1)"><input maxlength="1" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');otpAutoNext(this,2)"><input maxlength="1" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');otpAutoNext(this,3)"><input maxlength="1" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');otpAutoNext(this,4)"><input maxlength="1" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'');otpAutoNext(this,5)"></div>
-    <button class="btn btn-acc w-full" style="margin-top:14px" onclick="verifyOTP()">Verify &amp; Continue</button>
-    <p class="resend">Didn't get it? <button id="resendBtn" onclick="sendOTP(true)">Resend OTP</button></p>
-  </div>
-  <div id="authStep3" style="display:none">
-    <h3>Almost done!</h3><p class="sub">Tell us your name so we know who to shout "order's here!" to.</p>
-    <div class="field"><label>Full Name</label><input id="nameInput" placeholder="e.g. Aaqib Rashid"></div>
-    <button class="btn btn-acc w-full" onclick="completeSignup()">Start Ordering</button>
+    <h3>Login / Sign up</h3><p class="sub">Sign in with Google for one-tap checkout, or just enter your name and mobile number.</p>
+    <div id="gsiSlot" style="display:flex;justify-content:center;margin-bottom:14px"></div>
+    <div id="gsiOffline" style="display:none;font-size:12.5px;color:var(--muted);margin-bottom:14px;line-height:1.6"></div>
+    <div style="display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--muted);font-size:12px;letter-spacing:1px"><span style="flex:1;height:1px;background:var(--line)"></span>OR<span style="flex:1;height:1px;background:var(--line)"></span></div>
+    <div class="field"><label>Full Name</label><input id="guestName" placeholder="e.g. Aaqib Rashid" autocomplete="name"></div>
+    <div class="field"><label>Mobile Number (for delivery calls)</label><div class="phone-wrap"><span class="cc">+91</span><input id="guestPhone" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number" autocomplete="tel" oninput="this.value=this.value.replace(/\D/g,'')"></div></div>
+    <button class="btn btn-acc w-full" onclick="guestLogin()">Continue</button>
+    <p style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.6">No OTP, no waiting. Your number is printed on the order and sent with the WhatsApp message, so the delivery rider can call you.</p>
   </div>
   <div class="auth-admin-foot" id="authAdminFoot">
     <span>Restaurant owner / staff?</span>
@@ -870,7 +855,6 @@ let settings=DB.get('tp_settings',DEFAULT_SETTINGS);
 /* --- one-time repair: earlier builds shipped a restaurant pin that was ~22 km away
    from Singhpora Pattan (in Kreeri), so genuine nearby customers were rejected.
    Anyone with that stale pin saved in localStorage gets moved to the real location.
-   The owner can still change it later from Admin -> Settings. --- */
 const OLD_BAD_PIN={lat:34.1657,lng:74.3715};
 if(settings&&Math.abs(settings.lat-OLD_BAD_PIN.lat)<1e-6&&Math.abs(settings.lng-OLD_BAD_PIN.lng)<1e-6){
  settings.lat=DEFAULT_SETTINGS.lat;settings.lng=DEFAULT_SETTINGS.lng;
@@ -886,7 +870,7 @@ let orders=arr(DB.get('tp_orders',[]),[]);
 let users=arr(DB.get('tp_users',[]),[]);
 let session=DB.get('tp_session',null);
 let cart=arr(DB.get('tp_cart',[]),[]);
-let pendingAdd=null, currentOTP=null, otpPhone='', resendTimer=null, selPayMethod='cod', userCoords=null, lastOrderId=null, adminAuthed=false;
+let pendingAdd=null, selPayMethod='cod', userCoords=null, lastOrderId=null, adminAuthed=false;
 let editingId=null, adminTab='dash', orderFilter='active', lastAdminPass='';
 
 /* --- one-time upgrade: dishes saved in localStorage before serving sizes existed
@@ -920,16 +904,24 @@ const API=(()=>{
 })();
 const CLOUD={online:false,admin:null};
 const isCloud=()=>CLOUD.online;
-const cloudAuth=()=>session&&session.phone?tokenFor(session.phone):'';
-function tokenFor(phone){return session&&session.cloudToken||''}
+const cloudAuth=()=>session&&session.uid?tokenFor(session.uid):'';
+function tokenFor(uid){return session&&session.cloudToken||''}
 function b64u(s){return btoa(unescape(encodeURIComponent(s))).replace(/=+$/,'')}
 
 async function api(p,opts){
  opts=opts||{};
  const h={'Content-Type':'application/json'};
- if(opts.auth&&session&&session.cloudToken)h['x-auth']=session.cloudToken;
+ let body=opts.body;
+ /* Auth is "this uid + this token". The server reads the uid from the body
+    (POST) or the query (GET), so put it there automatically — otherwise the
+    token alone cannot say who is asking and the route answers 401. */
+ if(opts.auth&&session&&session.uid){
+  h['x-auth']=session.cloudToken;
+  if(opts.method&&opts.method!=='GET')body=Object.assign({},body||{},{uid:session.uid});
+  else if(!/[?&]uid=/.test(p)) p+=(p.includes('?')?'&':'?')+'uid='+encodeURIComponent(session.uid);
+ }
  if(opts.admin&&CLOUD.admin)h['x-admin']=CLOUD.admin;
- const r=await fetch(API+p,{method:opts.method||'GET',headers:h,body:opts.body?JSON.stringify(opts.body):undefined});
+ const r=await fetch(API+p,{method:opts.method||'GET',headers:h,body:body?JSON.stringify(body):undefined});
  let j={};try{j=await r.json()}catch(e){}
  if(!r.ok)throw new Error((j&&j.error)||('Request failed ('+r.status+')'));
  return j;
@@ -960,14 +952,15 @@ async function cloudSync(){
   CLOUD.online=true;
   if(Array.isArray(r.menu)&&r.menu.length)menu=r.menu; else{await api('/admin/login',{method:'POST',body:{pass:''}}).catch(()=>{});}
   if(r.settings)settings=Object.assign({},settings,r.settings);
-  if(session&&session.phone&&session.cloudToken){
+  if(session&&session.uid&&session.cloudToken){
    try{const mine=await api('/orders/mine',{auth:true});if(Array.isArray(mine.orders))orders=mine.orders;}catch(e){session=null}
   }
+  if(!user()&&session){session=null}
   save();syncAuthUI();renderCats();renderPills();renderMenu();renderPopular();
   return true;
  }catch(e){CLOUD.online=false;return false}
 }
-const user=()=>users.find(u=>u.phone===(session||{}).phone)||null;
+const user=()=>users.find(u=>u.uid===(session||{}).uid)||null;
 const rupee=n=>'₹'+Number(n).toLocaleString('en-IN');
 
 function toast(msg,cls){
@@ -1179,115 +1172,100 @@ function confirmVariant(){
 });
 
 /* ============ AUTH ============ */
-function openAuth(step){
+/* Two ways in, no SMS gateway needed:
+     1) Sign in with Google  → Google popup returns an ID token, the server verifies
+        the signature and gives us a session token.
+     2) Name + mobile only   → no OTP; the number is shown on the order and included
+        in the WhatsApp message to the restaurant, so the rider can call.
+   The JS client id below is PUBLIC by design (it is the same for every Google app).
+   The secret, if any, never leaves the server. */
+const GOOGLE_CLIENT_ID='927872666605-9smbulhnfn0udij889n6amshrb07s1dd.apps.googleusercontent.com';
+
+function openAuth(){
  closeAll();
- step=step||1;
- document.getElementById('authStep1').style.display=step===1?'block':'none';
- document.getElementById('authStep2').style.display=step===2?'block':'none';
- document.getElementById('authStep3').style.display=step===3?'block':'none';
- const dn=document.getElementById('otpModeNote'); if(dn&&step!==2)dn.innerHTML='';
- const db=document.getElementById('demoBox'); if(db&&step!==2)db.style.display='none';
+ document.getElementById('authStep1').style.display='block';
  document.getElementById('authModal').classList.add('open');
- if(step===1)setTimeout(()=>{const el=document.getElementById('phoneInput');if(el)el.focus()},80);
+ const u=user();
+ if(u){document.getElementById('guestName').value=u.name||'';if(u.phone)document.getElementById('guestPhone').value=u.phone;}
+ renderGoogleButton();
+ setTimeout(()=>{const el=document.getElementById('guestName');if(el&&!el.value)el.focus()},120);
 }
-async function sendOTP(isResend){
- const p=document.getElementById('phoneInput').value.trim();
- if(!/^[6-9]\d{9}$/.test(p)){toast('Please enter a valid 10-digit Indian mobile number.','err');return}
- otpPhone=p;
- document.getElementById('otpPhone').textContent='+91 '+p;
- openAuth(2);
- document.querySelectorAll('.otp-boxes input').forEach(i=>i.value='');
- setTimeout(()=>{const el=document.querySelector('.otp-boxes input');if(el)el.focus()},80);
- const btn=document.querySelector('#authStep1 .btn-acc');
- const badge=document.getElementById('otpModeNote');
 
- if(isCloud()){
-  if(btn){btn.disabled=true;btn.textContent='Sending SMS…'}
-  try{
-   const r=await api('/auth/send-otp',{method:'POST',body:{phone:p}});
-   currentOTP=null;
-   if(r.demoCode){
-    /* server has no SMS gateway configured yet — show the code so setup can be tested */
-    document.getElementById('demoOtp').textContent=r.demoCode;
-    document.getElementById('demoBox').style.display='block';
-    if(badge)badge.innerHTML='SMS gateway not connected yet, so the code is shown here. Add Twilio or MSG91 keys on the server to send real SMS.';
-   }else{
-    document.getElementById('demoBox').style.display='none';
-    if(badge)badge.innerHTML='A real SMS has been sent to <b style="color:var(--accent)">+91 '+p+'</b>. It usually arrives in under a minute.';
-   }
-   toast('Verification code sent to +91 '+p,'ok');
-  }catch(e){toast(e.message,'err')}
-  finally{if(btn){btn.disabled=false;btn.textContent='Send OTP'}}
- }else{
-  /* no server (GitHub Pages / local file) — offline demo code */
-  currentOTP=String(Math.floor(1000+Math.random()*9000));
-  document.getElementById('demoOtp').textContent=currentOTP;
-  document.getElementById('demoBox').style.display='block';
-  if(badge)badge.innerHTML='This copy is not connected to the server, so the code is shown here. Deploy the server folder to send real SMS.';
-  toast((isResend?'OTP resent to ':'OTP sent to ')+'+91 '+p+' (offline preview)','ok');
- }
- if(isResend)startResendCooldown();
+/* Load Google Identity Services and draw the official "Sign in with Google" button. */
+let gsiLoading=null,gsiRendered=false;
+function loadGsi(){
+ if(!GOOGLE_CLIENT_ID||!isCloud())return Promise.reject(new Error('no google client id'));
+ if(window.google&&google.accounts&&google.accounts.id)return Promise.resolve();
+ if(gsiLoading)return gsiLoading;
+ gsiLoading=new Promise((res,rej)=>{
+  const s=document.createElement('script');
+  s.src='https://accounts.google.com/gsi/client';
+  s.async=true;s.defer=true;
+  s.onload=()=>res();
+  s.onerror=()=>rej(new Error('Could not load Google sign-in'));
+  document.head.appendChild(s);
+  setTimeout(()=>{ if(window.google&&google.accounts) res(); else rej(new Error('Google sign-in timed out')); },12000);
+ });
+ return gsiLoading;
 }
-function startResendCooldown(){
- const btn=document.getElementById('resendBtn');if(!btn)return;let s=30;btn.disabled=true;
- clearInterval(resendTimer);
- resendTimer=setInterval(()=>{s--;btn.textContent=s>0?('Resend in '+s+'s'):'Resend OTP';if(s<=0){clearInterval(resendTimer);btn.disabled=false}},1000);
- btn.textContent='Resend in 30s';
-}
-function otpAutoNext(el,i){
- if(el.value&&i<3)el.parentElement.children[i+1].focus();
- else if(el.value&&i===3)verifyOTP();
-}
-async function verifyOTP(){
- const code=[...document.querySelectorAll('.otp-boxes input')].map(i=>i.value).join('');
- if(code.length<(isCloud()?6:4)){toast('Please enter the complete '+(isCloud()?6:4)+'-digit OTP.','err');return}
-
- if(isCloud()){
-  const btn=document.querySelector('#authStep2 .btn-acc');
-  if(btn){btn.disabled=true;btn.textContent='Verifying…'}
-  try{
-   const r=await api('/auth/verify-otp',{method:'POST',body:{phone:otpPhone,code}});
-   if(r.isNew){
-    session={phone:otpPhone,pendingToken:r.auth};
-    openAuth(3);setTimeout(()=>document.getElementById('nameInput').focus(),80);return;
-   }
-   loginDone(r.user,false,r.auth);
-  }catch(e){toast(e.message,'err')}
-  finally{if(btn){btn.disabled=false;btn.textContent='Verify & Continue'}}
+function renderGoogleButton(){
+ const slot=document.getElementById('gsiSlot'),note=document.getElementById('gsiOffline');
+ if(!slot)return;
+ if(!isCloud()){
+  slot.innerHTML='';note.style.display='block';
+  note.innerHTML='Offline preview (no backend): Google sign-in needs the live site. Use name + mobile below to try checkout.';
   return;
  }
-
- if(code!==currentOTP){toast('Incorrect OTP. Please try again.','err');return}
- let u=users.find(x=>x.phone===otpPhone);
- if(!u){openAuth(3);setTimeout(()=>document.getElementById('nameInput').focus(),80);return}
- loginDone(u,false);
-}
-async function completeSignup(){
- const n=document.getElementById('nameInput').value.trim();
- if(n.length<2){toast('Please enter your name.','err');return}
-
- if(isCloud()){
-  if(!session||!session.pendingToken){toast('Please verify your mobile number again.','err');openAuth(1);return}
-  const btn=document.querySelector('#authStep3 .btn-acc');
-  if(btn){btn.disabled=true;btn.textContent='Creating account…'}
-  try{
-   const token=session.pendingToken;
-   const r=await fetch(API+'/auth/signup',{method:'POST',headers:{'Content-Type':'application/json','x-auth':token},body:JSON.stringify({phone:otpPhone,name:n})});
-   const j=await r.json();
-   if(!r.ok)throw new Error(j.error||'Could not create account');
-   loginDone(j.user,true,token);
-  }catch(e){toast(e.message,'err')}
-  finally{if(btn){btn.disabled=false;btn.textContent='Start Ordering'}}
+ if(!GOOGLE_CLIENT_ID){
+  slot.innerHTML='';note.style.display='block';
+  note.innerHTML='Google sign-in is not set up yet — add <b style="color:var(--accent)">GOOGLE_CLIENT_ID</b> in <code style="color:var(--cream)">api/auth.js</code> (from Google Cloud Console) to enable the Google button. Name + mobile works right now.';
   return;
  }
-
- const u={phone:otpPhone,name:n,addresses:[],created:Date.now()};
- users.push(u);loginDone(u,true);
+ loadGsi().then(()=>{
+  note.style.display='none';
+  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential,auto_select:false,cancel_on_tap_outside:true});
+  google.accounts.id.renderButton(slot,{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',width:280,logo_alignment:'left'});
+  gsiRendered=true;
+ }).catch(err=>{
+  slot.innerHTML='';note.style.display='block';
+  note.innerHTML='Could not load the Google button ('+esc(err.message)+'). Name + mobile works — or reload the page.';
+ });
 }
+async function onGoogleCredential(resp){
+ if(!resp||!resp.credential){toast('Google sign-in was cancelled.','err');return}
+ try{
+  const r=await api('/auth/google',{method:'POST',body:{idToken:resp.credential}});
+  loginDone(r.user,false,r.auth);
+ }catch(e){toast(e.message,'err')}
+}
+
+/* Name + mobile, no OTP. */
+async function guestLogin(){
+ const name=document.getElementById('guestName').value.trim();
+ const phone=document.getElementById('guestPhone').value.replace(/\D/g,'');
+ if(name.length<2){toast('Please enter your name.','err');return}
+ if(!/^[6-9]\d{9}$/.test(phone)){toast('Please enter a valid 10-digit Indian mobile number.','err');return}
+ if(isCloud()){
+  const btn=document.querySelector('#authStep1 .btn-acc');
+  if(btn){btn.disabled=true;btn.textContent='Signing in…'}
+  try{
+   const r=await api('/auth/guest',{method:'POST',body:{name,phone}});
+   loginDone(r.user,!!r.isNew,r.auth);
+  }catch(e){toast(e.message,'err')}
+  finally{if(btn){btn.disabled=false;btn.textContent='Continue'}}
+  return;
+ }
+ /* offline preview: keep it on this device only */
+ const uid='p_'+phone;
+ let u=users.find(x=>x.uid===uid);
+ if(!u){u={uid,phone,name,addresses:[],created:Date.now()};users.push(u);loginDone(u,true);return}
+ u.name=name;loginDone(u,false);
+}
+
 function loginDone(u,isNew,token){
- session={phone:u.phone,cloudToken:token||(session&&session.cloudToken)||null};
- if(u&&u.name&&!users.some(x=>x.phone===u.phone))users.push({phone:u.phone,name:u.name,addresses:u.addresses||[],created:u.created||Date.now()});
- else if(u&&u.name){const ex=users.find(x=>x.phone===u.phone);if(ex)Object.assign(ex,u);}
+ session={uid:u.uid,phone:u.phone||'',cloudToken:token||(session&&session.cloudToken)||null};
+ const ex=users.find(x=>x.uid===u.uid);
+ if(ex)Object.assign(ex,u);else users.push(Object.assign({addresses:[],created:Date.now()},u));
  save();syncAuthUI();closeAll();
  toast(isNew?'Welcome to TIME PASS, <b>'+esc(u.name)+'</b>!':'Welcome back, <b>'+esc(u.name)+'</b>!','ok');
  if(isCloud())api('/orders/mine',{auth:true}).then(r=>{orders=r.orders;save();renderProfile()}).catch(()=>{});
@@ -1326,7 +1304,7 @@ function renderProfile(){
  let html='<div class="prof-head"><div class="avatar">'+av+'</div><div><b style="font-size:18px">'+esc(u.name)+'</b><br><small style="color:var(--muted)">Member since '+new Date(u.created).toLocaleDateString('en-IN')+'</small></div></div>'
  +'<div class="prof-tabs"><button class="'+(profTab==='orders'?'active':'')+'" onclick="profTab=\'orders\';renderProfile()">Orders</button><button class="'+(profTab==='addr'?'active':'')+'" onclick="profTab=\'addr\';renderProfile()">Addresses</button><button class="'+(profTab==='det'?'active':'')+'" onclick="profTab=\'det\';renderProfile()">Details</button></div>';
  if(profTab==='orders'){
-  const mine=orders.filter(o=>o.phone===u.phone);
+  const mine=orders.filter(o=>o.uid===u.uid);
   html+=mine.length?mine.map(o=>'<div class="order-card" id="ord-'+o.id+'"><div class="oc-head"><b>#'+o.id+'</b>'+statusChip(o.status)+'</div><div class="oc-items">'+o.items.map(i=>itemLabel(i)+' × '+i.qty).join('<br>')+'</div><div class="oc-foot"><b style="font-family:Fraunces">'+rupee(o.total)+'</b><div style="display:flex;gap:8px"><button class="mini-btn" onclick="reorder(\''+o.id+'\')">Reorder</button><button class="mini-btn red" onclick="const t=document.getElementById(\'tl-'+o.id+'\');t.style.display=t.style.display===\'none\'?\'block\':\'none\'">Track</button></div></div><div id="tl-'+o.id+'" style="display:none">'+timelineHTML(o.status)+'</div></div>').join('')
   :'<div class="empty-state"><p>No orders yet — your first biryani awaits!</p></div>';
  }else if(profTab==='addr'){
@@ -1364,8 +1342,10 @@ function openCheckout(){
  if(!session){pendingAdd=null;openAuth();toast('Please login to checkout','err');return}
  if(!settings.open){toast('Online ordering is currently closed.','err');return}
  closeAll();userCoords=null;
- document.getElementById('coName').value=user().name;
- document.getElementById('coPhone').value=user().phone;
+ /* Name and mobile come from the Google account or the name+mobile form, and are
+    shown on the order + WhatsApp message so the rider can call. */
+ document.getElementById('coName').value=user().name||'';
+ document.getElementById('coPhone').value=user().phone||'';
  document.getElementById('radiusLbl').textContent=settings.radius+' KM';
  document.getElementById('distBox').style.display='none';document.getElementById('distBox').className='dist-box';
  const lp=document.getElementById('locPrecision');if(lp)lp.innerHTML='';
@@ -1450,14 +1430,19 @@ function placeOrder(){
  if(dist>settings.radius){updateDistBox();toast('Sorry! We deliver only within '+settings.radius+' KM of TIME PASS, Singhpora Pattan. Your location reads '+distText(dist)+' away — if that is wrong, enable high-accuracy GPS or call '+settings.phone+'.','err');return}
  placing=true;document.getElementById('placeBtn').textContent='Placing order…';document.getElementById('placeBtn').disabled=true;
  const t=cartTotals();
- const order={id:'TP'+(1001+orders.length),phone,name,items:cart.map(c=>({id:c.id,name:c.name,price:c.price,qty:c.qty,variant:c.variant||''})),sub:t.sub,fee:t.fee,total:t.total,pay:'COD',status:'placed',addr:{house,area,city,pin,landmark},notes,dist:+dist.toFixed(2),time:Date.now()};
+ const order={id:'TP'+(1001+orders.length),uid:session.uid,email:user().email||'',phone,name,items:cart.map(c=>({id:c.id,name:c.name,price:c.price,qty:c.qty,variant:c.variant||''})),sub:t.sub,fee:t.fee,total:t.total,pay:'COD',status:'placed',addr:{house,area,city,pin,landmark},notes,dist:+dist.toFixed(2),time:Date.now()};
  orders.unshift(order);
+ /* Remember the mobile on the account so the profile and next checkout are filled. */
+ if(!user().phone)user().phone=phone;
  if(!user().addresses.some(a=>a.house===house&&a.area===area))user().addresses.push({label:'Saved',house,area,city,pin,landmark});
  if(isCloud()){
-  api('/orders',{method:'POST',auth:true,body:order}).then(r=>{
-   if(r.order){const i=orders.findIndex(o=>o.id===order.id);if(i>=0)orders[i]=r.order;save();}
+  api('/orders',{method:'POST',auth:true,body:order}).then(async r=>{
+   if(r.order){const i=orders.findIndex(o=>o.id===order.id);if(i>=0)orders[i]=r.order;else orders.unshift(r.order);save();}
+   /* The server is the source of truth for the order id and the saved mobile. */
+   const me=await api('/me',{method:'POST',auth:true,body:{phone:phone,addresses:user().addresses}});
+   if(me.user)Object.assign(user(),me.user);
+   save();document.getElementById('succOrderId').textContent='#'+orders[0].id;
   }).catch(e=>{toast('Order saved on this phone, but sending it to the kitchen failed: '+e.message,'err');});
-  api('/me',{method:'POST',auth:true,body:{addresses:user().addresses}}).catch(()=>{});
  }
  /* decrement stock for every ordered portion */
  order.items.forEach(i=>{const d=menu.find(m=>m.id===i.id);if(!d)return;
@@ -1465,7 +1450,7 @@ function placeOrder(){
   else if(typeof d.stock==='number')d.stock=Math.max(0,d.stock-i.qty);
  });
  cart=[];save();updateBadge();renderMenu();renderPopular();renderCats();
- const L=['NEW ORDER - TIME PASS','','Order ID: #'+order.id,'Customer Name: '+name,'Phone: +91 '+phone,'','Delivery Address:',[house,area,landmark,''].filter(Boolean).join(', ')+city+' - '+pin,'','ORDER DETAILS:'];
+ const L=['NEW ORDER - TIME PASS','','Order ID: #'+order.id,'Customer Name: '+name,'Phone: +91 '+phone+(order.email?'\nEmail: '+order.email:''),'','Delivery Address:',[house,area,landmark,''].filter(Boolean).join(', ')+city+' - '+pin,'','ORDER DETAILS:'];
  order.items.forEach((i,n)=>L.push((n+1)+'. '+i.name+(i.variant?' ('+i.variant+')':'')+' × '+i.qty+' - ₹'+i.price*i.qty));
  L.push('','Subtotal: ₹'+order.sub,'Delivery: ₹'+(order.fee||'0'),'TOTAL: ₹'+order.total,'','Payment Method: COD','Distance from Restaurant: '+order.dist+' KM');
  window.open('https://wa.me/'+settings.whatsapp+'?text='+encodeURIComponent(L.join('\n')),'_blank');
@@ -1672,27 +1657,30 @@ function armAdminOpen(){
   }
  },0);
 }
-function renderAdminLogin(fail){
- document.getElementById('adminShell').innerHTML='<div class="admin-login"><div class="modal-card"><h3>Admin Access</h3><p class="sub">Restricted to TIME PASS management. <br><small>Default password: <b style="color:var(--accent)">timepass123</b> (change it in Settings → Security after login).</small></p><div class="field"><label>Password</label><input type="password" id="admPass" '+(fail?'style="border-color:var(--red)"':'')+' onkeydown="if(event.key===\'Enter\')adminLogin()"></div><button class="btn btn-acc w-full" onclick="adminLogin()">Unlock Dashboard</button><button class="btn btn-ghost w-full" style="margin-top:10px" onclick="closeAdmin()">Back to Store</button></div></div>';
+function renderAdminLogin(fail,msg){
+ document.getElementById('adminShell').innerHTML='<div class="admin-login"><div class="modal-card"><h3>Admin Access</h3><p class="sub">Restricted to TIME PASS management. The password is set on the server as <code>ADMIN_PASS</code> — it is never stored in this page.</p>'+(msg?'<div class="loc-badge bad" style="margin-bottom:14px">'+esc(msg)+'</div>':'')+'<div class="field"><label>Password</label><input type="password" id="admPass" '+(fail?'style="border-color:var(--red)"':'')+' onkeydown="if(event.key===\'Enter\')adminLogin()"></div><button class="btn btn-acc w-full" onclick="adminLogin()">Unlock Dashboard</button><button class="btn btn-ghost w-full" style="margin-top:10px" onclick="closeAdmin()">Back to Store</button></div></div>';
  setTimeout(()=>{const el=document.getElementById('admPass');if(el)el.focus()},80);
 }
-function adminLogin(){
+async function adminLogin(){
  const el=document.getElementById('admPass'),pass=el?el.value:'';
+ if(!pass){renderAdminLogin(true,'Enter the admin password.');return}
+ if(isCloud()){
+  /* The server is the only judge. A password typed into JS here could be read
+     by anyone viewing the page, so nothing is compared in the browser. */
+  try{
+   const r=await api('/admin/login',{method:'POST',body:{pass}});
+   CLOUD.admin=r.admin;adminAuthed=true;
+   toast('Welcome, boss! Loading live data…','ok');
+   loadAdminData();
+  }catch(e){renderAdminLogin(true,e.message)}
+  return;
+ }
+ /* Offline preview (no backend): local-only, clearly warned. */
  if(pass===settings.adminPass){
   adminAuthed=true;
-  if(isCloud()){
-   api('/admin/login',{method:'POST',body:{pass}}).then(r=>{
-    CLOUD.admin=r.admin;
-    toast('Welcome, boss! Loading live data…','ok');
-    return loadAdminData();
-   }).catch(e=>{toast('Server says: '+e.message,'err')});
-   renderAdmin('dash');
-  }else{
-   toast('Welcome, boss! (offline mode — changes stay on this device)','ok');
-   renderAdmin('dash');
-  }
- }
- else{renderAdminLogin(true);toast('Wrong password.','err')}
+  toast('Welcome, boss! (offline preview — changes stay on this device)','ok');
+  renderAdmin('dash');
+ }else renderAdminLogin(true,'Wrong password.');
 }
 async function loadAdminData(){
  try{
@@ -1757,8 +1745,8 @@ function renderAdmin(tab){
    +'<td><button class="mini-btn" onclick="toggleAvail('+m.id+')">'+(m.avail?'✓ Yes':'✗ No')+'</button></td><td><button class="mini-btn" onclick="editDish('+m.id+')">Edit</button> <button class="mini-btn red" onclick="delDish('+m.id+')">Delete</button></td></tr>').join('')+'</table></div>';
   initVariantEditor(d);
  }else if(adminTab==='cust'){
-  c.innerHTML='<div class="table-wrap"><table class="a-table"><tr><th>Customer</th><th>Phone</th><th>Orders</th><th>Lifetime Spend</th></tr>'
-  +(users.length?users.map(u=>{const uo=orders.filter(o=>o.phone===u.phone);return '<tr><td><b>'+esc(u.name)+'</b></td><td>'+u.phone+'</td><td>'+uo.length+'</td><td>'+rupee(uo.filter(o=>o.status!=='rejected').reduce((s,o)=>s+o.total,0))+'</td></tr>'}).join(''):'<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:30px">No registered customers yet</td></tr>')+'</table></div>';
+  c.innerHTML='<div class="table-wrap"><table class="a-table"><tr><th>Customer</th><th>Sign-in</th><th>Mobile</th><th>Orders</th><th>Lifetime Spend</th></tr>'
+  +(users.length?users.map(u=>{const uo=orders.filter(o=>o.uid===u.uid);return '<tr><td><b>'+esc(u.name||'—')+'</b></td><td>'+(u.email?esc(u.email):'<small style="color:var(--muted)">mobile only</small>')+'</td><td>'+(u.phone?u.phone:'<small style="color:var(--muted)">—</small>')+'</td><td>'+uo.length+'</td><td>'+rupee(uo.filter(o=>o.status!=='rejected').reduce((s,o)=>s+o.total,0))+'</td></tr>'}).join(''):'<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:30px">No registered customers yet</td></tr>')+'</table></div>';
  }else{
   c.innerHTML='<div class="admin-form"><h3>Restaurant Settings</h3><div class="field-row"><div class="field"><label>Restaurant Phone</label><input id="sPhone" value="'+esc(settings.phone)+'"></div><div class="field"><label>WhatsApp Number (with country code)</label><input id="sWa" value="'+esc(settings.whatsapp)+'"></div></div>'
   +'<div class="field"><label>Restaurant Address</label><input id="sAddr" value="Near Bulgham Chowk, Singhpora Pattan, Baramulla 193121"></div>'
@@ -1766,12 +1754,12 @@ function renderAdmin(tab){
   +'<button class="btn btn-acc" style="margin:-4px 0 18px" onclick="openMapPicker()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Set on Google Map (drag the pin)</button>'
   +'<div class="field"><label>Google Maps API key (optional)</label><input id="sGkey" value="'+esc(settings.gmapsKey||'')+'" placeholder="Leave blank to use the free keyless embed" style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px"></div>'
   +'<div class="field-row"><div class="field"><label>Delivery Radius (KM)</label><input id="sRadius" type="number" value="'+settings.radius+'"></div><div class="field"><label>Delivery Fee (₹)</label><input id="sFee" type="number" value="'+settings.deliveryFee+'"></div></div>'
-  +'<div class="field-row"><div class="field"><label>Free delivery above (₹)</label><input id="sFree" type="number" value="'+settings.freeAbove+'"></div><div class="field"><label>Admin Password</label><input id="sPass" value="'+esc(settings.adminPass)+'"></div></div>'
+  +'<div class="field-row"><div class="field"><label>Free delivery above (₹)</label><input id="sFree" type="number" value="'+settings.freeAbove+'"></div><div class="field"><label>Admin password</label><input value="'+(CLOUD.online?'Set on the server (ADMIN_PASS)':'Offline preview only')+'" disabled style="opacity:.55"></div></div>'
   +'<label class="switch '+(settings.open?'on':'')+'" id="sOpenSw" onclick="this.classList.toggle(\'on\')"><i></i> Online ordering OPEN</label>'
   +'<button class="btn btn-acc w-full" style="margin-top:16px" onclick="saveSettings()">Save Settings</button></div>'
-  +'<div class="admin-form"><h3>Integrations (need real credentials)</h3><p style="color:var(--muted);font-size:13px;line-height:1.7;font-weight:300">• <b style="color:var(--cream)">Firebase Phone Auth</b> — drop your config into the marked block in the source to send real OTP SMS.<br>• <b style="color:var(--cream)">Razorpay</b> — add key_id/key_secret to enable online payments (COD works now).<br>• <b style="color:var(--cream)">WhatsApp Cloud API</b> — currently using the wa.me fallback link; add a Meta token for server-side notifications.<br>• <b style="color:var(--cream)">MongoDB / backend</b> — this build persists to localStorage on the owner&rsquo;s device; swap the DB helper for API calls when deploying online (see README notes).</p>'
+  +'<div class="admin-form"><h3>What is connected</h3><p style="color:var(--muted);font-size:13px;line-height:1.7;font-weight:300">• <b style="color:var(--cream)">MongoDB</b> — menu, stock, orders and customers are shared by every phone when the site runs on the server (green Live mode banner above).<br>• <b style="color:var(--cream)">Google sign-in</b> — set <code style="color:var(--accent)">GOOGLE_CLIENT_ID</code> on the server <b>and</b> in index.html. Until then customers use name + mobile (no SMS, nothing to pay).<br>• <b style="color:var(--cream)">Razorpay</b> — add key_id/key_secret to enable online payments (COD works now).<br>• <b style="color:var(--cream)">WhatsApp</b> — orders open a pre-filled wa.me message to your number, including the customer mobile.</p>'
   +'<button class="btn btn-ghost" onclick="resetDemoData()">Reset Demo Data</button></div>'
-  +'<div class="admin-form"><h3>Live database</h3><p style="color:var(--muted);font-size:13px;line-height:1.8;font-weight:300">'+(CLOUD.online?'Connected. Every change here is saved on the server and shows on every phone immediately.':'Not connected. This page is running offline; see server/README-SERVER.md to switch on the shared database and SMS OTP.')+'</p></div>';
+  +'<div class="admin-form"><h3>Live database</h3><p style="color:var(--muted);font-size:13px;line-height:1.8;font-weight:300">'+(CLOUD.online?'Connected. Every change here is saved on the server and shows on every phone immediately.':'Not connected. This page is running offline — start the server (or deploy to Vercel) to share the menu with every phone.')+'</p></div>';
  }
 }
 function resetDemoData(){if(!confirm('Reset ALL data (menu, orders, customers, settings)? This cannot be undone.'))return;Object.keys(localStorage).filter(k=>k.startsWith('tp_')).forEach(k=>localStorage.removeItem(k));location.reload()}
@@ -1782,7 +1770,7 @@ function adminLogout(){adminAuthed=false;CLOUD.admin=null;closeAdmin();toast('Lo
 function modeBanner(){
  return CLOUD.online
   ? '<div class="mode-banner live">🌐 <b>Live mode</b> — this menu, stock and every order are shared with all customers\u2019 phones.</div>'
-  : '<div class="mode-banner offline">📴 <b>Offline mode</b> — running on this browser only. Deploy the server folder (Render) to share the menu with everyone and send real SMS OTPs.</div>';
+  : '<div class="mode-banner offline">📴 <b>Offline mode</b> — running on this browser only. Deploy the server folder to Vercel to share the menu with everyone.</div>';
 }
 function adminHelpCard(){
  return '<div class="admin-form" style="margin-top:26px"><h3>Quick guide</h3><p style="color:var(--muted);font-size:13px;line-height:1.9;font-weight:300">'
@@ -1917,7 +1905,7 @@ function toggleAvail(id){const m=menu.find(x=>x.id===id);m.avail=!m.avail;save()
 function delDish(id){const m=menu.find(x=>x.id===id);if(!m)return;if(!confirm('Delete "'+m.name+'" from the menu?'))return;menu=menu.filter(x=>x.id!==id);save();cloudSaveMenu();renderAdmin('menu');renderMenu();renderPopular();renderCats();toast('Dish deleted')}
 function saveSettings(){const g=id=>document.getElementById(id).value.trim();
  settings.phone=g('sPhone');settings.whatsapp=g('sWa').replace(/\D/g,'');settings.lat=parseFloat(g('sLat'))||settings.lat;settings.lng=parseFloat(g('sLng'))||settings.lng;
- settings.radius=parseFloat(g('sRadius'))||25;settings.deliveryFee=parseInt(g('sFee'),10)||0;settings.freeAbove=parseInt(g('sFree'),10)||0;settings.adminPass=g('sPass')||'timepass123';
+ settings.radius=parseFloat(g('sRadius'))||25;settings.deliveryFee=parseInt(g('sFee'),10)||0;settings.freeAbove=parseInt(g('sFree'),10)||0;
  settings.gmapsKey=g('sGkey');
  settings.open=document.getElementById('sOpenSw').classList.contains('on');
  save();cloudSaveSettings();applySettings();refreshLocationUI();if(gmapsReady){buildContactMap()}toast('Settings saved','ok')}
