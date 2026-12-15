@@ -667,14 +667,10 @@ footer a:hover{color:var(--accent)}
 <div class="modal" id="authModal"><div class="modal-card">
   <button class="x-btn" style="position:absolute;top:16px;right:16px" onclick="closeAll()">✕</button>
   <div id="authStep1">
-    <h3>Login / Sign up</h3><p class="sub">Sign in with Google for one-tap checkout, or just enter your name and mobile number.</p>
-    <div id="gsiSlot" style="display:flex;justify-content:center;margin-bottom:14px"></div>
+    <h3>Login / Sign up</h3><p class="sub">Sign in with your Google account to order. You&rsquo;ll add your delivery mobile number at checkout.</p>
+    <div id="gsiSlot" style="display:flex;justify-content:center;margin-bottom:4px;min-height:44px;align-items:center"></div>
     <div id="gsiOffline" style="display:none;font-size:12.5px;color:var(--muted);margin-bottom:14px;line-height:1.6"></div>
-    <div style="display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--muted);font-size:12px;letter-spacing:1px"><span style="flex:1;height:1px;background:var(--line)"></span>OR<span style="flex:1;height:1px;background:var(--line)"></span></div>
-    <div class="field"><label>Full Name</label><input id="guestName" placeholder="e.g. Aaqib Rashid" autocomplete="name"></div>
-    <div class="field"><label>Mobile Number (for delivery calls)</label><div class="phone-wrap"><span class="cc">+91</span><input id="guestPhone" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number" autocomplete="tel" oninput="this.value=this.value.replace(/\D/g,'')"></div></div>
-    <button class="btn btn-acc w-full" onclick="guestLogin()">Continue</button>
-    <p style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.6">No OTP, no waiting. Your number is printed on the order and sent with the WhatsApp message, so the delivery rider can call you.</p>
+    <p style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.6">Only Google sign-in is available. We use your Google name and email for your account and order updates.</p>
   </div>
   <div class="auth-admin-foot" id="authAdminFoot">
     <span>Restaurant owner / staff?</span>
@@ -706,10 +702,10 @@ footer a:hover{color:var(--accent)}
     Use my current location</button>
   <div id="locPrecision" style="margin:-6px 0 12px"></div>
   <div class="dist-box" id="distBox"></div>
-  <div class="field" style="margin-top:16px"><label>Payment</label>
+  <div class="field" id="payField" style="margin-top:16px"><label>Payment</label>
     <div class="pay-opts">
       <div class="pay-opt sel" id="payCod" onclick="selectPay('cod')"><span class="radio"></span><div><b>Cash on Delivery</b><small>Pay when your food arrives</small></div></div>
-      <div class="pay-opt" id="payOnline" onclick="selectPay('online')"><span class="radio"></span><div><b>Pay Online (UPI / Card)</b><small>Via Razorpay — activate merchant keys to enable</small></div></div>
+      <div class="pay-opt" id="payOnline" style="display:none" onclick="selectPay('online')"><span class="radio"></span><div><b>Pay Online (UPI / Card)</b><small>Via Razorpay — secure online payment</small></div></div>
     </div>
   </div>
   <div id="coSummary"></div>
@@ -1064,7 +1060,7 @@ const cartQtyFor=(d)=>cart.filter(c=>c.id===d.id).reduce((a,c)=>a+c.qty,0);
 const MAX_QTY=20;
 function addToCart(id,variant){
  if(!settings.open){toast('Online ordering is currently closed. Please call us directly.','err');return}
- if(!session){pendingAdd={id,variant};openAuth();toast('Please login with your mobile number to add items.','err');return}
+ if(!session){pendingAdd={id,variant};openAuth();toast('Please sign in with Google to add items.','err');return}
  const d=menu.find(m=>m.id===id);if(!d||!d.avail)return;
  let price=d.price,label='';
  if(variant!==undefined&&variant!==null&&variant!==''){
@@ -1128,7 +1124,7 @@ function suitableIndex(d,prefer){
 function openVariant(id,sel){
  const d=menu.find(m=>m.id===id);if(!d||!hasVariants(d))return;
  if(!settings.open){toast('Online ordering is currently closed.','err');return}
- if(!session){pendingAdd={id,variant:''};openVariantAfterLogin=id;openAuth();toast('Please login with your mobile number to add items.','err');return}
+ if(!session){pendingAdd={id,variant:''};openVariantAfterLogin=id;openAuth();toast('Please sign in with Google to add items.','err');return}
  vpDishId=id;vpQty=1;vpSel=suitableIndex(d,sel==null?0:sel);
  renderVariant();closeAll();
  document.getElementById('variantModal').classList.add('open');
@@ -1172,23 +1168,18 @@ function confirmVariant(){
 });
 
 /* ============ AUTH ============ */
-/* Two ways in, no SMS gateway needed:
-     1) Sign in with Google  → Google popup returns an ID token, the server verifies
-        the signature and gives us a session token.
-     2) Name + mobile only   → no OTP; the number is shown on the order and included
-        in the WhatsApp message to the restaurant, so the rider can call.
-   The JS client id below is PUBLIC by design (it is the same for every Google app).
-   The secret, if any, never leaves the server. */
+/* Customers sign in ONLY with Google. The Google popup returns an ID token; the
+   server verifies its signature and hands back our session token. The delivery
+   mobile is entered at checkout and included in the WhatsApp message to the
+   restaurant, so the rider can call. The JS client id below is PUBLIC by design
+   (it is the same for every Google app). The secret, if any, never leaves the server. */
 const GOOGLE_CLIENT_ID='927872666605-9smbulhnfn0udij889n6amshrb07s1dd.apps.googleusercontent.com';
 
 function openAuth(){
  closeAll();
  document.getElementById('authStep1').style.display='block';
  document.getElementById('authModal').classList.add('open');
- const u=user();
- if(u){document.getElementById('guestName').value=u.name||'';if(u.phone)document.getElementById('guestPhone').value=u.phone;}
  renderGoogleButton();
- setTimeout(()=>{const el=document.getElementById('guestName');if(el&&!el.value)el.focus()},120);
 }
 
 /* Load Google Identity Services and draw the official "Sign in with Google" button. */
@@ -1213,12 +1204,12 @@ function renderGoogleButton(){
  if(!slot)return;
  if(!isCloud()){
   slot.innerHTML='';note.style.display='block';
-  note.innerHTML='Offline preview (no backend): Google sign-in needs the live site. Use name + mobile below to try checkout.';
+  note.innerHTML='Google sign-in needs the live website (with its server). Please open the deployed site and try again.';
   return;
  }
  if(!GOOGLE_CLIENT_ID){
   slot.innerHTML='';note.style.display='block';
-  note.innerHTML='Google sign-in is not set up yet — add <b style="color:var(--accent)">GOOGLE_CLIENT_ID</b> to <code style="color:var(--cream)">index.html</code> and to the server environment variables (from Google Cloud Console) to enable the Google button. Name + mobile works right now.';
+  note.innerHTML='Google sign-in is not set up yet — add <b style="color:var(--accent)">GOOGLE_CLIENT_ID</b> to <code style="color:var(--cream)">index.html</code> and to the server environment variables (from Google Cloud Console) to enable the Google button.';
   return;
  }
  loadGsi().then(()=>{
@@ -1229,7 +1220,7 @@ function renderGoogleButton(){
   gsiRendered=true;
  }).catch(err=>{
   slot.innerHTML='';note.style.display='block';
-  note.innerHTML='Could not load the Google button ('+esc(err.message)+'). Name + mobile works — or reload the page.';
+  note.innerHTML='Could not load the Google button ('+esc(err.message)+'). Please reload the page and try again.';
  });
 }
 async function onGoogleCredential(resp){
@@ -1248,36 +1239,13 @@ function googleAuthError(type){
   toast('This site\u2019s address is not registered in Google Cloud Console. Ask the site owner to add '+location.origin+' under Authorised JavaScript origins.','err');
   return;
  }
- if(err==='access_denied'){toast('Google sign-in was blocked. Name + mobile works instead.','err');return}
+ if(err==='access_denied'){toast('Google sign-in was blocked. Please try again.','err');return}
  if(err==='popup_failed_to_open'){toast('Your browser blocked the Google popup. Allow popups for this site and try again.','err');return}
- if(err)toast('Google sign-in failed ('+(type.type||'unknown')+'). Name + mobile still works.','err');
-}
-
-/* Name + mobile, no OTP. */
-async function guestLogin(){
- const name=document.getElementById('guestName').value.trim();
- const phone=document.getElementById('guestPhone').value.replace(/\D/g,'');
- if(name.length<2){toast('Please enter your name.','err');return}
- if(!/^[6-9]\d{9}$/.test(phone)){toast('Please enter a valid 10-digit Indian mobile number.','err');return}
- if(isCloud()){
-  const btn=document.querySelector('#authStep1 .btn-acc');
-  if(btn){btn.disabled=true;btn.textContent='Signing in…'}
-  try{
-   const r=await api('/auth/guest',{method:'POST',body:{name,phone}});
-   loginDone(r.user,!!r.isNew,r.auth);
-  }catch(e){toast(e.message,'err')}
-  finally{if(btn){btn.disabled=false;btn.textContent='Continue'}}
-  return;
- }
- /* offline preview: keep it on this device only */
- const uid='p_'+phone;
- let u=users.find(x=>x.uid===uid);
- if(!u){u={uid,phone,name,addresses:[],created:Date.now()};users.push(u);loginDone(u,true);return}
- u.name=name;loginDone(u,false);
+ if(err)toast('Google sign-in failed ('+(type.type||'unknown')+'). Please try again.','err');
 }
 
 function loginDone(u,isNew,token){
- session={uid:u.uid,phone:u.phone||'',cloudToken:token||(session&&session.cloudToken)||null};
+ session={uid:u.uid,phone:u.phone||'',email:u.email||'',cloudToken:token||(session&&session.cloudToken)||null};
  const ex=users.find(x=>x.uid===u.uid);
  if(ex)Object.assign(ex,u);else users.push(Object.assign({addresses:[],created:Date.now()},u));
  save();syncAuthUI();closeAll();
@@ -1353,13 +1321,16 @@ function saveDetails(){const n=document.getElementById('detName').value.trim();i
 /* ============ CHECKOUT ============ */
 function openCheckout(){
  if(!cart.length){toast('Your cart is empty','err');return}
- if(!session){pendingAdd=null;openAuth();toast('Please login to checkout','err');return}
+ if(!session){pendingAdd=null;openAuth();toast('Please sign in with Google to checkout','err');return}
  if(!settings.open){toast('Online ordering is currently closed.','err');return}
  closeAll();userCoords=null;
- /* Name and mobile come from the Google account or the name+mobile form, and are
-    shown on the order + WhatsApp message so the rider can call. */
+ /* Name and email come from the Google account. Mobile is added at checkout
+    (or kept from a previous order) and is shown on the order so the rider can call. */
  document.getElementById('coName').value=user().name||'';
  document.getElementById('coPhone').value=user().phone||'';
+ document.getElementById('payOnline').style.display=isOnlinePayEnabled()?'flex':'none';
+ document.getElementById('payCod').style.display='flex';
+ selectPay('cod');
  document.getElementById('radiusLbl').textContent=settings.radius+' KM';
  document.getElementById('distBox').style.display='none';document.getElementById('distBox').className='dist-box';
  const lp=document.getElementById('locPrecision');if(lp)lp.innerHTML='';
@@ -1370,7 +1341,15 @@ function openCheckout(){
  document.getElementById('checkoutModal').classList.add('open');
 }
 function fillAddr(i){const a=user().addresses[i];document.getElementById('coHouse').value=a.house||'';document.getElementById('coArea').value=a.area||'';document.getElementById('coCity').value=a.city||'';document.getElementById('coPin').value=a.pin||'';document.getElementById('coLandmark').value=a.landmark||''}
-function selectPay(m){if(m==='online'){toast('Online payment goes live once Razorpay merchant keys are added — using COD for now.','err');m='cod'}selPayMethod=m;document.getElementById('payCod').classList.add('sel');document.getElementById('payOnline').classList.remove('sel')}
+/* Razorpay stays hidden until an owner pastes their public Razorpay Key ID in
+   Admin -> Settings (settings.razorpayKeyId). Until then only Cash on Delivery shows. */
+function isOnlinePayEnabled(){return !!(settings&&String(settings.razorpayKeyId||'').trim())}
+function selectPay(m){
+ if(m==='online'&&!isOnlinePayEnabled())m='cod';
+ selPayMethod=m;
+ document.getElementById('payCod').classList.toggle('sel',m==='cod');
+ document.getElementById('payOnline').classList.toggle('sel',m==='online');
+}
 function hav(a,b){const R=6371,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;const h=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 /* Full-precision position. The extra digits on lat/lng are the point — the old
    single call returned whatever tower fix the phone had, which could easily be
@@ -1444,7 +1423,7 @@ function placeOrder(){
  if(dist>settings.radius){updateDistBox();toast('Sorry! We deliver only within '+settings.radius+' KM of TIME PASS, Singhpora Pattan. Your location reads '+distText(dist)+' away — if that is wrong, enable high-accuracy GPS or call '+settings.phone+'.','err');return}
  placing=true;document.getElementById('placeBtn').textContent='Placing order…';document.getElementById('placeBtn').disabled=true;
  const t=cartTotals();
- const order={id:'TP'+(1001+orders.length),uid:session.uid,email:user().email||'',phone,name,items:cart.map(c=>({id:c.id,name:c.name,price:c.price,qty:c.qty,variant:c.variant||''})),sub:t.sub,fee:t.fee,total:t.total,pay:'COD',status:'placed',addr:{house,area,city,pin,landmark},notes,dist:+dist.toFixed(2),time:Date.now()};
+ const order={id:'TP'+(1001+orders.length),uid:session.uid,email:user().email||session.email||'',phone,name,items:cart.map(c=>({id:c.id,name:c.name,price:c.price,qty:c.qty,variant:c.variant||''})),sub:t.sub,fee:t.fee,total:t.total,pay:selPayMethod==='online'?'online':'COD',status:'placed',addr:{house,area,city,pin,landmark},notes,dist:+dist.toFixed(2),time:Date.now()};
  orders.unshift(order);
  /* Remember the mobile on the account so the profile and next checkout are filled. */
  if(!user().phone)user().phone=phone;
@@ -1466,7 +1445,7 @@ function placeOrder(){
  cart=[];save();updateBadge();renderMenu();renderPopular();renderCats();
  const L=['NEW ORDER - TIME PASS','','Order ID: #'+order.id,'Customer Name: '+name,'Phone: +91 '+phone+(order.email?'\nEmail: '+order.email:''),'','Delivery Address:',[house,area,landmark,''].filter(Boolean).join(', ')+city+' - '+pin,'','ORDER DETAILS:'];
  order.items.forEach((i,n)=>L.push((n+1)+'. '+i.name+(i.variant?' ('+i.variant+')':'')+' × '+i.qty+' - ₹'+i.price*i.qty));
- L.push('','Subtotal: ₹'+order.sub,'Delivery: ₹'+(order.fee||'0'),'TOTAL: ₹'+order.total,'','Payment Method: COD','Distance from Restaurant: '+order.dist+' KM');
+ L.push('','Subtotal: ₹'+order.sub,'Delivery: ₹'+(order.fee||'0'),'TOTAL: ₹'+order.total,'','Payment Method: '+order.pay,'Distance from Restaurant: '+order.dist+' KM');
  window.open('https://wa.me/'+settings.whatsapp+'?text='+encodeURIComponent(L.join('\n')),'_blank');
  lastOrderId=order.id;
  document.getElementById('succOrderId').textContent='#'+order.id;
@@ -1760,7 +1739,7 @@ function renderAdmin(tab){
   initVariantEditor(d);
  }else if(adminTab==='cust'){
   c.innerHTML='<div class="table-wrap"><table class="a-table"><tr><th>Customer</th><th>Sign-in</th><th>Mobile</th><th>Orders</th><th>Lifetime Spend</th></tr>'
-  +(users.length?users.map(u=>{const uo=orders.filter(o=>o.uid===u.uid);return '<tr><td><b>'+esc(u.name||'—')+'</b></td><td>'+(u.email?esc(u.email):'<small style="color:var(--muted)">mobile only</small>')+'</td><td>'+(u.phone?u.phone:'<small style="color:var(--muted)">—</small>')+'</td><td>'+uo.length+'</td><td>'+rupee(uo.filter(o=>o.status!=='rejected').reduce((s,o)=>s+o.total,0))+'</td></tr>'}).join(''):'<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:30px">No registered customers yet</td></tr>')+'</table></div>';
+  +(users.length?users.map(u=>{const uo=orders.filter(o=>o.uid===u.uid);return '<tr><td><b>'+esc(u.name||'—')+'</b></td><td>'+(u.email?esc(u.email):'<small style="color:var(--muted)">Google account</small>')+'</td><td>'+(u.phone?u.phone:'<small style="color:var(--muted)">—</small>')+'</td><td>'+uo.length+'</td><td>'+rupee(uo.filter(o=>o.status!=='rejected').reduce((s,o)=>s+o.total,0))+'</td></tr>'}).join(''):'<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:30px">No registered customers yet</td></tr>')+'</table></div>';
  }else{
   c.innerHTML='<div class="admin-form"><h3>Restaurant Settings</h3><div class="field-row"><div class="field"><label>Restaurant Phone</label><input id="sPhone" value="'+esc(settings.phone)+'"></div><div class="field"><label>WhatsApp Number (with country code)</label><input id="sWa" value="'+esc(settings.whatsapp)+'"></div></div>'
   +'<div class="field"><label>Restaurant Address</label><input id="sAddr" value="Near Bulgham Chowk, Singhpora Pattan, Baramulla 193121"></div>'
@@ -1769,9 +1748,10 @@ function renderAdmin(tab){
   +'<div class="field"><label>Google Maps API key (optional)</label><input id="sGkey" value="'+esc(settings.gmapsKey||'')+'" placeholder="Leave blank to use the free keyless embed" style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px"></div>'
   +'<div class="field-row"><div class="field"><label>Delivery Radius (KM)</label><input id="sRadius" type="number" value="'+settings.radius+'"></div><div class="field"><label>Delivery Fee (₹)</label><input id="sFee" type="number" value="'+settings.deliveryFee+'"></div></div>'
   +'<div class="field-row"><div class="field"><label>Free delivery above (₹)</label><input id="sFree" type="number" value="'+settings.freeAbove+'"></div><div class="field"><label>Admin password</label><input value="'+(CLOUD.online?'Set on the server (ADMIN_PASS)':'Offline preview only')+'" disabled style="opacity:.55"></div></div>'
+  +'<div class="field"><label>Razorpay Key ID (optional)</label><input id="sRzpKey" value="'+esc(settings.razorpayKeyId||'')+'" placeholder="Leave blank to show Cash on Delivery only" style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px"></div>'
   +'<label class="switch '+(settings.open?'on':'')+'" id="sOpenSw" onclick="this.classList.toggle(\'on\')"><i></i> Online ordering OPEN</label>'
   +'<button class="btn btn-acc w-full" style="margin-top:16px" onclick="saveSettings()">Save Settings</button></div>'
-  +'<div class="admin-form"><h3>What is connected</h3><p style="color:var(--muted);font-size:13px;line-height:1.7;font-weight:300">• <b style="color:var(--cream)">MongoDB</b> — menu, stock, orders and customers are shared by every phone when the site runs on the server (green Live mode banner above).<br>• <b style="color:var(--cream)">Google sign-in</b> — set <code style="color:var(--accent)">GOOGLE_CLIENT_ID</code> on the server <b>and</b> in index.html. Until then customers use name + mobile (no SMS, nothing to pay).<br>• <b style="color:var(--cream)">Razorpay</b> — add key_id/key_secret to enable online payments (COD works now).<br>• <b style="color:var(--cream)">WhatsApp</b> — orders open a pre-filled wa.me message to your number, including the customer mobile.</p>'
+  +'<div class="admin-form"><h3>What is connected</h3><p style="color:var(--muted);font-size:13px;line-height:1.7;font-weight:300">• <b style="color:var(--cream)">MongoDB</b> — menu, stock, orders and customers are shared by every phone when the site runs on the server (green Live mode banner above).<br>• <b style="color:var(--cream)">Google sign-in</b> — customers sign in only with Google. Set <code style="color:var(--accent)">GOOGLE_CLIENT_ID</code> on the server <b>and</b> in index.html.<br>• <b style="color:var(--cream)">Razorpay</b> — online payment stays hidden until you paste a Razorpay Key ID above (Cash on Delivery works now).<br>• <b style="color:var(--cream)">WhatsApp</b> — orders open a pre-filled wa.me message to your number, including the customer mobile.</p>'
   +'<button class="btn btn-ghost" onclick="resetDemoData()">Reset Demo Data</button></div>'
   +'<div class="admin-form"><h3>Live database</h3><p style="color:var(--muted);font-size:13px;line-height:1.8;font-weight:300">'+(CLOUD.online?'Connected. Every change here is saved on the server and shows on every phone immediately.':'Not connected. This page is running offline — start the server (or deploy to Vercel) to share the menu with every phone.')+'</p></div>';
  }
@@ -1921,6 +1901,9 @@ function saveSettings(){const g=id=>document.getElementById(id).value.trim();
  settings.phone=g('sPhone');settings.whatsapp=g('sWa').replace(/\D/g,'');settings.lat=parseFloat(g('sLat'))||settings.lat;settings.lng=parseFloat(g('sLng'))||settings.lng;
  settings.radius=parseFloat(g('sRadius'))||25;settings.deliveryFee=parseInt(g('sFee'),10)||0;settings.freeAbove=parseInt(g('sFree'),10)||0;
  settings.gmapsKey=g('sGkey');
+ const rzp=g('sRzpKey').trim();
+ if(rzp)settings.razorpayKeyId=rzp;else delete settings.razorpayKeyId;
+ if(!isOnlinePayEnabled())selPayMethod='cod';
  settings.open=document.getElementById('sOpenSw').classList.contains('on');
  save();cloudSaveSettings();applySettings();refreshLocationUI();if(gmapsReady){buildContactMap()}toast('Settings saved','ok')}
 

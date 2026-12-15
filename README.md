@@ -18,16 +18,16 @@ Admin: `https://<your-github-username>.github.io/timepass/#admin` (or the **Admi
 - Cart with sizes kept separate, free-delivery threshold, COD checkout
 - **25 KM delivery-zone check** using the customer's GPS
 - Order goes to the restaurant WhatsApp as a formatted message
-- Customer login: **Sign in with Google** (one tap) or **name + mobile** — no SMS OTP to pay for
-- Mobile number captured at login/checkout and included in the WhatsApp order message to the restaurant
+- Customer login: **Sign in with Google only** (one tap) — no SMS OTP to pay for
+- Mobile number captured at checkout (and included in the WhatsApp order message to the restaurant)
 
 **Admin side** (`Admin Login`)
 
 - **Dashboard** — orders, today's revenue, pending, delivered, low stock
 - **Orders** — filter by status, one-tap status buttons, ✓ **Delivered** confirmation (with timestamp), full receipt popup, reject (returns stock)
 - **Menu & Stock** — add / edit / delete dishes, upload photos from the device, choose sizes, per-size price and stock, availability toggle
-- **Customers** — sign-in type (Google email or mobile only), order count and lifetime spend
-- **Settings** — phone, WhatsApp, map pin + delivery radius, fees, open/closed switch (admin password is `ADMIN_PASS` on the server)
+- **Customers** — Google email, delivery mobile, order count and lifetime spend
+- **Settings** — phone, WhatsApp, map pin + delivery radius, fees, Razorpay Key ID (optional — online payment stays hidden until added), open/closed switch (admin password is `ADMIN_PASS` on the server)
 - **Lock** = re-ask password · **Logout** = leave the panel and return to the shop
 
 ---
@@ -83,7 +83,7 @@ Run the small backend in `server/` (deployed as a Vercel function via `api/index
 Once it is reachable at `/api/*`, the site switches to **Live mode** by itself and:
 
 - Menu / stock / orders / customers live in MongoDB — shared by every phone.
-- Customers sign in with Google or name + mobile.
+- Customers sign in with Google only.
 
 When the backend is unreachable, the page falls back to `localStorage` and the admin
 panel shows an **Offline mode** banner so you always know which one you are in.
@@ -91,8 +91,8 @@ panel shows an **Offline mode** banner so you always know which one you are in.
 | Need                          | What this project already uses        |
 | ----------------------------- | ------------------------------------- |
 | Menu / stock / orders storage | MongoDB Atlas + `server/index.js`     |
-| Customer login                | Google sign-in or name + mobile       |
-| Online payment                | Razorpay (COD works now)              |
+| Customer login                | Google sign-in only                   |
+| Online payment                | Hidden until Razorpay keys are added (COD only for now) |
 | WhatsApp order alert          | `wa.me` link (no token needed)        |
 
 ### Before sharing the link publicly

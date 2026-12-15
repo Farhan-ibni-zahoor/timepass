@@ -3,8 +3,8 @@
 This folder is the backend. It makes the menu, stock, orders and customers **shared**
 (one database for every phone) and handles customer sign-in.
 
-**There is no SMS OTP any more.** Customers sign in with **Google** (one tap) or just
-their **name + mobile number**. The mobile is printed on the order and included in the
+**There is no SMS OTP and no name + mobile login any more.** Customers sign in with
+**Google only** (one tap). The delivery mobile is entered at checkout and included in the
 WhatsApp message to the restaurant, so the delivery rider can still call. No SMS wallet,
 no DLT registration, no per-SMS cost.
 
@@ -47,7 +47,7 @@ check the password encoding, then the Atlas IP allow-list.
 
 ---
 
-## Step 2 — Google sign-in (optional but recommended)
+## Step 2 — Google sign-in (required for customer login)
 
 1. <https://console.cloud.google.com> → create a project (any name).
 2. **APIs & Services → OAuth consent screen** → External → fill app name, your email →
@@ -66,8 +66,8 @@ check the password encoding, then the Atlas IP allow-list.
 6. In the site, the Login dialog now shows the official **Sign in with Google** button.
    The server verifies Google's signed token before trusting it.
 
-If you skip this, the name + mobile form still works — the Google button just explains
-that it needs the client ID.
+Customers can only sign in with Google, so this step is required for customers to order
+online. Without the client ID the login dialog explains that Google sign-in is not set up.
 
 ---
 
@@ -81,7 +81,7 @@ Add the keys one by one: Vercel → your project → **Settings → Environment 
 | `MONGODB_URI`      | `mongodb+srv://…/timepass?retryWrites=true&w=majority`                                                | ✅       |
 | `ADMIN_PASS`       | the password for **Admin Login** — a long phrase; the old `timepass123` is rejected on purpose        | ✅       |
 | `OTP_SECRET`       | any long random text — `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`     | ✅       |
-| `GOOGLE_CLIENT_ID` | from Google Cloud Console                                                                             | optional |
+| `GOOGLE_CLIENT_ID` | from Google Cloud Console                                                                             | ✅       |
 
 Then **Redeploy** — environment changes only apply to new deployments.
 
@@ -142,7 +142,7 @@ It reads `server/.env`. Without `MONGODB_URI` it uses `server/data.json` (quick 
   downloads it on load and re-checks about once a minute.
 - **Orders** — saved to MongoDB with the customer's mobile and email; visible in
   Admin → Orders from any device.
-- **Customers** — one record per person, keyed by Google account or mobile number.
-- **Login** — Google (server-verified token) or name + mobile. No OTP.
+- **Customers** — one record per person, keyed by their Google account.
+- **Login** — Google only (server-verified token). No OTP, no name + mobile login.
 - **WhatsApp** — placing an order opens a pre-filled message with the order, address and
   mobile number to your restaurant number.

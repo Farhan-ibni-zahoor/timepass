@@ -297,7 +297,8 @@ app.get('/api/boot', async (req, res) => {
     const s = (await store.getSettings()) || {};
     const pub = {
       phone: s.phone, whatsapp: s.whatsapp, lat: s.lat, lng: s.lng, radius: s.radius,
-      deliveryFee: s.deliveryFee, freeAbove: s.freeAbove, open: s.open, gmapsKey: s.gmapsKey
+      deliveryFee: s.deliveryFee, freeAbove: s.freeAbove, open: s.open, gmapsKey: s.gmapsKey,
+      razorpayKeyId: s.razorpayKeyId || ''
     };
     res.json({ ok: true, menu: fresh, settings: pub });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
