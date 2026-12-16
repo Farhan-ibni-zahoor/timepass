@@ -377,9 +377,15 @@ app.post('/api/orders', async (req, res) => {
       pay: b.pay === 'online' ? 'online' : 'COD',
       status: 'placed',
       addr: b.addr || {}, notes: String(b.notes || ''), dist: +b.dist || 0,
+      /* Customer's live GPS fix (used for the map link in the WhatsApp message). */
+      lat: isFinite(+b.lat) && b.lat !== null && b.lat !== '' ? +b.lat : null,
+      lng: isFinite(+b.lng) && b.lng !== null && b.lng !== '' ? +b.lng : null,
       time: Date.now()
     };
     await store.addOrder(order);
+    /* Hold the response briefly while the owner's phone is rung (max ~2.5s). */
+    notifyOwner(order).catch(e => console.warn('[notify] order:', e.message));
+    await newOrderSignal(order.id).catch(() => {});
     res.json({ ok: true, order });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -388,6 +394,63 @@ app.get('/api/orders/mine', async (req, res) => {
   const uid = authUid(req);
   if (!uid) return res.status(401).json({ ok: false, error: 'Please log in again.' });
   res.json({ ok: true, orders: await store.listOrdersByUid(uid) });
+});
+
+/* ---- owner alert when a new order arrives ----
+ * Phones that are logged into the admin panel (or are listening on the order
+ * page with the admin alert on) keep an SSE connection to /api/admin/events.
+ * The moment an order is placed every connected device gets {"type":"new-order"}
+ * and plays a chime + shows a notification. No extra service is needed.
+ * Set OWNER_PHONE=919xxxxxxxxx (with country code) in the server environment
+ * to also receive a real phone-call alert (Twilio) when the phone is locked. */
+const ownerAlerts = new Set();
+let alertSeq = 0;
+const twilioSid = () => String(process.env.TWILIO_ACCOUNT_SID || '').trim();
+const twilioAuth = () => String(process.env.TWILIO_AUTH_TOKEN || '').trim();
+const twilioFrom = () => String(process.env.TWILIO_FROM || '').trim();
+const ownerPhone = () => String(process.env.OWNER_PHONE || '').trim();
+
+function broadcast(payload) {
+  const line = 'data: ' + JSON.stringify(payload) + '\n\n';
+  ownerAlerts.forEach(res => { try { res.write(line); } catch (e) { ownerAlerts.delete(res); } });
+}
+
+async function newOrderSignal(orderId) {
+  const t0 = Date.now();
+  const payload = { type: 'new-order', orderId, at: Date.now() };
+  broadcast(payload);
+  while (!ownerAlerts.size && Date.now() - t0 < 2500) {
+    await new Promise(r => setTimeout(r, 150));
+    broadcast(payload);
+  }
+}
+
+/* Optional real call to the owner's phone via Twilio (best-effort, never blocks an order). */
+async function notifyOwner(order) {
+  if (!twilioSid() || !twilioAuth() || !twilioFrom() || !ownerPhone()) return;
+  if (typeof fetch !== 'function') return;
+  const msg = 'New order ' + order.id + ' from ' + (order.name || 'customer') + '. Total rupees ' + order.total + '.';
+  const body = new URLSearchParams({ To: ownerPhone(), From: twilioFrom(), Twiml: '<Response><Say loop="2">New order on Time Pass from ' + (order.name || 'a customer').replace(/[<>&]/g, ' ') + '. Total ' + order.total + ' rupees. Please check the admin panel.</Say></Response>' });
+  const url = 'https://api.twilio.com/2010-04-01/Accounts/' + encodeURIComponent(twilioSid()) + '/Calls.json';
+  const r = await fetch(url, { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(twilioSid() + ':' + twilioAuth()).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
+  if (!r.ok) console.warn('[notify] twilio call failed:', r.status, (await r.text()).slice(0, 200));
+}
+
+/* Admin-only event stream. EventSource cannot send headers, so the admin token
+   is passed in the query string. */
+app.get('/api/admin/events', (req, res) => {
+  const tok = String(req.query.token || '');
+  const fake = { get: (n) => (String(n).toLowerCase() === 'x-admin' ? tok : ''), body: {}, query: {} };
+  if (!tok || !isAdmin(fake)) return res.status(401).end();
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  if (res.flushHeaders) res.flushHeaders();
+  res.write(': connected\n\n');
+  ownerAlerts.add(res);
+  const beat = setInterval(() => { try { res.write(': ping\n\n'); } catch (e) { clearInterval(beat); ownerAlerts.delete(res); } }, 15000);
+  req.on('close', () => { clearInterval(beat); ownerAlerts.delete(res); });
 });
 
 /* ---- admin ---- */
@@ -409,7 +472,7 @@ app.get('/api/admin/data', async (req, res) => {
     ok: true,
     menu: menu || null,
     settings: Object.assign({}, settings || {}, { adminPass: undefined }),
-    orders,
+    orders, alertSeq,
     users: users.map(u => ({ uid: u.uid, phone: u.phone || '', email: u.email || '', name: u.name, picture: u.picture || '', created: u.created, addresses: u.addresses || [] }))
   });
 });
@@ -457,4 +520,4 @@ function startIfDirect() {
 }
 startIfDirect();
 
-module.exports = { app, ready, useMongo: () => useMongo };
+module.exports = { app, ready, store, useMongo: () => useMongo };
