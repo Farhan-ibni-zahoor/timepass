@@ -88,6 +88,7 @@ async function initStore() {
     const dbName = mongoose.connection.name;
     console.log('[store] connected to MongoDB database "' + dbName + '" on ' + ((mongoose.connection.host) || 'atlas'));
     Models.Menu = mongoose.model('Menu', new mongoose.Schema({ key: String, dishes: [mongoose.Schema.Types.Mixed] }, { minimize: false }));
+    Models.Category = mongoose.model('Category', new mongoose.Schema({ key: String, cats: [mongoose.Schema.Types.Mixed] }, { minimize: false }));
     Models.Settings = mongoose.model('Settings', new mongoose.Schema({ key: String, value: mongoose.Schema.Types.Mixed }, { minimize: false }));
     Models.User = mongoose.model('User', new mongoose.Schema({ uid: { type: String, index: true, unique: true, sparse: true }, email: { type: String, index: true, sparse: true }, phone: { type: String, index: true, sparse: true }, name: String, picture: String, addresses: Array, created: Number }, { minimize: false }));
     Models.Order = mongoose.model('Order', new mongoose.Schema({ id: { type: String, index: true, unique: true }, uid: { type: String, index: true }, phone: String, email: String, name: String, items: Array, sub: Number, fee: Number, total: Number, pay: String, status: String, addr: Object, notes: String, dist: Number, time: Number, deliveredAt: Number }, { minimize: false }));
@@ -116,6 +117,17 @@ const store = {
   async setMenu(dishes) {
     if (useMongo) { await Models.Menu.findOneAndUpdate({ key: 'menu' }, { $set: { dishes } }, { upsert: true }); return; }
     const d = fileRead(); d.menu = dishes; fileWrite(d);
+  },
+  async getCats() {
+    if (useMongo) {
+      const d = await Models.Category.findOne({ key: 'cats' }).lean();
+      return d ? d.cats : null;
+    }
+    return fileRead().cats || null;
+  },
+  async setCats(cats) {
+    if (useMongo) { await Models.Category.findOneAndUpdate({ key: 'cats' }, { $set: { cats } }, { upsert: true }); return; }
+    const d = fileRead(); d.cats = cats; fileWrite(d);
   },
   async getSettings() {
     if (useMongo) {
@@ -268,6 +280,19 @@ function readSeedMenu() {
     return Array.isArray(menu) ? menu : null;
   } catch (e) { console.error('[seed] could not read starter menu:', e.message); return null; }
 }
+/* Same idea for the starter categories (DEFAULT_CATEGORIES / CATEGORIES in index.html). */
+function readSeedCats() {
+  try {
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    let start = html.indexOf('const CATEGORIES=[');
+    if (start < 0) return null;
+    const end = html.indexOf('\n];', start);
+    if (end < 0) return null;
+    const src = html.slice(start, end + 3);
+    const cats = new Function(src + '\nreturn CATEGORIES;')();
+    return Array.isArray(cats) ? cats : null;
+  } catch (e) { console.error('[seed] could not read starter categories:', e.message); return null; }
+}
 
 /* ------------------------------------------------------------------ app */
 const app = express();
@@ -293,6 +318,11 @@ app.get('/api/boot', async (req, res) => {
       const seeded = readSeedMenu();
       if (seeded) await store.setMenu(seeded);
     }
+    let cats = await store.getCats();
+    if (!Array.isArray(cats) || !cats.length) {
+      const seededCats = readSeedCats();
+      if (seededCats) { await store.setCats(seededCats); cats = seededCats; }
+    }
     const fresh = Array.isArray(dishes) && dishes.length ? dishes : (await store.getMenu());
     const s = (await store.getSettings()) || {};
     const pub = {
@@ -300,7 +330,7 @@ app.get('/api/boot', async (req, res) => {
       deliveryFee: s.deliveryFee, freeAbove: s.freeAbove, open: s.open, gmapsKey: s.gmapsKey,
       razorpayKeyId: s.razorpayKeyId || ''
     };
-    res.json({ ok: true, menu: fresh, settings: pub });
+    res.json({ ok: true, menu: fresh, cats: cats || null, settings: pub });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -467,10 +497,11 @@ app.post('/api/admin/login', (req, res) => {
 
 app.get('/api/admin/data', async (req, res) => {
   if (!isAdmin(req)) return res.status(401).json({ ok: false, error: 'Admin session expired.' });
-  const [menu, settings, orders, users] = await Promise.all([store.getMenu(), store.getSettings(), store.listOrders(), store.listUsers()]);
+  const [menu, cats, settings, orders, users] = await Promise.all([store.getMenu(), store.getCats(), store.getSettings(), store.listOrders(), store.listUsers()]);
   res.json({
     ok: true,
     menu: menu || null,
+    cats: cats || null,
     settings: Object.assign({}, settings || {}, { adminPass: undefined }),
     orders, alertSeq,
     users: users.map(u => ({ uid: u.uid, phone: u.phone || '', email: u.email || '', name: u.name, picture: u.picture || '', created: u.created, addresses: u.addresses || [] }))
@@ -483,6 +514,17 @@ app.put('/api/admin/menu', async (req, res) => {
   if (!Array.isArray(dishes)) return res.status(400).json({ ok: false, error: 'Bad menu payload.' });
   await store.setMenu(dishes);
   res.json({ ok: true, menu: dishes });
+});
+
+/* Admin can add / rename / remove categories (array of { id, name, icon }). */
+app.put('/api/admin/categories', async (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ ok: false, error: 'Admin session expired.' });
+  const cats = req.body && req.body.cats;
+  if (!Array.isArray(cats) || !cats.length) return res.status(400).json({ ok: false, error: 'Bad categories payload.' });
+  const clean = cats.map(c => ({ id: String(c.id || '').trim(), name: String(c.name || '').trim(), icon: String(c.icon || 'pot').trim() })).filter(c => c.id && c.name);
+  if (!clean.length) return res.status(400).json({ ok: false, error: 'Bad categories payload.' });
+  await store.setCats(clean);
+  res.json({ ok: true, cats: clean });
 });
 
 app.put('/api/admin/settings', async (req, res) => {

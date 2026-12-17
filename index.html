@@ -783,7 +783,12 @@ const CATEGORIES=[
  {id:'biryani',name:'Biryani & Rice',icon:'rice'},
  {id:'bev',name:'Beverages',icon:'cup'}
 ];
-const catName=id=>(CATEGORIES.find(c=>c.id===id)||{}).name||id;
+/* Categories are editable from Admin → Menu & Stock. `cats` is the live list
+   (initialised below, after the DB helper exists): the defaults above plus any the
+   owner added, minus any removed — saved as tp_cats / shared via the server. */
+let cats=null;
+const catName=id=>((cats||CATEGORIES).find(c=>c.id===id)||{}).name||id;
+const catIcon=n=>ICONS[n]?n:'pot';
 
 /* Serving-size options. A dish stores its own `variants` array: [{label,price,stock?}].
    Dishes without variants behave exactly as before (single price). */
@@ -851,6 +856,8 @@ const GOOGLE_MAPS_API_KEY='';
 const DB={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
 const arr=(v,d)=>Array.isArray(v)?v:d;
 let menu=arr(DB.get('tp_menu',DEFAULT_MENU),DEFAULT_MENU);
+cats=DB.get('tp_cats',null);
+if(!Array.isArray(cats)||!cats.length)cats=CATEGORIES.map(c=>Object.assign({},c));
 let settings=DB.get('tp_settings',DEFAULT_SETTINGS);
 /* --- one-time repair: earlier builds shipped a restaurant pin that was ~22 km away
    from Singhpora Pattan (in Kreeri), so genuine nearby customers were rejected.
@@ -940,6 +947,10 @@ function cloudSaveMenu(){
   finally{cloudSaving=false}
  })();
 }
+function cloudSaveCats(){
+ if(!isCloud())return;
+ api('/admin/categories',{method:'PUT',admin:true,body:{cats:cats.map(c=>Object.assign({},c))}}).catch(e=>toast('Could not save categories: '+e.message,'err'));
+}
 function cloudSaveSettings(){
  if(!isCloud())return;
  const s=Object.assign({},settings);delete s.adminPass;
@@ -951,6 +962,7 @@ async function cloudSync(){
   const r=await api('/boot');
   CLOUD.online=true;
   if(Array.isArray(r.menu)&&r.menu.length)menu=r.menu; else{await api('/admin/login',{method:'POST',body:{pass:''}}).catch(()=>{});}
+  if(Array.isArray(r.cats)&&r.cats.length)cats=r.cats;
   if(r.settings)settings=Object.assign({},settings,r.settings);
   if(session&&session.uid&&session.cloudToken){
    try{const mine=await api('/orders/mine',{auth:true});if(Array.isArray(mine.orders))orders=mine.orders;}catch(e){session=null}
@@ -975,14 +987,14 @@ function callRestaurant(){window.location.href='tel:+917006232101'}
 /* ============ RENDER: categories / menu ============ */
 let activeCat='all', vegOnly=false;
 function renderCats(){
- document.getElementById('catRow').innerHTML=CATEGORIES.map(c=>{
+ document.getElementById('catRow').innerHTML=cats.map(c=>{
   const n=menu.filter(d=>d.cat===c.id&&d.avail).length;
-  return '<div class="cat-card" onclick="jumpCat(\''+c.id+'\')">'+ic(c.icon,34)+'<b>'+c.name+'</b><small>'+n+' items</small></div>';
+  return '<div class="cat-card" onclick="jumpCat(\''+c.id+'\')">'+ic(catIcon(c.icon),34)+'<b>'+esc(c.name)+'</b><small>'+n+' items</small></div>';
  }).join('');
 }
 function jumpCat(id){activeCat=id;document.getElementById('menu').scrollIntoView({behavior:'smooth'});renderPills();renderMenu()}
 function renderPills(){
- document.getElementById('pillScroll').innerHTML='<button class="pill'+(activeCat==='all'?' active':'')+'" onclick="setCat(\'all\')">All Dishes</button>'+CATEGORIES.map(c=>'<button class="pill'+(activeCat===c.id?' active':'')+'" onclick="setCat(\''+c.id+'\')">'+c.name+'</button>').join('');
+ document.getElementById('pillScroll').innerHTML='<button class="pill'+(activeCat==='all'?' active':'')+'" onclick="setCat(\'all\')">All Dishes</button>'+cats.map(c=>'<button class="pill'+(activeCat===c.id?' active':'')+'" onclick="setCat(\''+c.id+'\')">'+esc(c.name)+'</button>').join('');
 }
 function setCat(id){activeCat=id;renderPills();renderMenu()}
 
@@ -1686,6 +1698,7 @@ async function loadAdminData(){
  try{
   const d=await api('/admin/data',{admin:true});
   if(Array.isArray(d.menu)&&d.menu.length)menu=d.menu;
+  if(Array.isArray(d.cats)&&d.cats.length){cats=d.cats;saveCats();}
   if(d.settings)settings=Object.assign({},settings,d.settings);
   orders=Array.isArray(d.orders)?d.orders:[];
   if(typeof d.alertSeq==='number'){if(lastAlertSeq===Number.MAX_SAFE_INTEGER)lastAlertSeq=d.alertSeq;else{if(adminOrdersReady&&d.alertSeq>lastAlertSeq){adminChime();notifyNewOrder()}lastAlertSeq=d.alertSeq}adminOrdersReady=true}
@@ -1731,7 +1744,7 @@ function renderAdmin(tab){
   const d=editingId?menu.find(m=>m.id===editingId):null;
   c.innerHTML='<div class="admin-form"><h3>'+(d?'Edit Dish — #'+d.id:'Add New Dish')+'</h3>'
   +'<div class="field-row"><div class="field"><label>Dish Name</label><input id="mName" value="'+(d?esc(d.name):'')+'"></div><div class="field"><label>'+(d&&hasVariants(d)?'Base price (₹) — used if you remove sizes':'Price (₹)')+'</label><input id="mPrice" type="number" value="'+(d?d.price:'')+'"></div></div>'
-  +'<div class="field-row"><div class="field"><label>Category</label><select id="mCat">'+CATEGORIES.map(x=>'<option value="'+x.id+'"'+(d&&d.cat===x.id?' selected':'')+'>'+x.name+'</option>').join('')+'</select></div><div class="field"><label>Badge</label><input id="mBadge" value="'+(d?esc(d.badge||''):'')+'" placeholder="Popular / Chef’s Special…"></div></div>'
+  +'<div class="field-row"><div class="field"><label>Category</label><select id="mCat">'+cats.map(x=>'<option value="'+esc(x.id)+'"'+(d&&d.cat===x.id?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></div><div class="field"><label>Badge</label><input id="mBadge" value="'+(d?esc(d.badge||''):'')+'" placeholder="Popular / Chef’s Special…"></div></div>'
   +'<div class="field"><label>Description</label><input id="mDesc" value="'+(d?esc(d.desc):'')+'"></div>'
   +'<div class="field-row"><div class="field"><label>Type</label><select id="mVeg"><option value="veg"'+(d&&d.veg?' selected':'')+'>Veg</option><option value="nonveg"'+(d&&!d.veg?' selected':'')+'>Non-Veg</option></select></div><div class="field"><label>Image path / URL</label><input id="mImg" value="'+(d?esc(d.img):'')+'" placeholder="e.g. 26_chicken_biryani.jpg"></div></div>'
   +'<div class="field"><label>Upload image from device</label><label class="img-drop" id="mImgDrop"><small>TAP TO CHOOSE / DRAG & DROP</small><img id="mImgPrev" src="'+(d?esc(d.img):'1_Delicious_Indian_Food_Displayed_on.jpg')+'" alt="" style="'+(d?'':'display:none')+'"><b id="mImgDropLbl">'+(d?'Replace image':'Pick a photo')+'</b><input type="file" accept="image/*" style="display:none" onchange="handleDishImage(this)"></label></div>'
@@ -1739,12 +1752,17 @@ function renderAdmin(tab){
   +'<div class="field"><label>Size options & prices (leave stock blank for unlimited)</label><div class="variant-rows" id="mVariants"></div><button class="mini-btn" style="margin-top:10px" onclick="addVariantRow(\'\',\'\')">+ Add size row</button></div>'
   +'<div class="field-row"><div class="field"><label>Stock (blank = unlimited)</label><input id="mStock" type="number" min="0" value="'+(d&&typeof d.stock==='number'?d.stock:'')+'" placeholder="e.g. 50"></div><div class="field"><label>Available today</label><select id="mAvail"><option value="1"'+(d&&d.avail?' selected':(!d?' selected':''))+'>Yes — visible & orderable</option><option value="0"'+(d&&!d.avail?' selected':'')+'>No — hide as sold out</option></select></div></div>'
   +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-acc" onclick="saveDish()">'+(d?'Update Dish':'Add Dish')+'</button>'+(d?'<button class="btn btn-ghost" onclick="editingId=null;renderAdmin(\'menu\')">Cancel</button>':'')+'</div></div>'
+  +'<div class="admin-form"><h3>Categories</h3><p style="color:var(--muted);font-size:12.5px;margin:-4px 0 14px;font-weight:300">Add, rename or remove the category cards and filter pills customers see.</p>'
+  +'<div id="catList"></div>'
+  +'<div class="field-row" style="margin-top:14px"><div class="field"><label>New category name</label><input id="newCatName" placeholder="e.g. Desserts" maxlength="40"></div><div class="field"><label>Icon</label><select id="newCatIcon">'+Object.keys(ICONS).filter(k=>!['check','trash','plus'].includes(k)).map(k=>'<option value="'+k+'">'+k+'</option>').join('')+'</select></div></div>'
+  +'<button class="mini-btn" onclick="addCat()">+ Add category</button></div>'
   +'<div class="table-wrap"><table class="a-table"><tr><th></th><th>Dish</th><th>Category</th><th>Sizes / Prices</th><th>Stock</th><th>Available</th><th></th></tr>'
-  +menu.map(m=>'<tr style="'+(m.avail?'':'opacity:.5')+'"><td><img class="a-img" src="'+m.img+'"></td><td><b>'+esc(m.name)+'</b>'+(m.badge?' <small style="color:var(--accent)">'+esc(m.badge)+'</small>':'')+'<br><small style="color:var(--muted)">'+esc(m.desc)+'</small></td><td>'+catName(m.cat)+'</td>'
+  +menu.map(m=>'<tr style="'+(m.avail?'':'opacity:.5')+'"><td><img class="a-img" src="'+m.img+'"></td><td><b>'+esc(m.name)+'</b>'+(m.badge?' <small style="color:var(--accent)">'+esc(m.badge)+'</small>':'')+'<br><small style="color:var(--muted)">'+esc(m.desc)+'</small></td><td>'+esc(catName(m.cat))+'</td>'
    +'<td style="white-space:nowrap">'+(hasVariants(m)?m.variants.map(v=>esc(v.label)+' '+rupee(v.price)+'<small style="color:var(--muted)">'+(typeof v.stock==='number'?' · '+v.stock+' left':'')+'</small>').join('<br>'):rupee(m.price))+'</td>'
    +'<td>'+(hasVariants(m)?'<small style="color:var(--muted)">per size</small>':(typeof m.stock==='number'?'<b style="color:'+(m.stock<=5?'#FCA5A5':'#86EFAC')+'">'+m.stock+'</b>':'<small style="color:var(--muted)">∞</small>'))+'</td>'
    +'<td><button class="mini-btn" onclick="toggleAvail('+m.id+')">'+(m.avail?'✓ Yes':'✗ No')+'</button></td><td><button class="mini-btn" onclick="editDish('+m.id+')">Edit</button> <button class="mini-btn red" onclick="delDish('+m.id+')">Delete</button></td></tr>').join('')+'</table></div>';
   initVariantEditor(d);
+  renderCatAdmin();
  }else if(adminTab==='cust'){
   c.innerHTML='<div class="table-wrap"><table class="a-table"><tr><th>Customer</th><th>Sign-in</th><th>Mobile</th><th>Orders</th><th>Lifetime Spend</th></tr>'
   +(users.length?users.map(u=>{const uo=orders.filter(o=>o.uid===u.uid);return '<tr><td><b>'+esc(u.name||'—')+'</b></td><td>'+(u.email?esc(u.email):'<small style="color:var(--muted)">Google account</small>')+'</td><td>'+(u.phone?u.phone:'<small style="color:var(--muted)">—</small>')+'</td><td>'+uo.length+'</td><td>'+rupee(uo.filter(o=>o.status!=='rejected').reduce((s,o)=>s+o.total,0))+'</td></tr>'}).join(''):'<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:30px">No registered customers yet</td></tr>')+'</table></div>';
@@ -1937,6 +1955,44 @@ function saveDish(){
  if(isCloud())toast('Saved — it is now live for everyone','ok');
 }
 function toggleAvail(id){const m=menu.find(x=>x.id===id);m.avail=!m.avail;save();cloudSaveMenu();renderAdmin('menu');renderMenu();renderPopular();renderCats();toast(m.name+(m.avail?' is visible again':' marked sold out'))}
+/* ---- category manager (Admin → Menu & Stock) ---- */
+function saveCats(){DB.set('tp_cats',cats)}
+function slugId(name,base){let s=String(name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24)||'cat';const stem=base||s;let id=stem,i=2;while(cats.some(c=>c.id===id))id=stem+'-'+(i++);return id}
+function renderCatAdmin(){
+ const el=document.getElementById('catList');if(!el)return;
+ el.innerHTML=cats.map(c=>{
+  const n=menu.filter(d=>d.cat===c.id).length;
+  return '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">'
+   +'<input value="'+esc(c.name)+'" onchange="renameCat(\''+c.id+'\',this.value)" style="flex:1;min-width:150px">'
+   +'<select onchange="setCatIcon(\''+c.id+'\',this.value)" style="width:auto">'+Object.keys(ICONS).filter(k=>!['check','trash','plus'].includes(k)).map(k=>'<option value="'+k+'"'+(catIcon(c.icon)===k?' selected':'')+'>'+k+'</option>').join('')+'</select>'
+   +'<small style="color:var(--muted);min-width:58px">'+n+' dishes</small>'
+   +'<button class="mini-btn red" onclick="delCat(\''+c.id+'\')">Delete</button></div>';
+ }).join('');
+}
+function renderCatUI(){saveCats();renderCats();renderPills();renderMenu();renderPopular();if(adminAuthed&&adminTab==='menu'&&document.getElementById('adminView').classList.contains('open'))renderAdmin('menu');}
+function addCat(){
+ const inp=document.getElementById('newCatName');const name=(inp.value||'').trim();
+ if(name.length<2){toast('Enter a category name (2+ letters).','err');return}
+ if(cats.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast('That category already exists.','err');return}
+ cats.push({id:slugId(name),name,icon:catIcon(document.getElementById('newCatIcon').value)});
+ renderCatUI();cloudSaveCats();toast('Category “'+esc(name)+'” added','ok');
+}
+function renameCat(id,name){
+ const c=cats.find(x=>x.id===id);if(!c)return;name=(name||'').trim();
+ if(name.length<2){toast('Category name is too short.','err');renderCatAdmin();return}
+ c.name=name;renderCatUI();cloudSaveCats();toast('Category renamed','ok');
+}
+function setCatIcon(id,icon){const c=cats.find(x=>x.id===id);if(!c)return;c.icon=catIcon(icon);renderCatUI();cloudSaveCats();}
+function delCat(id){
+ const c=cats.find(x=>x.id===id);if(!c)return;
+ const dishes=menu.filter(d=>d.cat===id);
+ if(cats.length<=1){toast('Keep at least one category.','err');return}
+ if(dishes.length){if(!confirm('“'+c.name+'” has '+dishes.length+' dish(es). Delete the category and move those dishes to “'+(cats.find(x=>x.id!==id)||{}).name+'”?'))return;const dest=cats.find(x=>x.id!==id);dishes.forEach(d=>d.cat=dest.id);cloudSaveMenu()}
+ else if(!confirm('Delete category “'+c.name+'”?'))return;
+ cats=cats.filter(x=>x.id!==id);
+ if(activeCat===id)activeCat='all';
+ renderCatUI();cloudSaveCats();toast('Category deleted');
+}
 function delDish(id){const m=menu.find(x=>x.id===id);if(!m)return;if(!confirm('Delete "'+m.name+'" from the menu?'))return;menu=menu.filter(x=>x.id!==id);save();cloudSaveMenu();renderAdmin('menu');renderMenu();renderPopular();renderCats();toast('Dish deleted')}
 function saveSettings(){const g=id=>document.getElementById(id).value.trim();
  settings.phone=g('sPhone');settings.whatsapp=g('sWa').replace(/\D/g,'');settings.lat=parseFloat(g('sLat'))||settings.lat;settings.lng=parseFloat(g('sLng'))||settings.lng;
@@ -1981,7 +2037,7 @@ function softRefresh(){
  if(Date.now()-lastSync<45000)return;
  lastSync=Date.now();
  api('/boot').then(r=>{
-  if(Array.isArray(r.menu)&&r.menu.length){menu=r.menu;if(r.settings)settings=Object.assign({},settings,r.settings);save();renderCats();renderMenu();renderPopular();applySettings();}
+  if(Array.isArray(r.menu)&&r.menu.length){menu=r.menu;if(Array.isArray(r.cats)&&r.cats.length){cats=r.cats;saveCats()}if(r.settings)settings=Object.assign({},settings,r.settings);save();renderCats();renderPills();renderMenu();renderPopular();applySettings();}
  }).catch(()=>{});
  if(session&&session.cloudToken)api('/orders/mine',{auth:true}).then(r=>{orders=r.orders;save();if(document.getElementById('profileDrawer').classList.contains('open'))renderProfile()}).catch(()=>{});
 }
