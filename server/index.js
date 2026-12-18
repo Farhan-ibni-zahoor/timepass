@@ -161,8 +161,14 @@ const store = {
     return Object.values(fileRead().orders || {}).sort((a, b) => b.time - a.time);
   },
   async listOrdersByUid(uid) {
-    if (useMongo) return Models.Order.find({ uid }).sort({ time: -1 }).lean();
-    return Object.values(fileRead().orders || {}).filter(o => o.uid === uid).sort((a, b) => b.time - a.time);
+    if (useMongo) {
+      /* Match by uid, but also by the mobile number (p_<mobile>) for orders saved before the uid existed. */
+      const phone = String(uid || '').startsWith('p_') ? String(uid).slice(2) : '';
+      const q = phone ? { $or: [{ uid }, { phone }] } : { uid };
+      return Models.Order.find(q).sort({ time: -1 }).lean();
+    }
+    const phone = String(uid || '').startsWith('p_') ? String(uid).slice(2) : '';
+    return Object.values(fileRead().orders || {}).filter(o => o.uid === uid || (phone && o.phone === phone)).sort((a, b) => b.time - a.time);
   },
   async setOrderStatus(id, status) {
     const patch = { status, updatedAt: Date.now() };
@@ -383,8 +389,17 @@ app.post('/api/auth/guest', async (req, res) => {
 });
 
 function safeUser(u) {
-  return { uid: u.uid, phone: u.phone || '', name: u.name || '', email: u.email || '', picture: u.picture || '', addresses: u.addresses || [], created: u.created };
+  return { uid: u.uid, phone: u.phone || '', name: u.name || '', email: u.email || '', picture: u.picture || '', addresses: u.addresses || [], created: u.created, lastLogin: u.lastLogin || u.created || Date.now() };
 }
+
+/* read the signed-in customer's profile */
+app.get('/api/me', async (req, res) => {
+  const uid = authUid(req);
+  if (!uid) return res.status(401).json({ ok: false, error: 'Please log in again.' });
+  const u = await store.getUser(uid);
+  if (!u) return res.status(404).json({ ok: false, error: 'Account not found. Please sign in again.' });
+  res.json({ ok: true, user: safeUser(u) });
+});
 
 /* save profile / addresses (used by the profile drawer) */
 app.post('/api/me', async (req, res) => {
@@ -395,6 +410,7 @@ app.post('/api/me', async (req, res) => {
   if (name) existing.name = String(name).trim().slice(0, 60);
   if (phone && /^[6-9]\d{9}$/.test(String(phone))) existing.phone = String(phone);
   if (Array.isArray(addresses)) existing.addresses = addresses;
+  existing.lastLogin = Date.now();
   await store.saveUser(existing);
   res.json({ ok: true, user: safeUser(existing) });
 });
@@ -407,9 +423,19 @@ app.post('/api/orders', async (req, res) => {
   const phone = String(b.phone || '').replace(/\D/g, '');
   if (!/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({ ok: false, error: 'A valid mobile number is required for delivery.' });
   try {
-    const n = await store.countOrders();
+    /* Make sure the signed-in customer is on the customer list (even if they only ever placed an order). */
+    const existingUser = await store.getUser(uid);
+    const orderName = String(b.name || '').trim().slice(0, 60);
+    if (!existingUser) await store.saveUser({ uid, phone, name: orderName, email: String(b.email || ''), addresses: [], created: Date.now(), lastLogin: Date.now() });
+    else await store.saveUser(Object.assign({}, existingUser, { phone: existingUser.phone || phone, name: existingUser.name || orderName, lastLogin: Date.now() }));
+    /* Collision-safe order ids: if the count-based id is already taken, bump the number. */
+    let n = await store.countOrders();
+    let orderId = 'FR' + (1001 + n);
+    const taken = await store.listOrders();
+    const ids = new Set((taken || []).map(o => o.id));
+    while (ids.has(orderId)) { n++; orderId = 'FR' + (1001 + n); }
     const order = {
-      id: 'FR' + (1001 + n),
+      id: orderId,
       uid,
       phone,
       email: String(b.email || ''),
@@ -520,7 +546,7 @@ app.get('/api/admin/data', async (req, res) => {
     cats: cats || null,
     settings: Object.assign({}, settings || {}, { adminPass: undefined }),
     orders, alertSeq,
-    users: users.map(u => ({ uid: u.uid, phone: u.phone || '', email: u.email || '', name: u.name, picture: u.picture || '', created: u.created, addresses: u.addresses || [] }))
+    users: users.map(u => ({ uid: u.uid, phone: u.phone || '', email: u.email || '', name: u.name || '', picture: u.picture || '', created: u.created, lastLogin: u.lastLogin || u.created || u.createdAt || 0, addresses: u.addresses || [] }))
   });
 });
 
