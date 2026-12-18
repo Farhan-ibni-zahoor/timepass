@@ -959,14 +959,19 @@ async function api(p,opts){
  if(opts.admin&&CLOUD.admin)h['x-admin']=CLOUD.admin;
  const r=await fetch(API+p,{method:opts.method||'GET',headers:h,body:body?JSON.stringify(body):undefined});
  let j={};try{j=await r.json()}catch(e){}
- if(!r.ok)throw new Error((j&&j.error)||('Request failed ('+r.status+')'));
+ if(!r.ok){
+  /* A 401 means the saved login is no longer valid (server secret changed or
+     the account was recreated). Flag it with the status so callers can react. */
+  const err=new Error((j&&j.error)||('Request failed ('+r.status+')'));err.status=r.status;err.code=r.status;
+  throw err;
+ }
  return j;
 }
 
 let cloudSaving=false, cloudPending=null;
 /* Queue a save so two quick edits can't overwrite each other. */
 function cloudSaveMenu(){
- if(!isCloud())return;
+ if(!isCloud()||!CLOUD.admin)return;
  cloudPending=menu.map(d=>Object.assign({},d));
  if(cloudSaving)return;
  cloudSaving=true;
@@ -977,11 +982,11 @@ function cloudSaveMenu(){
  })();
 }
 function cloudSaveCats(){
- if(!isCloud())return;
+ if(!isCloud()||!CLOUD.admin)return;
  api('/admin/categories',{method:'PUT',admin:true,body:{cats:cats.map(c=>Object.assign({},c))}}).catch(e=>toast('Could not save categories: '+e.message,'err'));
 }
 function cloudSaveSettings(){
- if(!isCloud())return;
+ if(!isCloud()||!CLOUD.admin)return;
  const s=Object.assign({},settings);delete s.adminPass;
  api('/admin/settings',{method:'PUT',admin:true,body:{settings:s}}).catch(e=>toast('Could not save settings: '+e.message,'err'));
 }
@@ -990,7 +995,7 @@ async function cloudSync(){
  try{
   const r=await api('/boot');
   CLOUD.online=true;
-  if(Array.isArray(r.menu)&&r.menu.length)menu=r.menu; else{await api('/admin/login',{method:'POST',body:{pass:''}}).catch(()=>{});}
+  if(Array.isArray(r.menu)&&r.menu.length)menu=r.menu;
   if(Array.isArray(r.cats)&&r.cats.length)cats=r.cats;
   if(r.settings)settings=Object.assign({},settings,r.settings);
   if(session&&session.uid&&session.cloudToken){
@@ -1009,7 +1014,12 @@ async function cloudSync(){
      if(ex)Object.assign(ex,me.user);else users.push(me.user);
      session.phone=me.user.phone||session.phone||'';session.email=me.user.email||session.email||'';session.name=me.user.name||session.name||'';
     }
-   }catch(e){/* token expired or network hiccup: keep the local session so the person is not silently logged out */}
+   }catch(e){
+    if(e&&e.status===401){/* stale login token: forget it and ask the person to sign in again */
+     session=null;save();syncAuthUI();
+     toast('Your login has expired. Please sign in again.','err');
+    }/* other errors: keep the local session so the person is not silently logged out */
+   }
   }
   if(session&&session.uid&&!user()){
    /* Session restored from an older build that didn't store the profile locally:
@@ -1356,7 +1366,9 @@ async function refreshProfileFromServer(){
  if(Date.now()-profileFetchedAt<2000)return;
  profileFetchedAt=Date.now();
  try{
-  const me=await api('/me',{auth:true});
+  let me;
+  try{me=await api('/me',{auth:true});}
+  catch(e){if(e&&e.status===401){session=null;save();syncAuthUI();toast('Your login has expired. Please sign in again.','err');}return;}
   if(me&&me.user){
    const ex=users.find(x=>x.uid===me.user.uid);
    if(ex)Object.assign(ex,me.user);else users.push(me.user);
@@ -1529,7 +1541,10 @@ function placeOrder(){
    document.getElementById('succOrderId').textContent='#'+orders[0].id;
    /* Re-read the customer's order list so My Orders is in sync with the server. */
    refreshMyOrders();
-  }).catch(e=>{toast('Order saved on this phone, but sending it to the kitchen failed: '+e.message,'err');});
+  }).catch(e=>{
+   if(e&&e.status===401){session=null;save();syncAuthUI();toast('Your login has expired — the order is saved on this phone. Please sign in again.','err');}
+   else toast('Order saved on this phone, but sending it to the kitchen failed: '+e.message,'err');
+  });
  }
  /* decrement stock for every ordered portion */
  order.items.forEach(i=>{const d=menu.find(m=>m.id===i.id);if(!d)return;
@@ -1561,7 +1576,9 @@ function trackNewOrder(){closeAll();profTab='orders';openProfile();setTimeout(()
 async function refreshMyOrders(){
  if(!isCloud()||!session||!session.cloudToken)return;
  try{
-  const r=await api('/orders/mine',{auth:true});
+  let r;
+  try{r=await api('/orders/mine',{auth:true});}
+  catch(e){if(e&&e.status===401){session=null;save();syncAuthUI();toast('Your login has expired. Please sign in again.','err');}return;}
   mineFetchedAt=Date.now();
   if(Array.isArray(r.orders)){
    const others=orders.filter(o=>o.uid!==session.uid);
@@ -1587,7 +1604,7 @@ async function refreshAdminOrders(){
   window.__admLoadError=null;
   save();
   if(adminAuthed&&document.getElementById('adminView').classList.contains('open'))renderAdminInner(adminTab||'dash');
- }catch(e){}
+ }catch(e){if(e&&e.status===401)adminSessionExpired(e.message)}
  finally{admRefreshBusy=false}
 }
 
@@ -1762,7 +1779,7 @@ function savePickedLocation(){
  setRestaurantLocation(pick.lat,pick.lng,true);
  closeAll();refreshLocationUI();
  toast('Restaurant location saved · '+pick.lat.toFixed(6)+', '+pick.lng.toFixed(6),'ok');
- try{if(isCloud())cloudSaveSettings()}catch(e){}
+ try{if(CLOUD.admin)cloudSaveSettings()}catch(e){}
 }
 function setRestaurantLocation(lat,lng,persist){
  settings.lat=+lat;settings.lng=+lng;
@@ -1826,7 +1843,16 @@ async function loadAdminData(){
   save();renderCats();renderPills();renderMenu();renderPopular();
   if(adminAuthed&&document.getElementById('adminView').classList.contains('open'))renderAdmin(adminTab||'dash');
   applySettings();
- }catch(e){toast('Could not load live data: '+e.message,'err');window.__admLoadError=e.message||String(e);if(adminAuthed&&document.getElementById('adminView').classList.contains('open'))renderAdmin(adminTab||'dash')}
+ }catch(e){
+  if(e&&e.status===401){adminSessionExpired(e.message);return}
+  toast('Could not load live data: '+e.message,'err');window.__admLoadError=e.message||String(e);if(adminAuthed&&document.getElementById('adminView').classList.contains('open'))renderAdmin(adminTab||'dash')
+ }
+}
+/* The server rejected the admin token (secret changed / redeploy). Go back to the
+   password box with a clear message instead of showing empty orders. */
+function adminSessionExpired(msg){
+ adminAuthed=false;CLOUD.admin=null;stopAdminAlerts();clearInterval(window.__admPoll);window.__admPoll=null;
+ renderAdminLogin(true,msg||'Admin session expired. Please enter the password again.');
 }
 function renderAdmin(tab){
  adminTab=tab||adminTab;
@@ -1949,7 +1975,14 @@ function startAdminAlerts(){
   adminES.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='new-order'){adminChime();notifyNewOrder();lastAlertSeq=Number.MAX_SAFE_INTEGER;setTimeout(()=>{if(adminAuthed)loadAdminData()},600)}}catch(err){}};
   /* If the connection drops (serverless hosts cut SSE after a while), the panel
      still shows fresh orders: poll every 20s + on tab focus. */
-  adminES.onerror=()=>{clearInterval(window.__admPoll);window.__admPoll=setInterval(()=>{if(adminAuthed&&!document.hidden)refreshAdminOrders()},20000)};
+  adminES.onerror=()=>{
+   /* EventSource retries forever on a rejected stream (e.g. 401), spamming the
+      console. Close that stream; the polling fallback will re-check the token. */
+   try{adminES.close()}catch(e){} adminES=null;
+   clearInterval(window.__admPoll);
+   refreshAdminOrders();
+   window.__admPoll=setInterval(()=>{if(adminAuthed&&!document.hidden)refreshAdminOrders()},20000);
+  };
  }catch(e){}
 }
 function testOrderAlert(){adminChime();try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}toast('Order alert sound ready','ok')}
@@ -1982,7 +2015,7 @@ function setOrderStatus(id,st){
  o.status=st;o.updatedAt=Date.now();
  if(st==='delivered')o.deliveredAt=Date.now();
  save();cloudSaveMenu();
- if(isCloud())api('/admin/order-status',{method:'POST',admin:true,body:{id,status:st}}).catch(e=>toast('Status saved on this device, server failed: '+e.message,'err'));
+ if(isCloud())api('/admin/order-status',{method:'POST',admin:true,body:{id,status:st}}).catch(e=>{if(e&&e.status===401)adminSessionExpired(e.message);else toast('Status saved on this device, server failed: '+e.message,'err')});
  renderAdmin('orders');renderMenu();renderPopular();renderCats();
  toast('Order #'+id+' → <b>'+SLBL[st]+'</b>'+(st==='delivered'?' ✓':'') ,'ok');
 }
