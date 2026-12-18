@@ -1584,6 +1584,7 @@ async function refreshAdminOrders(){
   const d=await api('/admin/data',{admin:true});
   if(Array.isArray(d.orders))orders=d.orders;
   if(Array.isArray(d.users))users=d.users;
+  window.__admLoadError=null;
   save();
   if(adminAuthed&&document.getElementById('adminView').classList.contains('open'))renderAdminInner(adminTab||'dash');
  }catch(e){}
@@ -1821,10 +1822,11 @@ async function loadAdminData(){
   orders=Array.isArray(d.orders)?d.orders:[];
   if(typeof d.alertSeq==='number'){if(lastAlertSeq===Number.MAX_SAFE_INTEGER)lastAlertSeq=d.alertSeq;else{if(adminOrdersReady&&d.alertSeq>lastAlertSeq){adminChime();notifyNewOrder()}lastAlertSeq=d.alertSeq}adminOrdersReady=true}
   if(Array.isArray(d.users))users=d.users;
+  window.__admLoadError=null;
   save();renderCats();renderPills();renderMenu();renderPopular();
   if(adminAuthed&&document.getElementById('adminView').classList.contains('open'))renderAdmin(adminTab||'dash');
   applySettings();
- }catch(e){toast('Could not load live data: '+e.message,'err')}
+ }catch(e){toast('Could not load live data: '+e.message,'err');window.__admLoadError=e.message||String(e);if(adminAuthed&&document.getElementById('adminView').classList.contains('open'))renderAdmin(adminTab||'dash')}
 }
 function renderAdmin(tab){
  adminTab=tab||adminTab;
@@ -1842,12 +1844,13 @@ function renderAdminInner(tab){
  +'<button class="btn btn-ghost" style="padding:10px 18px" onclick="adminLogout()">Logout</button><button class="btn btn-acc" style="padding:10px 18px" onclick="adminLock()">Lock</button></div></div>'
  +'<div class="admin-tabs">'+tabs.map(t=>'<button class="'+(adminTab===t[0]?'active':'')+'" onclick="renderAdmin(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div><div id="admContent"></div>';
  const c=document.getElementById('admContent');
+ try{
  if(adminTab==='dash'){
-  const today=new Date().toDateString();
-  const tOrders=orders.filter(o=>new Date(o.time).toDateString()===today);
-  const rev=orders.filter(o=>o.status!=='rejected').reduce((s,o)=>s+o.total,0);
-  const revToday=tOrders.filter(o=>o.status!=='rejected').reduce((s,o)=>s+o.total,0);
-  const pop={};orders.forEach(o=>o.items.forEach(i=>{const k=i.name+(i.variant?' ('+i.variant+')':'');pop[k]=(pop[k]||0)+i.qty}));
+ const today=new Date().toDateString();
+ const tOrders=orders.filter(o=>new Date(o.time).toDateString()===today);
+ const rev=orders.filter(o=>o.status!=='rejected').reduce((s,o)=>s+(+o.total||0),0);
+ const revToday=tOrders.filter(o=>o.status!=='rejected').reduce((s,o)=>s+(+o.total||0),0);
+ const pop={};orders.forEach(o=>(o.items||[]).forEach(i=>{const k=(i.name||'Dish')+(i.variant?' ('+i.variant+')':'');pop[k]=(pop[k]||0)+(+i.qty||0)}));
   const top=Object.entries(pop).sort((a,b)=>b[1]-a[1]).slice(0,5);
   const lowStock=menu.filter(m=>m.avail&&hasVariants(m)&&m.variants.some(v=>typeof v.stock==='number'&&v.stock<=5)||m.avail&&!hasVariants(m)&&typeof m.stock==='number'&&m.stock<=5);
   c.innerHTML=modeBanner()+'<div class="stat-grid"><div class="stat-card"><small>Total Orders</small><b>'+orders.length+'</b></div><div class="stat-card acc"><small>Today</small><b>'+tOrders.length+'</b></div><div class="stat-card grn"><small>Revenue</small><b>'+rupee(rev)+'</b></div><div class="stat-card"><small>Today Revenue</small><b>'+rupee(revToday)+'</b></div></div>'
@@ -1864,7 +1867,7 @@ function renderAdminInner(tab){
    +active.map(st=>'<button class="'+(orderFilter===st?'active':'')+'" onclick="orderFilter=\''+st+'\';renderAdmin(\'orders\')">'+SLBL[st]+' ('+counts[st]+')</button>').join('')
    +'<button class="'+(orderFilter==='all'?'active':'')+'" onclick="orderFilter=\'all\';renderAdmin(\'orders\')">All ('+orders.length+')</button></div>'
    +'<div class="table-wrap"><table class="a-table"><tr><th>Order</th><th>Customer</th><th>Address</th><th>Items</th><th>Total / Pay</th><th>Status & Actions</th></tr>'
-   +(list.length?list.map(o=>'<tr><td><b>#'+o.id+'</b><br><small style="color:var(--muted)">'+new Date(o.time).toLocaleString('en-IN')+'<br>'+o.dist+' KM · '+esc(o.pay)+'</small></td><td>'+esc(o.name)+'<br><small style="color:var(--muted)">'+o.phone+'</small><br><small style="color:var(--accent);cursor:pointer" onclick="viewOrder(\''+o.id+'\')">View details ›</small></td><td style="max-width:170px">'+esc(o.addr.house)+', '+esc(o.addr.area)+', '+esc(o.addr.city)+' - '+esc(o.addr.pin)+(o.addr.landmark?'<br><small style="color:var(--muted)">Near '+esc(o.addr.landmark)+'</small>':'')+'</td><td style="max-width:190px">'+o.items.map(i=>itemLabel(i)+' ×'+i.qty).join('<br>')+(o.notes?'<br><small style="color:var(--accent)">Note: '+esc(o.notes)+'</small>':'')+'</td><td><b>'+rupee(o.total)+'</b></td><td style="min-width:200px"><div style="margin-bottom:8px">'+statusChip(o.status)+'</div><div class="status-btns">'+FLOW.concat(['rejected']).map(f=>'<button class="'+(o.status===f?'cur':'')+(f==='delivered'&&o.status!=='delivered'?' ok':'')+'" onclick="setOrderStatus(\''+o.id+'\',\''+f+'\')">'+SLBL[f]+'</button>').join('')+'</div>'+(o.status==='delivered'?'<small style="display:block;margin-top:8px;color:var(--green)">✓ Delivered'+(o.deliveredAt?' on '+new Date(o.deliveredAt).toLocaleString('en-IN'):'')+'</small>':'')+'</td></tr>').join(''):'<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:30px">No orders in this filter</td></tr>')+'</table></div>';
+   +(list.length?list.map(o=>'<tr><td><b>#'+o.id+'</b><br><small style="color:var(--muted)">'+new Date(o.time).toLocaleString('en-IN')+'<br>'+o.dist+' KM · '+esc(o.pay)+'</small></td><td>'+esc(o.name)+'<br><small style="color:var(--muted)">'+o.phone+'</small><br><small style="color:var(--accent);cursor:pointer" onclick="viewOrder(\''+o.id+'\')">View details ›</small></td><td style="max-width:170px">'+esc(o.addr.house)+', '+esc(o.addr.area)+', '+esc(o.addr.city)+' - '+esc(o.addr.pin)+(o.addr.landmark?'<br><small style="color:var(--muted)">Near '+esc(o.addr.landmark)+'</small>':'')+'</td><td style="max-width:190px">'+(o.items||[]).map(i=>itemLabel(i)+' ×'+i.qty).join('<br>')+(o.notes?'<br><small style="color:var(--accent)">Note: '+esc(o.notes)+'</small>':'')+'</td><td><b>'+rupee(o.total)+'</b></td><td style="min-width:200px"><div style="margin-bottom:8px">'+statusChip(o.status)+'</div><div class="status-btns">'+FLOW.concat(['rejected']).map(f=>'<button class="'+(o.status===f?'cur':'')+(f==='delivered'&&o.status!=='delivered'?' ok':'')+'" onclick="setOrderStatus(\''+o.id+'\',\''+f+'\')">'+SLBL[f]+'</button>').join('')+'</div>'+(o.status==='delivered'?'<small style="display:block;margin-top:8px;color:var(--green)">✓ Delivered'+(o.deliveredAt?' on '+new Date(o.deliveredAt).toLocaleString('en-IN'):'')+'</small>':'')+'</td></tr>').join(''):'<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:30px">No orders in this filter</td></tr>')+'</table></div>';
  }else if(adminTab==='menu'){
   const d=editingId?menu.find(m=>m.id===editingId):null;
   c.innerHTML='<div class="admin-form"><h3>'+(d?'Edit Dish — #'+d.id:'Add New Dish')+'</h3>'
@@ -1905,6 +1908,10 @@ function renderAdminInner(tab){
   +'<div class="admin-form"><h3>What is connected</h3><p style="color:var(--muted);font-size:13px;line-height:1.7;font-weight:300">• <b style="color:var(--cream)">MongoDB</b> — menu, stock, orders and customers are shared by every phone when the site runs on the server (green Live mode banner above).<br>• <b style="color:var(--cream)">Google sign-in</b> — customers sign in only with Google. Set <code style="color:var(--accent)">GOOGLE_CLIENT_ID</code> on the server <b>and</b> in index.html.<br>• <b style="color:var(--cream)">Razorpay</b> — online payment stays hidden until you paste a Razorpay Key ID above (Cash on Delivery works now).<br>• <b style="color:var(--cream)">WhatsApp</b> — orders open a pre-filled wa.me message to your number, including the customer mobile.</p>'
   +'<button class="btn btn-ghost" onclick="resetDemoData()">Reset Demo Data</button></div>'
   +'<div class="admin-form"><h3>Live database</h3><p style="color:var(--muted);font-size:13px;line-height:1.8;font-weight:300">'+(CLOUD.online?'Connected. Every change here is saved on the server and shows on every phone immediately.':'Not connected. This page is running offline — start the server (or deploy to Vercel) to share the menu with every phone.')+'</p></div>';
+ }
+ if(window.__admLoadError&&CLOUD.online)c.innerHTML='<div class="loc-badge bad" style="margin-bottom:14px">⚠ Live data could not be loaded: '+esc(window.__admLoadError)+'. Check that the site is deployed with the latest server, then press ⟳ Refresh.</div>'+c.innerHTML;
+ }catch(err){/* never leave the tab blank if one record has an unexpected shape */
+  c.innerHTML='<div class="loc-badge bad" style="margin-bottom:14px">Could not draw this tab: '+esc(err.message||err)+'. Try \u27f3 Refresh, or reload the page.</div>';
  }
 }
 function resetDemoData(){if(!confirm('Reset ALL data (menu, orders, customers, settings)? This cannot be undone.'))return;Object.keys(localStorage).filter(k=>k.startsWith('tp_')).forEach(k=>localStorage.removeItem(k));location.reload()}

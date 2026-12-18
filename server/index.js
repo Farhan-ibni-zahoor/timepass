@@ -589,8 +589,12 @@ app.post('/api/admin/order-status', async (req, res) => {
 /* ---- static site ---- */
 /* On Vercel the files are served from the CDN and only /api/* reaches here. */
 if (!process.env.VERCEL) {
-  app.use(express.static(ROOT, { extensions: ['html'], maxAge: '1h' }));
-  app.get('*', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));
+  /* Photos can be cached for a week, but the page and its inline JS must always
+     revalidate — otherwise a phone keeps running yesterday's admin code. */
+  app.use(express.static(ROOT, { extensions: ['html'], maxAge: '7d', setHeaders: (res, p) => {
+    if (/\.html?$/i.test(p)) res.setHeader('Cache-Control', 'no-cache');
+  } }));
+  app.get('*', (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(ROOT, 'index.html')); });
 }
 
 /* Exported so api/index.js (Vercel) and index.js (local / Render) share one app. */
