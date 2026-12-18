@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TIME PASS — Good Food. Great Times. | Singhpora Pattan, Baramulla</title>
-<meta name="description" content="TIME PASS Restaurant, Singhpora Pattan, Baramulla. Order Kashmiri specials, tandoor, Chinese, momos & biryani online. Delivery within 25 KM.">
+<title>Farhan's Restaurant — Good Food. Great Times. | Haigam, Sopore</title>
+<meta name="description" content="Farhan's Restaurant, Haigam, Sopore. Order Kashmiri specials, tandoor, Chinese, momos & biryani online. Delivery within 25 KM.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://maps.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -32,7 +32,8 @@ h1,h2,h3,.serif{font-family:'Fraunces',serif}
 /* ---------- Preloader ---------- */
 #preloader{position:fixed;inset:0;background:var(--bg);z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .6s,visibility .6s}
 #preloader.done{opacity:0;visibility:hidden}
-.pl-logo{font-family:'Fraunces',serif;font-size:44px;font-weight:900;letter-spacing:2px;animation:plGlow 1.2s ease infinite alternate}
+.pl-logo{font-family:'Fraunces',serif;font-size:44px;font-weight:900;letter-spacing:2px;text-align:center;line-height:1.1;animation:plGlow 1.2s ease infinite alternate}
+.pl-logo small{display:block;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;letter-spacing:6px;color:var(--accent);margin-top:8px}
 .pl-logo span{color:var(--accent)}
 @keyframes plGlow{from{text-shadow:0 0 0 rgba(245,158,11,0)}to{text-shadow:0 0 34px rgba(245,158,11,.55)}}
 .pl-bar{width:180px;height:3px;background:#2a2a2a;border-radius:4px;overflow:hidden}
@@ -263,6 +264,9 @@ footer h4{font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(-
 footer a{display:block;color:var(--muted);font-size:14px;margin-bottom:11px;transition:.2s;font-weight:300}
 footer a:hover{color:var(--accent)}
 .foot-bottom{max-width:1300px;margin:44px auto 0;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:#666;font-size:12.5px}
+.foot-dev{max-width:1300px;margin:14px auto 0;text-align:center;color:#666;font-size:12.5px}
+.foot-dev a{display:inline;color:var(--accent);font-weight:500;margin:0;transition:.2s}
+.foot-dev a:hover{text-decoration:underline}
 
 /* ---------- Drawer (cart / profile) ---------- */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(4px);z-index:1000;opacity:0;visibility:hidden;transition:.35s}
@@ -496,13 +500,13 @@ footer a:hover{color:var(--accent)}
 </head>
 <body>
 
-<div id="preloader"><div class="pl-logo">TIME<span>PASS</span></div><div class="pl-bar"><i></i></div><div class="pl-tag">Firing up the tandoor…</div></div>
+<div id="preloader"><div class="pl-logo">FARHAN'S<small>RESTAURANT</small></div><div class="pl-bar"><i></i></div><div class="pl-tag">Firing up the tandoor…</div></div>
 <div id="toasts"></div>
 
 <nav id="mainNav">
   <div class="logo" onclick="scrollTo({top:0,behavior:'smooth'})">
-    <div class="logo-mark">TP</div>
-    <div class="logo-txt">TIME PASS<small>SINGHPORA · PATTAN</small></div>
+    <div class="logo-mark">FR</div>
+    <div class="logo-txt">FARHAN'S<small>HAIGAM · SOPORE</small></div>
   </div>
   <div class="nav-links">
     <a href="#home">Home</a><a href="#menu">Menu</a><a href="#about">About Us</a><a href="#contact">Contact</a>
@@ -524,9 +528,9 @@ footer a:hover{color:var(--accent)}
   <div class="hero-bg"></div><div class="blob b1"></div><div class="blob b2"></div>
   <div class="hero-grid">
     <div class="hero">
-      <div class="hero-eyebrow reveal in"><span class="dot"></span> OPEN DAILY · 11 AM – 11 PM · SINGHPORA PATTAN</div>
-      <h1 class="reveal in">Good Food.<br>Great Times.<br>Always <em>TIME&nbsp;PASS</em>.</h1>
-      <p class="reveal in">From smoky Kashmiri tandoor to midnight momos — <b>TIME PASS Restaurant</b> serves Singhpora Pattan's favourite plates, delivered hot to your door within <b>25 KM</b>.</p>
+      <div class="hero-eyebrow reveal in"><span class="dot"></span> OPEN DAILY · 11 AM – 11 PM · HAIGAM SOPORE</div>
+      <h1 class="reveal in">Good Food.<br>Great Times.<br>At <em>FARHAN'S</em>.</h1>
+      <p class="reveal in">From smoky Kashmiri tandoor to midnight momos — <b>Farhan's Restaurant</b> serves Haigam, Sopore's favourite plates, delivered hot to your door within <b>25 KM</b>.</p>
       <div class="hero-cta reveal in">
         <button class="btn btn-acc" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Explore Menu
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
@@ -558,7 +562,7 @@ footer a:hover{color:var(--accent)}
 </section>
 
 <section id="popular" style="padding-top:0">
-  <div class="sec-head reveal"><span class="kicker">Loved by Pattan</span><h2>Popular <em>Dishes</em></h2><p>The plates our regulars can't stop ordering.</p></div>
+  <div class="sec-head reveal"><span class="kicker">Loved by Haigam</span><h2>Popular <em>Dishes</em></h2><p>The plates our regulars can't stop ordering.</p></div>
   <div class="dish-grid reveal" id="popularGrid"></div>
 </section>
 
@@ -580,10 +584,10 @@ footer a:hover{color:var(--accent)}
 </section>
 
 <section id="about" style="padding-top:30px">
-  <div class="sec-head reveal"><span class="kicker">Why TIME PASS</span><h2>Cooked with <em>Kashmiri dil</em></h2></div>
+  <div class="sec-head reveal"><span class="kicker">Why Farhan's</span><h2>Cooked with <em>Kashmiri dil</em></h2></div>
   <div class="why-grid reveal">
     <div class="why-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div><b>Charcoal Tandoor</b><p>Everything tandoori is fired on real charcoal, the way Kashmiri streets love it.</p></div>
-    <div class="why-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div><b>25 KM Delivery Zone</b><p>Hot food, honestly delivered. We deliver within 25 KM of Singhpora Pattan — no cold surprises.</p></div>
+    <div class="why-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div><b>25 KM Delivery Zone</b><p>Hot food, honestly delivered. We deliver within 25 KM of Haigam, Sopore — no cold surprises.</p></div>
     <div class="why-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div><b>Fresh, Always</b><p>Marinated fresh every morning. No shortcuts, no stale gravies, ever.</p></div>
     <div class="why-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><b>Open Till 11 PM</b><p>Late-night biryani cravings? We're firing the kitchen till 11 PM, every day.</p></div>
   </div>
@@ -603,11 +607,11 @@ footer a:hover{color:var(--accent)}
 </section>
 
 <section id="testimonials">
-  <div class="sec-head reveal"><span class="kicker">Word on the street</span><h2>Pattan <em>approves</em></h2></div>
+  <div class="sec-head reveal"><span class="kicker">Word on the street</span><h2>Sopore <em>approves</em></h2></div>
   <div class="testi-grid reveal">
-    <div class="testi"><div class="stars">★★★★★</div><p>"Best chicken biryani this side of Baramulla. Delivered hot in 25 minutes, even in snow season."</p><div class="testi-who"><div class="avatar">AR</div><div><b>Aaqib Rashid</b><small>Singhpora Pattan</small></div></div></div>
-    <div class="testi"><div class="stars">★★★★★</div><p>"Their Kashmiri kahwa after dinner is a ritual for our family now. The rogan josh tastes like a proper wazwan."</p><div class="testi-who"><div class="avatar">FN</div><div><b>Faheema Nabi</b><small>Pattan</small></div></div></div>
-    <div class="testi"><div class="stars">★★★★☆</div><p>"Late-night momos and chilli chicken — TIME PASS is literally our time pass after 10 PM. Highly recommended."</p><div class="testi-who"><div class="avatar">MK</div><div><b>Mehraj Khan</b><small>Bulgham</small></div></div></div>
+    <div class="testi"><div class="stars">★★★★★</div><p>"Best chicken biryani this side of Sopore. Delivered hot in 25 minutes, even in snow season."</p><div class="testi-who"><div class="avatar">AR</div><div><b>Aaqib Rashid</b><small>Haigam, Sopore</small></div></div></div>
+    <div class="testi"><div class="stars">★★★★★</div><p>"Their Kashmiri kahwa after dinner is a ritual for our family now. The rogan josh tastes like a proper wazwan."</p><div class="testi-who"><div class="avatar">FN</div><div><b>Faheema Nabi</b><small>Sopore</small></div></div></div>
+    <div class="testi"><div class="stars">★★★★☆</div><p>"Late-night momos and chilli chicken — Farhan's Restaurant is literally our go-to spot after 10 PM. Highly recommended."</p><div class="testi-who"><div class="avatar">MK</div><div><b>Mehraj Khan</b><small>Haigam</small></div></div></div>
   </div>
 </section>
 
@@ -615,12 +619,13 @@ footer a:hover{color:var(--accent)}
   <div class="sec-head reveal"><span class="kicker">Find us</span><h2>Visit or <em>call</em></h2></div>
   <div class="contact-grid reveal">
     <div class="contact-card">
-      <div class="c-row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div><div><b>Address</b><span id="footAddr">Near Bulgham Chowk, Singhpora Pattan,<br>Baramulla, Jammu &amp; Kashmir 193121</span></div></div>
-      <div class="c-row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div><div><b>Call / WhatsApp</b><span id="footPhone">070062 32101</span></div></div>
+      <div class="c-row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div><div><b>Address</b><span id="footAddr">Haigam, Sopore,<br>Baramulla, Jammu &amp; Kashmir 193202</span></div></div>
+      <div class="c-row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div><div><b>Call / WhatsApp</b><span id="footPhone">097971 22805</span></div>
+      <div class="c-row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></div><div><b>Support</b><span><a href="mailto:farhanzahoorr@gmail.com" style="color:var(--accent)">farhanzahoorr@gmail.com</a></span></div></div>
       <div class="c-row"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><b>Hours</b><span>Open daily · 11:00 AM – 11:00 PM<br>Delivery within <span id="radiusFoot">25</span> KM radius</span></div></div>
       <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
         <button class="btn btn-acc" onclick="callRestaurant()">Call Now</button>
-        <button class="btn btn-ghost" onclick="window.open('https://wa.me/917006232101','_blank')">WhatsApp Us</button>
+        <button class="btn btn-ghost" onclick="window.open('https://wa.me/919797122805','_blank')">WhatsApp Us</button>
       </div>
       <div id="preciseLocBadge" style="margin-top:18px"></div>
     </div>
@@ -639,14 +644,15 @@ footer a:hover{color:var(--accent)}
 <footer>
   <div class="foot-grid">
     <div>
-      <div class="logo" style="margin-bottom:16px"><div class="logo-mark">TP</div><div class="logo-txt">TIME PASS<small>SINGHPORA · PATTAN</small></div></div>
-      <p style="color:var(--muted);font-size:13.5px;line-height:1.7;font-weight:300;max-width:300px">Good food, great times. Kashmiri specials, tandoor, Chinese &amp; more — delivered hot within 25 KM of Singhpora Pattan.</p>
+      <div class="logo" style="margin-bottom:16px"><div class="logo-mark">FR</div><div class="logo-txt">FARHAN'S<small>HAIGAM · SOPORE</small></div></div>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.7;font-weight:300;max-width:300px">Good food, great times. Kashmiri specials, tandoor, Chinese &amp; more — delivered hot within 25 KM of Haigam, Sopore.</p>
     </div>
     <div><h4>Explore</h4><a href="#home">Home</a><a href="#menu">Menu</a><a href="#about">About Us</a><a href="#contact">Contact</a></div>
     <div><h4>Ordering</h4><a href="javascript:openCart()" target="_self">My Cart</a><a href="javascript:openProfile()" target="_self">My Orders</a><a href="javascript:startOrderNow()" target="_self">Order Now</a><a href="javascript:openAdmin()" target="_self">Admin Login</a></div>
-    <div><h4>Contact</h4><a href="tel:+917006232101">070062 32101</a><a>Near Bulgham Chowk, Singhpora Pattan, Baramulla 193121</a><a>Open daily 11 AM – 11 PM</a></div>
+    <div><h4>Contact</h4><a href="tel:+919797122805">097971 22805</a><a href="mailto:farhanzahoorr@gmail.com">farhanzahoorr@gmail.com</a><a>Haigam, Sopore, Baramulla 193202</a><a>Open daily 11 AM – 11 PM</a></div>
   </div>
-  <div class="foot-bottom"><span>© 2026 TIME PASS Restaurant. All rights reserved.</span><span>Made with ❤ in Kashmir</span></div>
+  <div class="foot-bottom"><span>© 2026 Farhan's Restaurant. All rights reserved.</span><span>Made with ❤ in Kashmir</span></div>
+  <div class="foot-dev">Developed by <a href="https://farhanzahoor.info/" target="_blank" rel="noopener">Farhan Zahoor</a></div>
 </footer>
 
 <!-- Cart drawer -->
@@ -667,14 +673,10 @@ footer a:hover{color:var(--accent)}
 <div class="modal" id="authModal"><div class="modal-card">
   <button class="x-btn" style="position:absolute;top:16px;right:16px" onclick="closeAll()">✕</button>
   <div id="authStep1">
-    <h3>Login / Sign up</h3><p class="sub">Sign in with Google for one-tap checkout, or just enter your name and mobile number.</p>
-    <div id="gsiSlot" style="display:flex;justify-content:center;margin-bottom:14px"></div>
+    <h3>Login / Sign up</h3><p class="sub">Sign in with your Google account to order. You&rsquo;ll add your delivery mobile number at checkout.</p>
+    <div id="gsiSlot" style="display:flex;justify-content:center;margin-bottom:4px;min-height:44px;align-items:center"></div>
     <div id="gsiOffline" style="display:none;font-size:12.5px;color:var(--muted);margin-bottom:14px;line-height:1.6"></div>
-    <div style="display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--muted);font-size:12px;letter-spacing:1px"><span style="flex:1;height:1px;background:var(--line)"></span>OR<span style="flex:1;height:1px;background:var(--line)"></span></div>
-    <div class="field"><label>Full Name</label><input id="guestName" placeholder="e.g. Aaqib Rashid" autocomplete="name"></div>
-    <div class="field"><label>Mobile Number (for delivery calls)</label><div class="phone-wrap"><span class="cc">+91</span><input id="guestPhone" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number" autocomplete="tel" oninput="this.value=this.value.replace(/\D/g,'')"></div></div>
-    <button class="btn btn-acc w-full" onclick="guestLogin()">Continue</button>
-    <p style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.6">No OTP, no waiting. Your number is printed on the order and sent with the WhatsApp message, so the delivery rider can call you.</p>
+    <p style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.6">Only Google sign-in is available. We use your Google name and email for your account and order updates.</p>
   </div>
   <div class="auth-admin-foot" id="authAdminFoot">
     <span>Restaurant owner / staff?</span>
@@ -685,7 +687,7 @@ footer a:hover{color:var(--accent)}
 <!-- Checkout modal -->
 <div class="modal" id="checkoutModal"><div class="modal-card" style="width:min(560px,100%)">
   <button class="x-btn" style="position:absolute;top:16px;right:16px" onclick="closeAll()">✕</button>
-  <h3>Checkout</h3><p class="sub">Confirm your details — we deliver within <b style="color:var(--accent)" id="radiusLbl">25 KM</b> of TIME PASS, Singhpora Pattan.</p>
+  <h3>Checkout</h3><p class="sub">Confirm your details — we deliver within <b style="color:var(--accent)" id="radiusLbl">25 KM</b> of Farhan's Restaurant, Haigam Sopore.</p>
   <div class="field-row">
     <div class="field"><label>Full Name</label><input id="coName" placeholder="Your name"></div>
     <div class="field"><label>Mobile</label><input id="coPhone" maxlength="10" inputmode="numeric"></div>
@@ -693,12 +695,12 @@ footer a:hover{color:var(--accent)}
   <div class="field"><label>Saved addresses</label><div class="saved-addr" id="savedAddrChips"></div></div>
   <div class="field"><label>House / Flat No.</label><input id="coHouse" placeholder="e.g. House 12, 2nd floor"></div>
   <div class="field-row">
-    <div class="field"><label>Area / Locality</label><input id="coArea" placeholder="e.g. Singhpora"></div>
+    <div class="field"><label>Area / Locality</label><input id="coArea" placeholder="e.g. Haigam"></div>
     <div class="field"><label>Landmark</label><input id="coLandmark" placeholder="Optional"></div>
   </div>
   <div class="field-row">
-    <div class="field"><label>City</label><input id="coCity" value="Pattan"></div>
-    <div class="field"><label>PIN Code</label><input id="coPin" maxlength="6" inputmode="numeric" placeholder="193121"></div>
+    <div class="field"><label>City</label><input id="coCity" value="Sopore"></div>
+    <div class="field"><label>PIN Code</label><input id="coPin" maxlength="6" inputmode="numeric" placeholder="193202"></div>
   </div>
   <div class="field"><label>Delivery Instructions (optional)</label><textarea id="coNotes" rows="2" placeholder="e.g. Call on arrival, no onion…"></textarea></div>
   <button class="btn btn-ghost w-full" onclick="useMyLocation()" id="locBtn">
@@ -706,10 +708,10 @@ footer a:hover{color:var(--accent)}
     Use my current location</button>
   <div id="locPrecision" style="margin:-6px 0 12px"></div>
   <div class="dist-box" id="distBox"></div>
-  <div class="field" style="margin-top:16px"><label>Payment</label>
+  <div class="field" id="payField" style="margin-top:16px"><label>Payment</label>
     <div class="pay-opts">
       <div class="pay-opt sel" id="payCod" onclick="selectPay('cod')"><span class="radio"></span><div><b>Cash on Delivery</b><small>Pay when your food arrives</small></div></div>
-      <div class="pay-opt" id="payOnline" onclick="selectPay('online')"><span class="radio"></span><div><b>Pay Online (UPI / Card)</b><small>Via Razorpay — activate merchant keys to enable</small></div></div>
+      <div class="pay-opt" id="payOnline" style="display:none" onclick="selectPay('online')"><span class="radio"></span><div><b>Pay Online (UPI / Card)</b><small>Via Razorpay — secure online payment</small></div></div>
     </div>
   </div>
   <div id="coSummary"></div>
@@ -720,9 +722,10 @@ footer a:hover{color:var(--accent)}
 <div class="modal" id="successModal"><div class="modal-card success-card">
   <div class="success-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
   <h3>Order Placed!</h3><p class="sub">Shukriya! The kitchen has been notified on WhatsApp.<br>Track your order live in <b style="color:var(--accent)">My Profile → Orders</b>.</p>
-  <div class="oid" id="succOrderId">#TP1001</div>
+  <div class="oid" id="succOrderId">#FR1001</div>
   <div id="succSummary" style="text-align:left;font-size:13.5px;color:#cfcfcf;line-height:1.8;font-weight:300"></div>
-  <button class="btn btn-acc w-full" style="margin-top:20px" onclick="trackNewOrder()">Track My Order</button>
+  <a id="waOrderLink" class="btn btn-ghost w-full" style="margin-top:14px;justify-content:center" href="https://wa.me/919797122805" target="_blank" rel="noopener">Send order on WhatsApp</a>
+  <button class="btn btn-acc w-full" style="margin-top:12px" onclick="trackNewOrder()">Track My Order</button>
   <button class="btn btn-ghost w-full" style="margin-top:10px" onclick="closeAll()">Continue Browsing</button>
 </div></div>
 
@@ -749,7 +752,7 @@ footer a:hover{color:var(--accent)}
   </div>
 </div></div>
 
-<a id="waFloat" title="Chat on WhatsApp" target="_blank" href="https://wa.me/917006232101"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+<a id="waFloat" title="Chat on WhatsApp" target="_blank" href="https://wa.me/919797122805"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
 
 <!-- Admin -->
 <div id="adminView">
@@ -783,7 +786,12 @@ const CATEGORIES=[
  {id:'biryani',name:'Biryani & Rice',icon:'rice'},
  {id:'bev',name:'Beverages',icon:'cup'}
 ];
-const catName=id=>(CATEGORIES.find(c=>c.id===id)||{}).name||id;
+/* Categories are editable from Admin → Menu & Stock. `cats` is the live list
+   (initialised below, after the DB helper exists): the defaults above plus any the
+   owner added, minus any removed — saved as tp_cats / shared via the server. */
+let cats=null;
+const catName=id=>((cats||CATEGORIES).find(c=>c.id===id)||{}).name||id;
+const catIcon=n=>ICONS[n]?n:'pot';
 
 /* Serving-size options. A dish stores its own `variants` array: [{label,price,stock?}].
    Dishes without variants behave exactly as before (single price). */
@@ -840,27 +848,35 @@ const DEFAULT_MENU=[
  {id:32,name:'Cold Coffee',price:90,cat:'bev',veg:true,img:'32_cold_coffee.jpg',desc:'Thick-blended cold coffee, Kashmiri summer style.',badge:'',pop:60,avail:true,variants:mkVariants('ml',90)}
 ];
 
-const DEFAULT_SETTINGS={phone:'070062 32101',whatsapp:'917006232101',lat:34.1504624,lng:74.6160571,radius:25,deliveryFee:30,freeAbove:499,open:true,adminPass:'timepass123',gmapsKey:''};
+const DEFAULT_SETTINGS={phone:'097971 22805',whatsapp:'919797122805',lat:34.2419444,lng:74.4988889,radius:25,deliveryFee:30,freeAbove:499,open:true,adminPass:'timepass123',gmapsKey:''};
 
 /* Optional Google Maps API key. Leave empty to use Google Maps' free keyless embed
    for the contact map, and OpenStreetMap tiles + Nominatim search for the picker.
    Paste a key here (or in Admin -> Settings) to unlock the full Google map everywhere. */
 const GOOGLE_MAPS_API_KEY='';
+/* The restaurant's WhatsApp number for order messages (9797122805). */
+const ORDER_WHATSAPP='919797122805';
 
 /* ============ STORE ============ */
 const DB={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
 const arr=(v,d)=>Array.isArray(v)?v:d;
 let menu=arr(DB.get('tp_menu',DEFAULT_MENU),DEFAULT_MENU);
+cats=DB.get('tp_cats',null);
+if(!Array.isArray(cats)||!cats.length)cats=CATEGORIES.map(c=>Object.assign({},c));
 let settings=DB.get('tp_settings',DEFAULT_SETTINGS);
-/* --- one-time repair: earlier builds shipped a restaurant pin that was ~22 km away
-   from Singhpora Pattan (in Kreeri), so genuine nearby customers were rejected.
-   Anyone with that stale pin saved in localStorage gets moved to the real location.
-   The owner can still change it later from Admin -> Settings. --- */
-const OLD_BAD_PIN={lat:34.1657,lng:74.3715};
-if(settings&&Math.abs(settings.lat-OLD_BAD_PIN.lat)<1e-6&&Math.abs(settings.lng-OLD_BAD_PIN.lng)<1e-6){
+/* --- one-time repair: earlier builds shipped the old Singhpora Pattan pin and
+   phone number. Anyone with that stale pin/number saved in localStorage gets
+   moved to the new Haigam, Sopore location and number. --- */
+const OLD_BAD_PIN={lat:34.1504624,lng:74.6160571};
+if(settings&&Math.abs(settings.lat-OLD_BAD_PIN.lat)<1e-4&&Math.abs(settings.lng-OLD_BAD_PIN.lng)<1e-4){
  settings.lat=DEFAULT_SETTINGS.lat;settings.lng=DEFAULT_SETTINGS.lng;
  DB.set('tp_settings',settings);
 }
+if(settings&&(String(settings.phone).replace(/\D/g,'')==='07006232101'||String(settings.phone).replace(/\D/g,'')==='7006232101'||String(settings.whatsapp)==='917006232101')){
+ settings.phone=DEFAULT_SETTINGS.phone;settings.whatsapp=DEFAULT_SETTINGS.whatsapp;
+ DB.set('tp_settings',settings);
+}
+if(settings){settings.phone=DEFAULT_SETTINGS.phone;settings.whatsapp=DEFAULT_SETTINGS.whatsapp;settings.lat=DEFAULT_SETTINGS.lat;settings.lng=DEFAULT_SETTINGS.lng;DB.set('tp_settings',settings);}
 /* --- delivery zone was widened from 10 KM to 25 KM; upgrade older saved settings
    so returning visitors are not stuck on the old 10 KM limit. --- */
 if(settings&&Number(settings.radius)===10){
@@ -941,6 +957,10 @@ function cloudSaveMenu(){
   finally{cloudSaving=false}
  })();
 }
+function cloudSaveCats(){
+ if(!isCloud())return;
+ api('/admin/categories',{method:'PUT',admin:true,body:{cats:cats.map(c=>Object.assign({},c))}}).catch(e=>toast('Could not save categories: '+e.message,'err'));
+}
 function cloudSaveSettings(){
  if(!isCloud())return;
  const s=Object.assign({},settings);delete s.adminPass;
@@ -952,6 +972,7 @@ async function cloudSync(){
   const r=await api('/boot');
   CLOUD.online=true;
   if(Array.isArray(r.menu)&&r.menu.length)menu=r.menu; else{await api('/admin/login',{method:'POST',body:{pass:''}}).catch(()=>{});}
+  if(Array.isArray(r.cats)&&r.cats.length)cats=r.cats;
   if(r.settings)settings=Object.assign({},settings,r.settings);
   if(session&&session.uid&&session.cloudToken){
    try{const mine=await api('/orders/mine',{auth:true});if(Array.isArray(mine.orders))orders=mine.orders;}catch(e){session=null}
@@ -971,19 +992,19 @@ function toast(msg,cls){
 }
 function closeMM(){document.getElementById('mobileMenu').classList.remove('open')}
 function lightbox(src){document.getElementById('lbImg').src=src;document.getElementById('lightbox').classList.add('open')}
-function callRestaurant(){window.location.href='tel:+917006232101'}
+function callRestaurant(){window.location.href='tel:+919797122805'}
 
 /* ============ RENDER: categories / menu ============ */
 let activeCat='all', vegOnly=false;
 function renderCats(){
- document.getElementById('catRow').innerHTML=CATEGORIES.map(c=>{
+ document.getElementById('catRow').innerHTML=cats.map(c=>{
   const n=menu.filter(d=>d.cat===c.id&&d.avail).length;
-  return '<div class="cat-card" onclick="jumpCat(\''+c.id+'\')">'+ic(c.icon,34)+'<b>'+c.name+'</b><small>'+n+' items</small></div>';
+  return '<div class="cat-card" onclick="jumpCat(\''+c.id+'\')">'+ic(catIcon(c.icon),34)+'<b>'+esc(c.name)+'</b><small>'+n+' items</small></div>';
  }).join('');
 }
 function jumpCat(id){activeCat=id;document.getElementById('menu').scrollIntoView({behavior:'smooth'});renderPills();renderMenu()}
 function renderPills(){
- document.getElementById('pillScroll').innerHTML='<button class="pill'+(activeCat==='all'?' active':'')+'" onclick="setCat(\'all\')">All Dishes</button>'+CATEGORIES.map(c=>'<button class="pill'+(activeCat===c.id?' active':'')+'" onclick="setCat(\''+c.id+'\')">'+c.name+'</button>').join('');
+ document.getElementById('pillScroll').innerHTML='<button class="pill'+(activeCat==='all'?' active':'')+'" onclick="setCat(\'all\')">All Dishes</button>'+cats.map(c=>'<button class="pill'+(activeCat===c.id?' active':'')+'" onclick="setCat(\''+c.id+'\')">'+esc(c.name)+'</button>').join('');
 }
 function setCat(id){activeCat=id;renderPills();renderMenu()}
 
@@ -1065,7 +1086,7 @@ const cartQtyFor=(d)=>cart.filter(c=>c.id===d.id).reduce((a,c)=>a+c.qty,0);
 const MAX_QTY=20;
 function addToCart(id,variant){
  if(!settings.open){toast('Online ordering is currently closed. Please call us directly.','err');return}
- if(!session){pendingAdd={id,variant};openAuth();toast('Please login with your mobile number to add items.','err');return}
+ if(!session){pendingAdd={id,variant};openAuth();toast('Please sign in with Google to add items.','err');return}
  const d=menu.find(m=>m.id===id);if(!d||!d.avail)return;
  let price=d.price,label='';
  if(variant!==undefined&&variant!==null&&variant!==''){
@@ -1129,7 +1150,7 @@ function suitableIndex(d,prefer){
 function openVariant(id,sel){
  const d=menu.find(m=>m.id===id);if(!d||!hasVariants(d))return;
  if(!settings.open){toast('Online ordering is currently closed.','err');return}
- if(!session){pendingAdd={id,variant:''};openVariantAfterLogin=id;openAuth();toast('Please login with your mobile number to add items.','err');return}
+ if(!session){pendingAdd={id,variant:''};openVariantAfterLogin=id;openAuth();toast('Please sign in with Google to add items.','err');return}
  vpDishId=id;vpQty=1;vpSel=suitableIndex(d,sel==null?0:sel);
  renderVariant();closeAll();
  document.getElementById('variantModal').classList.add('open');
@@ -1173,23 +1194,18 @@ function confirmVariant(){
 });
 
 /* ============ AUTH ============ */
-/* Two ways in, no SMS gateway needed:
-     1) Sign in with Google  → Google popup returns an ID token, the server verifies
-        the signature and gives us a session token.
-     2) Name + mobile only   → no OTP; the number is shown on the order and included
-        in the WhatsApp message to the restaurant, so the rider can call.
-   The JS client id below is PUBLIC by design (it is the same for every Google app).
-   The secret, if any, never leaves the server. */
-const GOOGLE_CLIENT_ID='';
+/* Customers sign in ONLY with Google. The Google popup returns an ID token; the
+   server verifies its signature and hands back our session token. The delivery
+   mobile is entered at checkout and included in the WhatsApp message to the
+   restaurant, so the rider can call. The JS client id below is PUBLIC by design
+   (it is the same for every Google app). The secret, if any, never leaves the server. */
+const GOOGLE_CLIENT_ID='927872666605-9smbulhnfn0udij889n6amshrb07s1dd.apps.googleusercontent.com';
 
 function openAuth(){
  closeAll();
  document.getElementById('authStep1').style.display='block';
  document.getElementById('authModal').classList.add('open');
- const u=user();
- if(u){document.getElementById('guestName').value=u.name||'';if(u.phone)document.getElementById('guestPhone').value=u.phone;}
  renderGoogleButton();
- setTimeout(()=>{const el=document.getElementById('guestName');if(el&&!el.value)el.focus()},120);
 }
 
 /* Load Google Identity Services and draw the official "Sign in with Google" button. */
@@ -1214,22 +1230,23 @@ function renderGoogleButton(){
  if(!slot)return;
  if(!isCloud()){
   slot.innerHTML='';note.style.display='block';
-  note.innerHTML='Offline preview (no backend): Google sign-in needs the live site. Use name + mobile below to try checkout.';
+  note.innerHTML='Google sign-in needs the live website (with its server). Please open the deployed site and try again.';
   return;
  }
  if(!GOOGLE_CLIENT_ID){
   slot.innerHTML='';note.style.display='block';
-  note.innerHTML='Google sign-in is not set up yet — add <b style="color:var(--accent)">GOOGLE_CLIENT_ID</b> in <code style="color:var(--cream)">api/auth.js</code> (from Google Cloud Console) to enable the Google button. Name + mobile works right now.';
+  note.innerHTML='Google sign-in is not set up yet — add <b style="color:var(--accent)">GOOGLE_CLIENT_ID</b> to <code style="color:var(--cream)">index.html</code> and to the server environment variables (from Google Cloud Console) to enable the Google button.';
   return;
  }
  loadGsi().then(()=>{
   note.style.display='none';
-  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential,auto_select:false,cancel_on_tap_outside:true});
+  if(gsiRendered)return;
+  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential,auto_select:false,cancel_on_tap_outside:true,error_callback:googleAuthError});
   google.accounts.id.renderButton(slot,{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',width:280,logo_alignment:'left'});
   gsiRendered=true;
  }).catch(err=>{
   slot.innerHTML='';note.style.display='block';
-  note.innerHTML='Could not load the Google button ('+esc(err.message)+'). Name + mobile works — or reload the page.';
+  note.innerHTML='Could not load the Google button ('+esc(err.message)+'). Please reload the page and try again.';
  });
 }
 async function onGoogleCredential(resp){
@@ -1239,36 +1256,26 @@ async function onGoogleCredential(resp){
   loginDone(r.user,false,r.auth);
  }catch(e){toast(e.message,'err')}
 }
-
-/* Name + mobile, no OTP. */
-async function guestLogin(){
- const name=document.getElementById('guestName').value.trim();
- const phone=document.getElementById('guestPhone').value.replace(/\D/g,'');
- if(name.length<2){toast('Please enter your name.','err');return}
- if(!/^[6-9]\d{9}$/.test(phone)){toast('Please enter a valid 10-digit Indian mobile number.','err');return}
- if(isCloud()){
-  const btn=document.querySelector('#authStep1 .btn-acc');
-  if(btn){btn.disabled=true;btn.textContent='Signing in…'}
-  try{
-   const r=await api('/auth/guest',{method:'POST',body:{name,phone}});
-   loginDone(r.user,!!r.isNew,r.auth);
-  }catch(e){toast(e.message,'err')}
-  finally{if(btn){btn.disabled=false;btn.textContent='Continue'}}
+/* Turns Google's raw popup errors (returned as a "type" string, not the visible
+   page text) into something the shop owner can actually act on. */
+function googleAuthError(type){
+ const err=String(type&&type.type||'').toLowerCase();
+ if(err==='popup_closed'||err==='popup_closed_by_user')return;
+ if(err==='origin_mismatch'){
+  toast('This site\u2019s address is not registered in Google Cloud Console. Ask the site owner to add '+location.origin+' under Authorised JavaScript origins.','err');
   return;
  }
- /* offline preview: keep it on this device only */
- const uid='p_'+phone;
- let u=users.find(x=>x.uid===uid);
- if(!u){u={uid,phone,name,addresses:[],created:Date.now()};users.push(u);loginDone(u,true);return}
- u.name=name;loginDone(u,false);
+ if(err==='access_denied'){toast('Google sign-in was blocked. Please try again.','err');return}
+ if(err==='popup_failed_to_open'){toast('Your browser blocked the Google popup. Allow popups for this site and try again.','err');return}
+ if(err)toast('Google sign-in failed ('+(type.type||'unknown')+'). Please try again.','err');
 }
 
 function loginDone(u,isNew,token){
- session={uid:u.uid,phone:u.phone||'',cloudToken:token||(session&&session.cloudToken)||null};
+ session={uid:u.uid,phone:u.phone||'',email:u.email||'',cloudToken:token||(session&&session.cloudToken)||null};
  const ex=users.find(x=>x.uid===u.uid);
  if(ex)Object.assign(ex,u);else users.push(Object.assign({addresses:[],created:Date.now()},u));
  save();syncAuthUI();closeAll();
- toast(isNew?'Welcome to TIME PASS, <b>'+esc(u.name)+'</b>!':'Welcome back, <b>'+esc(u.name)+'</b>!','ok');
+ toast(isNew?'Welcome to Farhan\'s Restaurant, <b>'+esc(u.name)+'</b>!':'Welcome back, <b>'+esc(u.name)+'</b>!','ok');
  if(isCloud())api('/orders/mine',{auth:true}).then(r=>{orders=r.orders;save();renderProfile()}).catch(()=>{});
  if(pendingAdd){const p=pendingAdd;pendingAdd=null;if(p.variant===undefined||p.variant==='')openVariant(p.id);else addToCart(p.id,p.variant)}
  else if(openVariantAfterLogin){const vid=openVariantAfterLogin;openVariantAfterLogin=null;openVariant(vid)}
@@ -1310,7 +1317,7 @@ function renderProfile(){
   :'<div class="empty-state"><p>No orders yet — your first biryani awaits!</p></div>';
  }else if(profTab==='addr'){
   html+=u.addresses.length?u.addresses.map((a,i)=>'<div class="addr-card"><b>'+esc(a.label||'Address '+(i+1))+'</b><br>'+esc(a.house)+', '+esc(a.area)+', '+esc(a.city)+' - '+esc(a.pin)+(a.landmark?'<br>Near: '+esc(a.landmark):'')+'<br><button class="ci-del" onclick="delAddr('+i+')">Delete</button></div>').join(''):'<p style="color:var(--muted);font-size:13.5px;margin-bottom:14px">No saved addresses yet.</p>';
-  html+='<div class="admin-form" style="margin:0"><h3>Save a new address</h3><div class="field"><label>Label</label><input id="adLabel" placeholder="Home / Office"></div><div class="field-row"><div class="field"><label>House / Flat</label><input id="adHouse"></div><div class="field"><label>Area</label><input id="adArea"></div></div><div class="field-row"><div class="field"><label>City</label><input id="adCity" value="Pattan"></div><div class="field"><label>PIN</label><input id="adPin" maxlength="6"></div></div><div class="field"><label>Landmark</label><input id="adLandmark"></div><button class="btn btn-acc" style="width:100%;justify-content:center" onclick="saveAddr()">Save Address</button></div>';
+  html+='<div class="admin-form" style="margin:0"><h3>Save a new address</h3><div class="field"><label>Label</label><input id="adLabel" placeholder="Home / Office"></div><div class="field-row"><div class="field"><label>House / Flat</label><input id="adHouse"></div><div class="field"><label>Area</label><input id="adArea"></div></div><div class="field-row"><div class="field"><label>City</label><input id="adCity" value="Sopore"></div><div class="field"><label>PIN</label><input id="adPin" maxlength="6"></div></div><div class="field"><label>Landmark</label><input id="adLandmark"></div><button class="btn btn-acc" style="width:100%;justify-content:center" onclick="saveAddr()">Save Address</button></div>';
  }else{
   html+='<div class="admin-form" style="margin:0"><div class="field"><label>Full Name</label><input id="detName" value="'+esc(u.name)+'"></div><div class="field"><label>Mobile</label><input value="+91 '+u.phone+'" disabled style="opacity:.5"></div><button class="btn btn-acc" style="width:100%;justify-content:center" onclick="saveDetails()">Save Changes</button></div>';
  }
@@ -1333,20 +1340,23 @@ function reorder(oid){const o=orders.find(x=>x.id===oid);if(!o)return;let added=
  if(added){toast(added+' item(s) added back to your cart'+(skipped?' · '+skipped+' unavailable skipped':''),'ok');openCart()}
  else toast('Those dishes are currently unavailable','err')}
 function pushProfile(){if(isCloud())api('/me',{method:'POST',auth:true,body:{name:user().name,addresses:user().addresses}}).catch(e=>toast('Could not sync profile: '+e.message,'err'))}
-function saveAddr(){const g=id=>document.getElementById(id).value.trim();if(g('adHouse').length<2||g('adArea').length<2||!/^\d{6}$/.test(g('adPin'))){toast('Please fill house, area and a valid 6-digit PIN.','err');return}user().addresses.push({label:g('adLabel'),house:g('adHouse'),area:g('adArea'),city:g('adCity')||'Pattan',pin:g('adPin'),landmark:g('adLandmark')});save();pushProfile();renderProfile();toast('Address saved','ok')}
+function saveAddr(){const g=id=>document.getElementById(id).value.trim();if(g('adHouse').length<2||g('adArea').length<2||!/^\d{6}$/.test(g('adPin'))){toast('Please fill house, area and a valid 6-digit PIN.','err');return}user().addresses.push({label:g('adLabel'),house:g('adHouse'),area:g('adArea'),city:g('adCity')||'Sopore',pin:g('adPin'),landmark:g('adLandmark')});save();pushProfile();renderProfile();toast('Address saved','ok')}
 function delAddr(i){user().addresses.splice(i,1);save();pushProfile();renderProfile()}
 function saveDetails(){const n=document.getElementById('detName').value.trim();if(n.length<2){toast('Name too short','err');return}user().name=n;save();pushProfile();renderProfile();toast('Profile updated','ok')}
 
 /* ============ CHECKOUT ============ */
 function openCheckout(){
  if(!cart.length){toast('Your cart is empty','err');return}
- if(!session){pendingAdd=null;openAuth();toast('Please login to checkout','err');return}
+ if(!session){pendingAdd=null;openAuth();toast('Please sign in with Google to checkout','err');return}
  if(!settings.open){toast('Online ordering is currently closed.','err');return}
  closeAll();userCoords=null;
- /* Name and mobile come from the Google account or the name+mobile form, and are
-    shown on the order + WhatsApp message so the rider can call. */
+ /* Name and email come from the Google account. Mobile is added at checkout
+    (or kept from a previous order) and is shown on the order so the rider can call. */
  document.getElementById('coName').value=user().name||'';
  document.getElementById('coPhone').value=user().phone||'';
+ document.getElementById('payOnline').style.display=isOnlinePayEnabled()?'flex':'none';
+ document.getElementById('payCod').style.display='flex';
+ selectPay('cod');
  document.getElementById('radiusLbl').textContent=settings.radius+' KM';
  document.getElementById('distBox').style.display='none';document.getElementById('distBox').className='dist-box';
  const lp=document.getElementById('locPrecision');if(lp)lp.innerHTML='';
@@ -1357,7 +1367,15 @@ function openCheckout(){
  document.getElementById('checkoutModal').classList.add('open');
 }
 function fillAddr(i){const a=user().addresses[i];document.getElementById('coHouse').value=a.house||'';document.getElementById('coArea').value=a.area||'';document.getElementById('coCity').value=a.city||'';document.getElementById('coPin').value=a.pin||'';document.getElementById('coLandmark').value=a.landmark||''}
-function selectPay(m){if(m==='online'){toast('Online payment goes live once Razorpay merchant keys are added — using COD for now.','err');m='cod'}selPayMethod=m;document.getElementById('payCod').classList.add('sel');document.getElementById('payOnline').classList.remove('sel')}
+/* Razorpay stays hidden until an owner pastes their public Razorpay Key ID in
+   Admin -> Settings (settings.razorpayKeyId). Until then only Cash on Delivery shows. */
+function isOnlinePayEnabled(){return !!(settings&&String(settings.razorpayKeyId||'').trim())}
+function selectPay(m){
+ if(m==='online'&&!isOnlinePayEnabled())m='cod';
+ selPayMethod=m;
+ document.getElementById('payCod').classList.toggle('sel',m==='cod');
+ document.getElementById('payOnline').classList.toggle('sel',m==='online');
+}
 function hav(a,b){const R=6371,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180;const h=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 /* Full-precision position. The extra digits on lat/lng are the point — the old
    single call returned whatever tower fix the phone had, which could easily be
@@ -1413,8 +1431,8 @@ function distText(d){
 function updateDistBox(){
  if(!userCoords)return;
  const d=hav({lat:settings.lat,lng:settings.lng},userCoords),box=document.getElementById('distBox');
- if(d<=settings.radius){box.className='dist-box ok';box.innerHTML='📍 You are <b>'+distText(d)+'</b> from TIME PASS — we deliver here!'}
- else{box.className='dist-box bad';box.innerHTML='Sorry! We deliver only within '+settings.radius+' KM of TIME PASS, Singhpora Pattan. Your device location is <b>'+distText(d)+'</b> away — if that looks wrong, turn on high-accuracy GPS or call us at '+settings.phone+'.'}
+ if(d<=settings.radius){box.className='dist-box ok';box.innerHTML='📍 You are <b>'+distText(d)+'</b> from Farhan\'s Restaurant — we deliver here!'}
+ else{box.className='dist-box bad';box.innerHTML='Sorry! We deliver only within '+settings.radius+' KM of Farhan\'s Restaurant, Haigam Sopore. Your device location is <b>'+distText(d)+'</b> away — if that looks wrong, turn on high-accuracy GPS or call us at '+settings.phone+'.'}
 }
 let placing=false;
 function placeOrder(){
@@ -1428,10 +1446,10 @@ function placeOrder(){
  if(stale){toast('<b>'+esc(stale.name)+'</b> is no longer available — please remove it from the cart.','err');return}
  if(!userCoords){toast('Please tap "Use my current location" so we can verify the delivery zone.','err');return}
  const dist=hav({lat:settings.lat,lng:settings.lng},userCoords);
- if(dist>settings.radius){updateDistBox();toast('Sorry! We deliver only within '+settings.radius+' KM of TIME PASS, Singhpora Pattan. Your location reads '+distText(dist)+' away — if that is wrong, enable high-accuracy GPS or call '+settings.phone+'.','err');return}
+ if(dist>settings.radius){updateDistBox();toast('Sorry! We deliver only within '+settings.radius+' KM of Farhan\'s Restaurant, Haigam Sopore. Your location reads '+distText(dist)+' away — if that is wrong, enable high-accuracy GPS or call '+settings.phone+'.','err');return}
  placing=true;document.getElementById('placeBtn').textContent='Placing order…';document.getElementById('placeBtn').disabled=true;
  const t=cartTotals();
- const order={id:'TP'+(1001+orders.length),uid:session.uid,email:user().email||'',phone,name,items:cart.map(c=>({id:c.id,name:c.name,price:c.price,qty:c.qty,variant:c.variant||''})),sub:t.sub,fee:t.fee,total:t.total,pay:'COD',status:'placed',addr:{house,area,city,pin,landmark},notes,dist:+dist.toFixed(2),time:Date.now()};
+ const order={id:'FR'+(1001+orders.length),uid:session.uid,email:user().email||session.email||'',phone,name,items:cart.map(c=>({id:c.id,name:c.name,price:c.price,qty:c.qty,variant:c.variant||''})),sub:t.sub,fee:t.fee,total:t.total,pay:selPayMethod==='online'?'online':'COD',status:'placed',addr:{house,area,city,pin,landmark},notes,dist:+dist.toFixed(2),lat:+userCoords.lat.toFixed(6),lng:+userCoords.lng.toFixed(6),time:Date.now()};
  orders.unshift(order);
  /* Remember the mobile on the account so the profile and next checkout are filled. */
  if(!user().phone)user().phone=phone;
@@ -1451,10 +1469,18 @@ function placeOrder(){
   else if(typeof d.stock==='number')d.stock=Math.max(0,d.stock-i.qty);
  });
  cart=[];save();updateBadge();renderMenu();renderPopular();renderCats();
- const L=['NEW ORDER - TIME PASS','','Order ID: #'+order.id,'Customer Name: '+name,'Phone: +91 '+phone+(order.email?'\nEmail: '+order.email:''),'','Delivery Address:',[house,area,landmark,''].filter(Boolean).join(', ')+city+' - '+pin,'','ORDER DETAILS:'];
+ const L=['NEW ORDER - FARHAN\'S RESTAURANT','','Order ID: #'+order.id,'Customer Name: '+name,'Phone: +91 '+phone+(order.email?'\nEmail: '+order.email:''),'','Delivery Address:',[house,area,landmark,''].filter(Boolean).join(', ')+city+' - '+pin,'','ORDER DETAILS:'];
  order.items.forEach((i,n)=>L.push((n+1)+'. '+i.name+(i.variant?' ('+i.variant+')':'')+' × '+i.qty+' - ₹'+i.price*i.qty));
- L.push('','Subtotal: ₹'+order.sub,'Delivery: ₹'+(order.fee||'0'),'TOTAL: ₹'+order.total,'','Payment Method: COD','Distance from Restaurant: '+order.dist+' KM');
- window.open('https://wa.me/'+settings.whatsapp+'?text='+encodeURIComponent(L.join('\n')),'_blank');
+ L.push('','Subtotal: ₹'+order.sub,'Delivery: ₹'+(order.fee||'0'),'TOTAL: ₹'+order.total,'','Payment Method: '+order.pay,'Distance from Restaurant: '+order.dist+' KM');
+ if(order.lat!=null&&order.lng!=null){L.push('','LIVE LOCATION:','https://www.google.com/maps?q='+order.lat+','+order.lng)}
+ /* Order confirmation goes to the restaurant's WhatsApp number (9797122805),
+    so the kitchen receives the full formatted message even when the browser
+    blocks an automatic popup. */
+ const waTo=ORDER_WHATSAPP;
+ const waUrl='https://wa.me/'+waTo+'?text='+encodeURIComponent(L.join('\n'));
+ const waWin=window.open(waUrl,'_blank');
+ try{const l=document.getElementById('waOrderLink');if(l)l.href=waUrl;}catch(e){}
+ if(!waWin||waWin.closed||typeof waWin.closed==='undefined'){setTimeout(()=>{try{const l=document.getElementById('waOrderLink');if(l)l.click();}catch(e){}},350);}
  lastOrderId=order.id;
  document.getElementById('succOrderId').textContent='#'+order.id;
  document.getElementById('succSummary').innerHTML=order.items.map(i=>itemLabel(i)+' × '+i.qty+' — <b>'+rupee(i.price*i.qty)+'</b>').join('<br>')+'<hr style="border-color:var(--line);margin:10px 0"><div class="sum-row total"><span>Total (incl. delivery)</span><span class="price">'+rupee(order.total)+'</span></div>';
@@ -1503,7 +1529,7 @@ function buildContactMap(){
  if(!hasGoogleKey()){buildContactMapKeyless();return}
  loadGoogleMaps().then(()=>{
   contactMap=new google.maps.Map(el,{center:{lat:settings.lat,lng:settings.lng},zoom:15,mapTypeControl:false,streetViewControl:false,fullscreenControl:false});
-  const m=new google.maps.marker.AdvancedMarkerElement({map:contactMap,position:{lat:settings.lat,lng:settings.lng},title:'TIME PASS'});
+  const m=new google.maps.marker.AdvancedMarkerElement({map:contactMap,position:{lat:settings.lat,lng:settings.lng},title:'Farhan\'s Restaurant'});
   m.addEventListener('click',()=>{
    window.open('https://www.google.com/maps/search/?api=1&query='+settings.lat+','+settings.lng,'_blank');
   });
@@ -1513,7 +1539,7 @@ function buildContactMap(){
 function buildContactMapKeyless(note){
  const el=document.getElementById('contactMap');
  if(!el)return;
- el.innerHTML='<iframe title="TIME PASS location on Google Maps" style="width:100%;height:100%;min-height:380px;border:0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="'+keylessEmbedUrl(settings.lat,settings.lng)+'"></iframe>';
+ el.innerHTML='<iframe title="Farhan\'s Restaurant location on Google Maps" style="width:100%;height:100%;min-height:380px;border:0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="'+keylessEmbedUrl(settings.lat,settings.lng)+'"></iframe>';
  if(note)console.warn('[maps] using keyless embed:',note);
 }
 
@@ -1581,7 +1607,7 @@ function buildGooglePicker(el){
  loadGoogleMaps().then(()=>{
   el.innerHTML='';
   pickMap=new google.maps.Map(el,{center:{lat:settings.lat,lng:settings.lng},zoom:17,mapTypeControl:false,streetViewControl:false,fullscreenControl:false});
-  pickMarker=new google.maps.marker.AdvancedMarkerElement({map:pickMap,position:{lat:settings.lat,lng:settings.lng},gmpDraggable:true,title:'TIME PASS'});
+  pickMarker=new google.maps.marker.AdvancedMarkerElement({map:pickMap,position:{lat:settings.lat,lng:settings.lng},gmpDraggable:true,title:'Farhan\'s Restaurant'});
   const sync=p=>{pick={lat:p.lat(),lng:p.lng()};fillPickFields();};
   pickMarker.addListener('dragend',e=>sync(new google.maps.LatLng(e.latLng.lat(),e.latLng.lng())));
   pickMap.addListener('click',e=>{pickMarker.position=e.latLng;sync(e.latLng);});
@@ -1635,6 +1661,7 @@ function savePickedLocation(){
  setRestaurantLocation(pick.lat,pick.lng,true);
  closeAll();refreshLocationUI();
  toast('Restaurant location saved · '+pick.lat.toFixed(6)+', '+pick.lng.toFixed(6),'ok');
+ try{if(isCloud())cloudSaveSettings()}catch(e){}
 }
 function setRestaurantLocation(lat,lng,persist){
  settings.lat=+lat;settings.lng=+lng;
@@ -1659,7 +1686,7 @@ function armAdminOpen(){
  },0);
 }
 function renderAdminLogin(fail,msg){
- document.getElementById('adminShell').innerHTML='<div class="admin-login"><div class="modal-card"><h3>Admin Access</h3><p class="sub">Restricted to TIME PASS management. The password is set on the server as <code>ADMIN_PASS</code> — it is never stored in this page.</p>'+(msg?'<div class="loc-badge bad" style="margin-bottom:14px">'+esc(msg)+'</div>':'')+'<div class="field"><label>Password</label><input type="password" id="admPass" '+(fail?'style="border-color:var(--red)"':'')+' onkeydown="if(event.key===\'Enter\')adminLogin()"></div><button class="btn btn-acc w-full" onclick="adminLogin()">Unlock Dashboard</button><button class="btn btn-ghost w-full" style="margin-top:10px" onclick="closeAdmin()">Back to Store</button></div></div>';
+ document.getElementById('adminShell').innerHTML='<div class="admin-login"><div class="modal-card"><h3>Admin Access</h3><p class="sub">Restricted to Farhan\'s Restaurant management. The password is set on the server as <code>ADMIN_PASS</code> — it is never stored in this page.</p>'+(msg?'<div class="loc-badge bad" style="margin-bottom:14px">'+esc(msg)+'</div>':'')+'<div class="field"><label>Password</label><input type="password" id="admPass" '+(fail?'style="border-color:var(--red)"':'')+' onkeydown="if(event.key===\'Enter\')adminLogin()"></div><button class="btn btn-acc w-full" onclick="adminLogin()">Unlock Dashboard</button><button class="btn btn-ghost w-full" style="margin-top:10px" onclick="closeAdmin()">Back to Store</button></div></div>';
  setTimeout(()=>{const el=document.getElementById('admPass');if(el)el.focus()},80);
 }
 async function adminLogin(){
@@ -1671,6 +1698,8 @@ async function adminLogin(){
   try{
    const r=await api('/admin/login',{method:'POST',body:{pass}});
    CLOUD.admin=r.admin;adminAuthed=true;
+   startAdminAlerts();
+   try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
    toast('Welcome, boss! Loading live data…','ok');
    loadAdminData();
   }catch(e){renderAdminLogin(true,e.message)}
@@ -1687,8 +1716,10 @@ async function loadAdminData(){
  try{
   const d=await api('/admin/data',{admin:true});
   if(Array.isArray(d.menu)&&d.menu.length)menu=d.menu;
+  if(Array.isArray(d.cats)&&d.cats.length){cats=d.cats;saveCats();}
   if(d.settings)settings=Object.assign({},settings,d.settings);
   orders=Array.isArray(d.orders)?d.orders:[];
+  if(typeof d.alertSeq==='number'){if(lastAlertSeq===Number.MAX_SAFE_INTEGER)lastAlertSeq=d.alertSeq;else{if(adminOrdersReady&&d.alertSeq>lastAlertSeq){adminChime();notifyNewOrder()}lastAlertSeq=d.alertSeq}adminOrdersReady=true}
   if(Array.isArray(d.users))users=d.users;
   save();renderCats();renderPills();renderMenu();renderPopular();
   if(adminAuthed&&document.getElementById('adminView').classList.contains('open'))renderAdmin(adminTab||'dash');
@@ -1699,8 +1730,8 @@ function renderAdmin(tab){
  adminTab=tab||adminTab;
  const pending=orders.filter(o=>o.status==='placed'||o.status==='accepted'||o.status==='preparing'||o.status==='out').length;
  const tabs=[['dash','Dashboard'],['orders','Orders'+(pending?' ('+pending+')':'')],['menu','Menu & Stock'],['cust','Customers'],['set','Settings']];
- document.getElementById('adminShell').innerHTML='<div class="admin-top"><div class="logo"><div class="logo-mark">TP</div><div class="logo-txt">ADMIN<small>TIME PASS CONTROL PANEL</small></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost" style="padding:10px 18px" onclick="closeAdmin()">← View Store</button>'
- +(CLOUD.online?'<button class="btn btn-ghost" style="padding:10px 18px" onclick="loadAdminData()" title="Reload live menu and orders">⟳ Refresh</button>':'')
+ document.getElementById('adminShell').innerHTML='<div class="admin-top"><div class="logo"><div class="logo-mark">FR</div><div class="logo-txt">ADMIN<small>FARHAN\'S RESTAURANT CONTROL PANEL</small></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost" style="padding:10px 18px" onclick="closeAdmin()">← View Store</button>'
+ +(CLOUD.online?'<button class="btn btn-ghost" style="padding:10px 18px" onclick="loadAdminData()" title="Reload live menu and orders">⟳ Refresh</button><button class="btn btn-ghost" style="padding:10px 18px" onclick="testOrderAlert()" title="Play the new-order chime and allow notifications">🔔 Test sound</button>':'')
  +'<button class="btn btn-ghost" style="padding:10px 18px" onclick="adminLogout()">Logout</button><button class="btn btn-acc" style="padding:10px 18px" onclick="adminLock()">Lock</button></div></div>'
  +'<div class="admin-tabs">'+tabs.map(t=>'<button class="'+(adminTab===t[0]?'active':'')+'" onclick="renderAdmin(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div><div id="admContent"></div>';
  const c=document.getElementById('admContent');
@@ -1731,7 +1762,7 @@ function renderAdmin(tab){
   const d=editingId?menu.find(m=>m.id===editingId):null;
   c.innerHTML='<div class="admin-form"><h3>'+(d?'Edit Dish — #'+d.id:'Add New Dish')+'</h3>'
   +'<div class="field-row"><div class="field"><label>Dish Name</label><input id="mName" value="'+(d?esc(d.name):'')+'"></div><div class="field"><label>'+(d&&hasVariants(d)?'Base price (₹) — used if you remove sizes':'Price (₹)')+'</label><input id="mPrice" type="number" value="'+(d?d.price:'')+'"></div></div>'
-  +'<div class="field-row"><div class="field"><label>Category</label><select id="mCat">'+CATEGORIES.map(x=>'<option value="'+x.id+'"'+(d&&d.cat===x.id?' selected':'')+'>'+x.name+'</option>').join('')+'</select></div><div class="field"><label>Badge</label><input id="mBadge" value="'+(d?esc(d.badge||''):'')+'" placeholder="Popular / Chef’s Special…"></div></div>'
+  +'<div class="field-row"><div class="field"><label>Category</label><select id="mCat">'+cats.map(x=>'<option value="'+esc(x.id)+'"'+(d&&d.cat===x.id?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></div><div class="field"><label>Badge</label><input id="mBadge" value="'+(d?esc(d.badge||''):'')+'" placeholder="Popular / Chef’s Special…"></div></div>'
   +'<div class="field"><label>Description</label><input id="mDesc" value="'+(d?esc(d.desc):'')+'"></div>'
   +'<div class="field-row"><div class="field"><label>Type</label><select id="mVeg"><option value="veg"'+(d&&d.veg?' selected':'')+'>Veg</option><option value="nonveg"'+(d&&!d.veg?' selected':'')+'>Non-Veg</option></select></div><div class="field"><label>Image path / URL</label><input id="mImg" value="'+(d?esc(d.img):'')+'" placeholder="e.g. 26_chicken_biryani.jpg"></div></div>'
   +'<div class="field"><label>Upload image from device</label><label class="img-drop" id="mImgDrop"><small>TAP TO CHOOSE / DRAG & DROP</small><img id="mImgPrev" src="'+(d?esc(d.img):'1_Delicious_Indian_Food_Displayed_on.jpg')+'" alt="" style="'+(d?'':'display:none')+'"><b id="mImgDropLbl">'+(d?'Replace image':'Pick a photo')+'</b><input type="file" accept="image/*" style="display:none" onchange="handleDishImage(this)"></label></div>'
@@ -1739,26 +1770,32 @@ function renderAdmin(tab){
   +'<div class="field"><label>Size options & prices (leave stock blank for unlimited)</label><div class="variant-rows" id="mVariants"></div><button class="mini-btn" style="margin-top:10px" onclick="addVariantRow(\'\',\'\')">+ Add size row</button></div>'
   +'<div class="field-row"><div class="field"><label>Stock (blank = unlimited)</label><input id="mStock" type="number" min="0" value="'+(d&&typeof d.stock==='number'?d.stock:'')+'" placeholder="e.g. 50"></div><div class="field"><label>Available today</label><select id="mAvail"><option value="1"'+(d&&d.avail?' selected':(!d?' selected':''))+'>Yes — visible & orderable</option><option value="0"'+(d&&!d.avail?' selected':'')+'>No — hide as sold out</option></select></div></div>'
   +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-acc" onclick="saveDish()">'+(d?'Update Dish':'Add Dish')+'</button>'+(d?'<button class="btn btn-ghost" onclick="editingId=null;renderAdmin(\'menu\')">Cancel</button>':'')+'</div></div>'
+  +'<div class="admin-form"><h3>Categories</h3><p style="color:var(--muted);font-size:12.5px;margin:-4px 0 14px;font-weight:300">Add, rename or remove the category cards and filter pills customers see.</p>'
+  +'<div id="catList"></div>'
+  +'<div class="field-row" style="margin-top:14px"><div class="field"><label>New category name</label><input id="newCatName" placeholder="e.g. Desserts" maxlength="40"></div><div class="field"><label>Icon</label><select id="newCatIcon">'+Object.keys(ICONS).filter(k=>!['check','trash','plus'].includes(k)).map(k=>'<option value="'+k+'">'+k+'</option>').join('')+'</select></div></div>'
+  +'<button class="mini-btn" onclick="addCat()">+ Add category</button></div>'
   +'<div class="table-wrap"><table class="a-table"><tr><th></th><th>Dish</th><th>Category</th><th>Sizes / Prices</th><th>Stock</th><th>Available</th><th></th></tr>'
-  +menu.map(m=>'<tr style="'+(m.avail?'':'opacity:.5')+'"><td><img class="a-img" src="'+m.img+'"></td><td><b>'+esc(m.name)+'</b>'+(m.badge?' <small style="color:var(--accent)">'+esc(m.badge)+'</small>':'')+'<br><small style="color:var(--muted)">'+esc(m.desc)+'</small></td><td>'+catName(m.cat)+'</td>'
+  +menu.map(m=>'<tr style="'+(m.avail?'':'opacity:.5')+'"><td><img class="a-img" src="'+m.img+'"></td><td><b>'+esc(m.name)+'</b>'+(m.badge?' <small style="color:var(--accent)">'+esc(m.badge)+'</small>':'')+'<br><small style="color:var(--muted)">'+esc(m.desc)+'</small></td><td>'+esc(catName(m.cat))+'</td>'
    +'<td style="white-space:nowrap">'+(hasVariants(m)?m.variants.map(v=>esc(v.label)+' '+rupee(v.price)+'<small style="color:var(--muted)">'+(typeof v.stock==='number'?' · '+v.stock+' left':'')+'</small>').join('<br>'):rupee(m.price))+'</td>'
    +'<td>'+(hasVariants(m)?'<small style="color:var(--muted)">per size</small>':(typeof m.stock==='number'?'<b style="color:'+(m.stock<=5?'#FCA5A5':'#86EFAC')+'">'+m.stock+'</b>':'<small style="color:var(--muted)">∞</small>'))+'</td>'
    +'<td><button class="mini-btn" onclick="toggleAvail('+m.id+')">'+(m.avail?'✓ Yes':'✗ No')+'</button></td><td><button class="mini-btn" onclick="editDish('+m.id+')">Edit</button> <button class="mini-btn red" onclick="delDish('+m.id+')">Delete</button></td></tr>').join('')+'</table></div>';
   initVariantEditor(d);
+  renderCatAdmin();
  }else if(adminTab==='cust'){
   c.innerHTML='<div class="table-wrap"><table class="a-table"><tr><th>Customer</th><th>Sign-in</th><th>Mobile</th><th>Orders</th><th>Lifetime Spend</th></tr>'
-  +(users.length?users.map(u=>{const uo=orders.filter(o=>o.uid===u.uid);return '<tr><td><b>'+esc(u.name||'—')+'</b></td><td>'+(u.email?esc(u.email):'<small style="color:var(--muted)">mobile only</small>')+'</td><td>'+(u.phone?u.phone:'<small style="color:var(--muted)">—</small>')+'</td><td>'+uo.length+'</td><td>'+rupee(uo.filter(o=>o.status!=='rejected').reduce((s,o)=>s+o.total,0))+'</td></tr>'}).join(''):'<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:30px">No registered customers yet</td></tr>')+'</table></div>';
+  +(users.length?users.map(u=>{const uo=orders.filter(o=>o.uid===u.uid);return '<tr><td><b>'+esc(u.name||'—')+'</b></td><td>'+(u.email?esc(u.email):'<small style="color:var(--muted)">Google account</small>')+'</td><td>'+(u.phone?u.phone:'<small style="color:var(--muted)">—</small>')+'</td><td>'+uo.length+'</td><td>'+rupee(uo.filter(o=>o.status!=='rejected').reduce((s,o)=>s+o.total,0))+'</td></tr>'}).join(''):'<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:30px">No registered customers yet</td></tr>')+'</table></div>';
  }else{
   c.innerHTML='<div class="admin-form"><h3>Restaurant Settings</h3><div class="field-row"><div class="field"><label>Restaurant Phone</label><input id="sPhone" value="'+esc(settings.phone)+'"></div><div class="field"><label>WhatsApp Number (with country code)</label><input id="sWa" value="'+esc(settings.whatsapp)+'"></div></div>'
-  +'<div class="field"><label>Restaurant Address</label><input id="sAddr" value="Near Bulgham Chowk, Singhpora Pattan, Baramulla 193121"></div>'
+  +'<div class="field"><label>Restaurant Address</label><input id="sAddr" value="Haigam, Sopore, Baramulla 193202"></div>'
   +'<div class="field-row"><div class="field"><label>Latitude</label><input id="sLat" type="number" step="0.000001" value="'+settings.lat+'"></div><div class="field"><label>Longitude</label><input id="sLng" type="number" step="0.000001" value="'+settings.lng+'"></div></div>'
   +'<button class="btn btn-acc" style="margin:-4px 0 18px" onclick="openMapPicker()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Set on Google Map (drag the pin)</button>'
   +'<div class="field"><label>Google Maps API key (optional)</label><input id="sGkey" value="'+esc(settings.gmapsKey||'')+'" placeholder="Leave blank to use the free keyless embed" style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px"></div>'
   +'<div class="field-row"><div class="field"><label>Delivery Radius (KM)</label><input id="sRadius" type="number" value="'+settings.radius+'"></div><div class="field"><label>Delivery Fee (₹)</label><input id="sFee" type="number" value="'+settings.deliveryFee+'"></div></div>'
   +'<div class="field-row"><div class="field"><label>Free delivery above (₹)</label><input id="sFree" type="number" value="'+settings.freeAbove+'"></div><div class="field"><label>Admin password</label><input value="'+(CLOUD.online?'Set on the server (ADMIN_PASS)':'Offline preview only')+'" disabled style="opacity:.55"></div></div>'
+  +'<div class="field"><label>Razorpay Key ID (optional)</label><input id="sRzpKey" value="'+esc(settings.razorpayKeyId||'')+'" placeholder="Leave blank to show Cash on Delivery only" style="font-family:ui-monospace,Consolas,monospace;font-size:12.5px"></div>'
   +'<label class="switch '+(settings.open?'on':'')+'" id="sOpenSw" onclick="this.classList.toggle(\'on\')"><i></i> Online ordering OPEN</label>'
   +'<button class="btn btn-acc w-full" style="margin-top:16px" onclick="saveSettings()">Save Settings</button></div>'
-  +'<div class="admin-form"><h3>What is connected</h3><p style="color:var(--muted);font-size:13px;line-height:1.7;font-weight:300">• <b style="color:var(--cream)">MongoDB</b> — menu, stock, orders and customers are shared by every phone when the site runs on the server (green Live mode banner above).<br>• <b style="color:var(--cream)">Google sign-in</b> — set <code style="color:var(--accent)">GOOGLE_CLIENT_ID</code> on the server <b>and</b> in index.html. Until then customers use name + mobile (no SMS, nothing to pay).<br>• <b style="color:var(--cream)">Razorpay</b> — add key_id/key_secret to enable online payments (COD works now).<br>• <b style="color:var(--cream)">WhatsApp</b> — orders open a pre-filled wa.me message to your number, including the customer mobile.</p>'
+  +'<div class="admin-form"><h3>What is connected</h3><p style="color:var(--muted);font-size:13px;line-height:1.7;font-weight:300">• <b style="color:var(--cream)">MongoDB</b> — menu, stock, orders and customers are shared by every phone when the site runs on the server (green Live mode banner above).<br>• <b style="color:var(--cream)">Google sign-in</b> — customers sign in only with Google. Set <code style="color:var(--accent)">GOOGLE_CLIENT_ID</code> on the server <b>and</b> in index.html.<br>• <b style="color:var(--cream)">Razorpay</b> — online payment stays hidden until you paste a Razorpay Key ID above (Cash on Delivery works now).<br>• <b style="color:var(--cream)">WhatsApp</b> — orders open a pre-filled wa.me message to your number, including the customer mobile.</p>'
   +'<button class="btn btn-ghost" onclick="resetDemoData()">Reset Demo Data</button></div>'
   +'<div class="admin-form"><h3>Live database</h3><p style="color:var(--muted);font-size:13px;line-height:1.8;font-weight:300">'+(CLOUD.online?'Connected. Every change here is saved on the server and shows on every phone immediately.':'Not connected. This page is running offline — start the server (or deploy to Vercel) to share the menu with every phone.')+'</p></div>';
  }
@@ -1766,8 +1803,40 @@ function renderAdmin(tab){
 function resetDemoData(){if(!confirm('Reset ALL data (menu, orders, customers, settings)? This cannot be undone.'))return;Object.keys(localStorage).filter(k=>k.startsWith('tp_')).forEach(k=>localStorage.removeItem(k));location.reload()}
 /* Lock keeps the store open (panel hidden) but requires the password again;
    Logout locks AND closes the panel back to the shop. */
-function adminLock(){adminAuthed=false;renderAdminLogin();toast('Admin locked — password required again')}
-function adminLogout(){adminAuthed=false;CLOUD.admin=null;closeAdmin();toast('Logged out of the admin panel. Khuda hafiz!','ok')}
+function adminLock(){adminAuthed=false;stopAdminAlerts();renderAdminLogin();toast('Admin locked — password required again')}
+function adminLogout(){adminAuthed=false;CLOUD.admin=null;stopAdminAlerts();closeAdmin();toast('Logged out of the admin panel. Khuda hafiz!','ok')}
+
+/* ============ NEW-ORDER ALERTS (owner) ============
+   The admin panel keeps a live connection to the server. When a customer places
+   an order, every open admin panel plays a chime and shows a notification. */
+let adminES=null, lastAlertSeq=0, adminOrdersReady=false, audioCtx=null;
+function adminChime(){
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+  audioCtx=audioCtx||new Ctx();
+  const t=audioCtx.currentTime;
+  [880,1320,1760].forEach((f,i)=>{
+   const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+   o.type='sine';o.frequency.value=f;
+   g.gain.setValueAtTime(0.0001,t+i*0.18);g.gain.exponentialRampToValueAtTime(0.32,t+i*0.18+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.18+0.4);
+   o.connect(g);g.connect(audioCtx.destination);o.start(t+i*0.18);o.stop(t+i*0.18+0.45);
+  });
+ }catch(e){}
+}
+function notifyNewOrder(){
+ if(!('Notification'in window)||Notification.permission!=='granted')return;
+ try{new Notification('Farhan\'s Restaurant — New Order!',{body:'A customer just placed an order. Open the admin panel to view it.'})}catch(e){}
+}
+function startAdminAlerts(){
+ if(!isCloud()||!CLOUD.admin||!('EventSource'in window))return;
+ if(adminES){try{adminES.close()}catch(e){}}
+ try{
+  adminES=new EventSource(API+'/admin/events?token='+encodeURIComponent(CLOUD.admin));
+  adminES.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.type==='new-order'){adminChime();notifyNewOrder();lastAlertSeq=Number.MAX_SAFE_INTEGER;setTimeout(()=>{if(adminAuthed)loadAdminData()},600)}}catch(err){}};
+ }catch(e){}
+}
+function testOrderAlert(){adminChime();try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}toast('Order alert sound ready','ok')}
+function stopAdminAlerts(){if(adminES){try{adminES.close()}catch(e){}adminES=null}adminOrdersReady=false;lastAlertSeq=0}
 function modeBanner(){
  return CLOUD.online
   ? '<div class="mode-banner live">🌐 <b>Live mode</b> — this menu, stock and every order are shared with all customers\u2019 phones.</div>'
@@ -1808,6 +1877,7 @@ function viewOrder(id){
   ['Status',SLBL[o.status]],['Payment',o.pay],['Distance',o.dist+' KM from restaurant'],
   ['Customer',esc(o.name)],['Phone','<a href="tel:+91'+o.phone+'" style="color:var(--accent)">+91 '+o.phone+'</a>'],
   ['Address',esc([o.addr.house,o.addr.area].filter(Boolean).join(', '))+(o.addr.landmark?'<br><small>Near '+esc(o.addr.landmark)+'</small>':'')+'<br>'+esc(o.addr.city)+' - '+esc(o.addr.pin)],
+  ['Live location',(o.lat!=null&&o.lng!=null)?'<a href="https://www.google.com/maps?q='+o.lat+','+o.lng+'" target="_blank" rel="noopener" style="color:var(--accent)">Open on Google Maps ›</a>':'—'],
   ['Delivery note',esc(o.notes||'—')],
   ['Subtotal',rupee(o.sub)],['Delivery fee',o.fee?rupee(o.fee):'FREE']
  ];
@@ -1903,11 +1973,52 @@ function saveDish(){
  if(isCloud())toast('Saved — it is now live for everyone','ok');
 }
 function toggleAvail(id){const m=menu.find(x=>x.id===id);m.avail=!m.avail;save();cloudSaveMenu();renderAdmin('menu');renderMenu();renderPopular();renderCats();toast(m.name+(m.avail?' is visible again':' marked sold out'))}
+/* ---- category manager (Admin → Menu & Stock) ---- */
+function saveCats(){DB.set('tp_cats',cats)}
+function slugId(name,base){let s=String(name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24)||'cat';const stem=base||s;let id=stem,i=2;while(cats.some(c=>c.id===id))id=stem+'-'+(i++);return id}
+function renderCatAdmin(){
+ const el=document.getElementById('catList');if(!el)return;
+ el.innerHTML=cats.map(c=>{
+  const n=menu.filter(d=>d.cat===c.id).length;
+  return '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">'
+   +'<input value="'+esc(c.name)+'" onchange="renameCat(\''+c.id+'\',this.value)" style="flex:1;min-width:150px">'
+   +'<select onchange="setCatIcon(\''+c.id+'\',this.value)" style="width:auto">'+Object.keys(ICONS).filter(k=>!['check','trash','plus'].includes(k)).map(k=>'<option value="'+k+'"'+(catIcon(c.icon)===k?' selected':'')+'>'+k+'</option>').join('')+'</select>'
+   +'<small style="color:var(--muted);min-width:58px">'+n+' dishes</small>'
+   +'<button class="mini-btn red" onclick="delCat(\''+c.id+'\')">Delete</button></div>';
+ }).join('');
+}
+function renderCatUI(){saveCats();renderCats();renderPills();renderMenu();renderPopular();if(adminAuthed&&adminTab==='menu'&&document.getElementById('adminView').classList.contains('open'))renderAdmin('menu');}
+function addCat(){
+ const inp=document.getElementById('newCatName');const name=(inp.value||'').trim();
+ if(name.length<2){toast('Enter a category name (2+ letters).','err');return}
+ if(cats.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast('That category already exists.','err');return}
+ cats.push({id:slugId(name),name,icon:catIcon(document.getElementById('newCatIcon').value)});
+ renderCatUI();cloudSaveCats();toast('Category “'+esc(name)+'” added','ok');
+}
+function renameCat(id,name){
+ const c=cats.find(x=>x.id===id);if(!c)return;name=(name||'').trim();
+ if(name.length<2){toast('Category name is too short.','err');renderCatAdmin();return}
+ c.name=name;renderCatUI();cloudSaveCats();toast('Category renamed','ok');
+}
+function setCatIcon(id,icon){const c=cats.find(x=>x.id===id);if(!c)return;c.icon=catIcon(icon);renderCatUI();cloudSaveCats();}
+function delCat(id){
+ const c=cats.find(x=>x.id===id);if(!c)return;
+ const dishes=menu.filter(d=>d.cat===id);
+ if(cats.length<=1){toast('Keep at least one category.','err');return}
+ if(dishes.length){if(!confirm('“'+c.name+'” has '+dishes.length+' dish(es). Delete the category and move those dishes to “'+(cats.find(x=>x.id!==id)||{}).name+'”?'))return;const dest=cats.find(x=>x.id!==id);dishes.forEach(d=>d.cat=dest.id);cloudSaveMenu()}
+ else if(!confirm('Delete category “'+c.name+'”?'))return;
+ cats=cats.filter(x=>x.id!==id);
+ if(activeCat===id)activeCat='all';
+ renderCatUI();cloudSaveCats();toast('Category deleted');
+}
 function delDish(id){const m=menu.find(x=>x.id===id);if(!m)return;if(!confirm('Delete "'+m.name+'" from the menu?'))return;menu=menu.filter(x=>x.id!==id);save();cloudSaveMenu();renderAdmin('menu');renderMenu();renderPopular();renderCats();toast('Dish deleted')}
 function saveSettings(){const g=id=>document.getElementById(id).value.trim();
  settings.phone=g('sPhone');settings.whatsapp=g('sWa').replace(/\D/g,'');settings.lat=parseFloat(g('sLat'))||settings.lat;settings.lng=parseFloat(g('sLng'))||settings.lng;
  settings.radius=parseFloat(g('sRadius'))||25;settings.deliveryFee=parseInt(g('sFee'),10)||0;settings.freeAbove=parseInt(g('sFree'),10)||0;
  settings.gmapsKey=g('sGkey');
+ const rzp=g('sRzpKey').trim();
+ if(rzp)settings.razorpayKeyId=rzp;else delete settings.razorpayKeyId;
+ if(!isOnlinePayEnabled())selPayMethod='cod';
  settings.open=document.getElementById('sOpenSw').classList.contains('on');
  save();cloudSaveSettings();applySettings();refreshLocationUI();if(gmapsReady){buildContactMap()}toast('Settings saved','ok')}
 
@@ -1944,7 +2055,7 @@ function softRefresh(){
  if(Date.now()-lastSync<45000)return;
  lastSync=Date.now();
  api('/boot').then(r=>{
-  if(Array.isArray(r.menu)&&r.menu.length){menu=r.menu;if(r.settings)settings=Object.assign({},settings,r.settings);save();renderCats();renderMenu();renderPopular();applySettings();}
+  if(Array.isArray(r.menu)&&r.menu.length){menu=r.menu;if(Array.isArray(r.cats)&&r.cats.length){cats=r.cats;saveCats()}if(r.settings)settings=Object.assign({},settings,r.settings);save();renderCats();renderPills();renderMenu();renderPopular();applySettings();}
  }).catch(()=>{});
  if(session&&session.cloudToken)api('/orders/mine',{auth:true}).then(r=>{orders=r.orders;save();if(document.getElementById('profileDrawer').classList.contains('open'))renderProfile()}).catch(()=>{});
 }

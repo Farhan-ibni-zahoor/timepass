@@ -1,4 +1,4 @@
-# TIME PASS — Server setup (shared menu, orders, Google login)
+# Farhan's Restaurant — Server setup (shared menu, orders, Google login)
 
 This folder is the backend. It makes the menu, stock, orders and customers **shared**
 (one database for every phone) and handles customer sign-in.

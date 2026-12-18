@@ -1,4 +1,4 @@
-/* TIME PASS — shared backend
+/* Farhan's Restaurant — shared backend
  * ------------------------------------------------------------
  * Serves the website (the folder above) and a small JSON API so that every
  * phone sees the same menu, the same stock and the same orders, and so that
@@ -261,7 +261,7 @@ async function verifyGoogleIdToken(idToken) {
 
 /* ------------------------------------------------------------------ seed */
 function defaultSettings() {
-  return { phone: '070062 32101', whatsapp: '917006232101', lat: 34.1504624, lng: 74.6160571, radius: 25, deliveryFee: 30, freeAbove: 499, open: true, gmapsKey: '' };
+  return { phone: '097971 22805', whatsapp: '919797122805', lat: 34.2419444, lng: 74.4988889, radius: 25, deliveryFee: 30, freeAbove: 499, open: true, gmapsKey: '' };
 }
 /* Read DEFAULT_MENU out of the site itself so the server never carries a second copy. */
 function readSeedMenu() {
@@ -312,6 +312,18 @@ app.get('/api/boot', async (req, res) => {
   try {
     const [dishes, settings] = await Promise.all([store.getMenu(), store.getSettings()]);
     if (!settings) await store.setSettings(defaultSettings());
+    /* One-time upgrade of settings saved by earlier builds (old Pattan pin + old number). */
+    else {
+      const cur = await store.getSettings();
+      const def = defaultSettings();
+      const legacyPhone = ['07006232101', '7006232101'].includes(String(cur.phone || '').replace(/\D/g, '')) || String(cur.whatsapp || '') === '917006232101';
+      const legacyPin = Math.abs((+cur.lat || 0) - 34.1504624) < 1e-4 && Math.abs((+cur.lng || 0) - 74.6160571) < 1e-4;
+      if (legacyPhone || legacyPin) {
+        await store.setSettings(Object.assign({}, cur, {
+          phone: def.phone, whatsapp: def.whatsapp, lat: def.lat, lng: def.lng
+        }));
+      }
+    }
     if (!Array.isArray(dishes) || !dishes.length) {
       /* first run: seed the shared menu from the site's built-in starter list so
          the shop is not empty before the owner edits anything */
@@ -397,7 +409,7 @@ app.post('/api/orders', async (req, res) => {
   try {
     const n = await store.countOrders();
     const order = {
-      id: 'TP' + (1001 + n),
+      id: 'FR' + (1001 + n),
       uid,
       phone,
       email: String(b.email || ''),
@@ -420,6 +432,9 @@ app.post('/api/orders', async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
+/* The restaurant's WhatsApp number used for order alerts (9797122805). */
+app.get('/api/order-alert/whatsapp', (req, res) => res.json({ ok: true, whatsapp: ORDER_WHATSAPP }));
+
 app.get('/api/orders/mine', async (req, res) => {
   const uid = authUid(req);
   if (!uid) return res.status(401).json({ ok: false, error: 'Please log in again.' });
@@ -438,7 +453,8 @@ let alertSeq = 0;
 const twilioSid = () => String(process.env.TWILIO_ACCOUNT_SID || '').trim();
 const twilioAuth = () => String(process.env.TWILIO_AUTH_TOKEN || '').trim();
 const twilioFrom = () => String(process.env.TWILIO_FROM || '').trim();
-const ownerPhone = () => String(process.env.OWNER_PHONE || '').trim();
+const ownerPhone = () => String(process.env.OWNER_PHONE || process.env.OWNER_WHATSAPP || '919797122805').trim();
+const ORDER_WHATSAPP = String(process.env.ORDER_WHATSAPP || '919797122805').trim();
 
 function broadcast(payload) {
   const line = 'data: ' + JSON.stringify(payload) + '\n\n';
@@ -460,7 +476,7 @@ async function notifyOwner(order) {
   if (!twilioSid() || !twilioAuth() || !twilioFrom() || !ownerPhone()) return;
   if (typeof fetch !== 'function') return;
   const msg = 'New order ' + order.id + ' from ' + (order.name || 'customer') + '. Total rupees ' + order.total + '.';
-  const body = new URLSearchParams({ To: ownerPhone(), From: twilioFrom(), Twiml: '<Response><Say loop="2">New order on Time Pass from ' + (order.name || 'a customer').replace(/[<>&]/g, ' ') + '. Total ' + order.total + ' rupees. Please check the admin panel.</Say></Response>' });
+  const body = new URLSearchParams({ To: ownerPhone(), From: twilioFrom(), Twiml: '<Response><Say loop="2">New order on Farhan\'s Restaurant from ' + (order.name || 'a customer').replace(/[<>&]/g, ' ') + '. Total ' + order.total + ' rupees. Please check the admin panel.</Say></Response>' });
   const url = 'https://api.twilio.com/2010-04-01/Accounts/' + encodeURIComponent(twilioSid()) + '/Calls.json';
   const r = await fetch(url, { method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(twilioSid() + ':' + twilioAuth()).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
   if (!r.ok) console.warn('[notify] twilio call failed:', r.status, (await r.text()).slice(0, 200));
@@ -557,7 +573,7 @@ const ready = initStore();
 function startIfDirect() {
   if (require.main !== module) return; /* required by api/index.js — don't listen */
   ready.then(() => {
-    app.listen(PORT, () => console.log(`TIME PASS server listening on ${PORT} (store: ${useMongo ? 'mongo' : 'file'})`));
+    app.listen(PORT, () => console.log(`Farhan's Restaurant server listening on ${PORT} (store: ${useMongo ? 'mongo' : 'file'})`));
   });
 }
 startIfDirect();

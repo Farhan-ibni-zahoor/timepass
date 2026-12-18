@@ -1,8 +1,8 @@
 {
-  "name": "timepass-website",
+  "name": "farhans-restaurant-website",
   "version": "1.0.0",
   "private": true,
-  "description": "TIME PASS Restaurant site + Vercel serverless API (shared menu, orders, SMS OTP).",
+  "description": "Farhan's Restaurant site + Vercel serverless API (shared menu, orders, SMS OTP).",
   "engines": {
     "node": ">=18"
   },

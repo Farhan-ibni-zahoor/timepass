@@ -1,4 +1,4 @@
-/* TIME PASS — Vercel entry point
+/* Farhan's Restaurant — Vercel entry point
  * ------------------------------------------------------------
  * This file exists only so Vercel can run the backend from server/index.js as a
  * serverless function at /api/*. There is nothing to run, nothing to ping and

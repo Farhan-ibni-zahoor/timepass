@@ -1,6 +1,6 @@
-# TIME PASS — Restaurant Website
+# Farhan's Restaurant — Restaurant Website
 
-Online ordering site for **TIME PASS Restaurant**, Singhpora Pattan, Baramulla (J&K).
+Online ordering site for **Farhan's Restaurant**, Haigam, Sopore, Baramulla (J&K).
 Single-page app: `index.html` (+ menu photos) and a built-in **admin panel** for the owner.
 
 Live site: `https://<your-github-username>.github.io/timepass/`
@@ -130,7 +130,7 @@ README.md
 ```bash
 git init
 git add .
-git commit -m "TIME PASS restaurant site with admin panel"
+git commit -m "Farhan's Restaurant site with admin panel"
 git branch -M main
 git remote add origin https://github.com/<your-username>/<repo-name>.git
 git push -u origin main
