@@ -61,19 +61,28 @@ let useMongo = false;
 let mongoose = null;
 const Models = {};
 const DATA_FILE = path.join(__dirname, 'data.json');
+/* Serverless hosts (Vercel) mount the code read-only and give every request a fresh
+   /tmp, so a file store there is lost the moment the function returns. When that is
+   the only option we keep the data in memory for the life of the instance and say so. */
+const IS_SERVERLESS = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
+let memoryStore = {};
 
 function fileRead() {
+  if (IS_SERVERLESS) return memoryStore;
   try { return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); }
   catch (e) { return {}; }
 }
 function fileWrite(doc) {
-  try { fs.writeFileSync(DATA_FILE, JSON.stringify(doc, null, 2)); } catch (e) { console.error('file write', e); }
+  if (IS_SERVERLESS) { memoryStore = doc; return false; }
+  try { fs.writeFileSync(DATA_FILE, JSON.stringify(doc, null, 2)); return true; }
+  catch (e) { console.error('file write', e); return false; }
 }
 
 async function initStore() {
   let uri = String(process.env.MONGODB_URI || '').trim();
   if (!uri) {
-    console.warn('[store] MONGODB_URI not set → using server/data.json (local testing only)');
+    console.warn('[store] MONGODB_URI not set → using ' + (IS_SERVERLESS ? 'in-memory store (Vercel: data will NOT persist — add MONGODB_URI)' : 'server/data.json (local testing only)'));
+    if (IS_SERVERLESS) { try { const f = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); memoryStore = f; } catch (e) { memoryStore = {}; } }
     return;
   }
   /* Accept a URI with or without a database name. The site keeps its data in the
@@ -101,7 +110,8 @@ async function initStore() {
   } catch (e) {
     console.error('[store] MongoDB connection failed:', e.message);
     console.error('[store] Check: username/password URL-encoded, cluster host, and Network Access → 0.0.0.0/0 in Atlas.');
-    console.error('[store] Falling back to server/data.json for now.');
+    console.error('[store] Falling back to ' + (IS_SERVERLESS ? 'in-memory store (orders/menu will NOT persist — fix MONGODB_URI)' : 'server/data.json for now.'));
+    if (IS_SERVERLESS) { try { const f = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); memoryStore = f; } catch (e2) { memoryStore = {}; } }
   }
 }
 
@@ -155,6 +165,15 @@ const store = {
   async addOrder(order) {
     if (useMongo) { await Models.Order.create(order); return order; }
     const d = fileRead(); d.orders = d.orders || {}; d.orders[order.id] = order; fileWrite(d); return order;
+  },
+  async replaceOrders(orders) {
+    /* File-store repair: the shop has no way to list its orders on a serverless
+       host with an in-memory fallback, so a copy kept in the browser can be put
+       back. Never touches Mongo. */
+    if (useMongo) return false;
+    const d = fileRead(); d.orders = {};
+    (orders || []).forEach(o => { if (o && o.id) d.orders[o.id] = o; });
+    return fileWrite(d);
   },
   async listOrders() {
     if (useMongo) return Models.Order.find({}).sort({ time: -1 }).limit(500).lean();
@@ -306,7 +325,8 @@ app.use(express.json({ limit: '6mb' }));
 
 app.get('/api/health', (req, res) => res.json({
   ok: true,
-  store: useMongo ? 'mongo' : 'file',
+  store: useMongo ? 'mongo' : (IS_SERVERLESS ? 'memory' : 'file'),
+  persistent: useMongo,
   googleLogin: !!GOOGLE_CLIENT_ID,
   googleClientId: GOOGLE_CLIENT_ID || null,
   adminConfigured: ADMIN_PASS !== 'timepass123',
@@ -434,6 +454,11 @@ app.post('/api/orders', async (req, res) => {
     const taken = await store.listOrders();
     const ids = new Set((taken || []).map(o => o.id));
     while (ids.has(orderId)) { n++; orderId = 'FR' + (1001 + n); }
+    /* The browser stamps a provisional id before the order is sent; when the
+       same order is retried after a failed response keep that id so the customer's
+       list and the server list refer to the same order. */
+    const clientId = String(b.id || '').trim();
+    if (/^FR\d+$/.test(clientId) && !ids.has(clientId)) orderId = clientId;
     const order = {
       id: orderId,
       uid,
@@ -542,6 +567,7 @@ app.get('/api/admin/data', async (req, res) => {
   const [menu, cats, settings, orders, users] = await Promise.all([store.getMenu(), store.getCats(), store.getSettings(), store.listOrders(), store.listUsers()]);
   res.json({
     ok: true,
+    store: useMongo ? 'mongo' : (IS_SERVERLESS ? 'memory' : 'file'),
     menu: menu || null,
     cats: cats || null,
     settings: Object.assign({}, settings || {}, { adminPass: undefined }),
@@ -555,7 +581,7 @@ app.put('/api/admin/menu', async (req, res) => {
   const dishes = req.body && req.body.dishes;
   if (!Array.isArray(dishes)) return res.status(400).json({ ok: false, error: 'Bad menu payload.' });
   await store.setMenu(dishes);
-  res.json({ ok: true, menu: dishes });
+  res.json({ ok: true, menu: dishes, store: useMongo ? 'mongo' : (IS_SERVERLESS ? 'memory' : 'file') });
 });
 
 /* Admin can add / rename / remove categories (array of { id, name, icon }). */
@@ -584,6 +610,23 @@ app.post('/api/admin/order-status', async (req, res) => {
   if (!id || !ok) return res.status(400).json({ ok: false, error: 'Bad request.' });
   const order = await store.setOrderStatus(id, status);
   res.json({ ok: true, order });
+});
+
+/* Repair: the admin panel sends the copy of the order list this browser still has.
+   Only used by the file store (local / fallback); Mongo orders are never replaced. */
+app.post('/api/admin/orders/restore', async (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ ok: false, error: 'Admin session expired.' });
+  const list = req.body && req.body.orders;
+  if (!Array.isArray(list)) return res.status(400).json({ ok: false, error: 'Bad orders payload.' });
+  const clean = list.filter(o => o && o.id).slice(0, 500).map(o => ({
+    id: String(o.id), uid: o.uid || '', phone: String(o.phone || ''), email: String(o.email || ''), name: String(o.name || ''),
+    items: Array.isArray(o.items) ? o.items : [], sub: +o.sub || 0, fee: +o.fee || 0, total: +o.total || 0,
+    pay: o.pay === 'online' ? 'online' : 'COD', status: String(o.status || 'placed'), addr: o.addr || {},
+    notes: String(o.notes || ''), dist: +o.dist || 0, lat: o.lat == null ? null : +o.lat, lng: o.lng == null ? null : +o.lng,
+    time: +o.time || Date.now(), deliveredAt: o.deliveredAt ? +o.deliveredAt : undefined
+  }));
+  const saved = await store.replaceOrders(clean);
+  res.json({ ok: true, restored: clean.length, stored: saved });
 });
 
 /* ---- static site ---- */

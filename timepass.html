@@ -969,6 +969,15 @@ async function api(p,opts){
 }
 
 let cloudSaving=false, cloudPending=null;
+/* Every admin save goes through here so an expired session is handled the same
+   way everywhere: ask for the password again (instead of the save quietly
+   failing and the dish looking added only on this phone). */
+function adminSaveError(what){
+ return e=>{
+  if(e&&e.status===401){adminSessionExpired(e.message);return}
+  toast('Could not save '+what+': '+e.message,'err');
+ };
+}
 /* Queue a save so two quick edits can't overwrite each other. */
 function cloudSaveMenu(){
  if(!isCloud()||!CLOUD.admin)return;
@@ -977,18 +986,18 @@ function cloudSaveMenu(){
  cloudSaving=true;
  (async()=>{
   try{while(cloudPending){const d=cloudPending;cloudPending=null;await api('/admin/menu',{method:'PUT',admin:true,body:{dishes:d}});}}
-  catch(e){toast('Could not save to the shared menu: '+e.message,'err')}
+  catch(e){cloudPending=null;adminSaveError('to the shared menu')(e)}
   finally{cloudSaving=false}
  })();
 }
 function cloudSaveCats(){
  if(!isCloud()||!CLOUD.admin)return;
- api('/admin/categories',{method:'PUT',admin:true,body:{cats:cats.map(c=>Object.assign({},c))}}).catch(e=>toast('Could not save categories: '+e.message,'err'));
+ api('/admin/categories',{method:'PUT',admin:true,body:{cats:cats.map(c=>Object.assign({},c))}}).catch(adminSaveError('categories'));
 }
 function cloudSaveSettings(){
  if(!isCloud()||!CLOUD.admin)return;
  const s=Object.assign({},settings);delete s.adminPass;
- api('/admin/settings',{method:'PUT',admin:true,body:{settings:s}}).catch(e=>toast('Could not save settings: '+e.message,'err'));
+ api('/admin/settings',{method:'PUT',admin:true,body:{settings:s}}).catch(adminSaveError('settings'));
 }
 async function cloudSync(){
  if(!API)return false;
@@ -1534,16 +1543,28 @@ function placeOrder(){
  if(!user().phone)user().phone=phone;
  if(!user().addresses.some(a=>a.house===house&&a.area===area))user().addresses.push({label:'Saved',house,area,city,pin,landmark});
  if(isCloud()){
-  api('/orders',{method:'POST',auth:true,body:order}).then(async r=>{
-   if(r.order){const i=orders.findIndex(o=>o.id===order.id);if(i>=0)orders[i]=r.order;else orders.unshift(r.order);save();}
+  const sendOrder=()=>api('/orders',{method:'POST',auth:true,body:order});
+  /* A dropped connection / server hiccup must not leave an order only on the
+     customer's phone: retry a couple of times (same order id, so the server
+     never stores it twice) and only then admit the failure. */
+  const sendWithRetry=async()=>{
+   let lastErr=null;
+   for(let attempt=0;attempt<3;attempt++){
+    try{return await sendOrder()}
+    catch(err){lastErr=err;if(err&&err.status===401)throw err;await new Promise(r=>setTimeout(r,900*(attempt+1)))}
+   }
+   throw lastErr;
+  };
+  sendWithRetry().then(async r=>{
+   if(r.order){const i=orders.findIndex(o=>o.id===order.id||o.id===r.order.id);if(i>=0)orders[i]=r.order;else orders.unshift(r.order);save();}
    /* The server is the source of truth for the order id and the saved mobile. */
    try{const me=await api('/me',{method:'POST',auth:true,body:{name:user().name||name,phone:phone,addresses:user().addresses}});if(me.user)Object.assign(user(),me.user);save()}catch(e){}
-   document.getElementById('succOrderId').textContent='#'+orders[0].id;
+   document.getElementById('succOrderId').textContent='#'+(r.order?r.order.id:orders[0].id);
    /* Re-read the customer's order list so My Orders is in sync with the server. */
    refreshMyOrders();
   }).catch(e=>{
    if(e&&e.status===401){session=null;save();syncAuthUI();toast('Your login has expired — the order is saved on this phone. Please sign in again.','err');}
-   else toast('Order saved on this phone, but sending it to the kitchen failed: '+e.message,'err');
+   else toast('Order saved on this phone, but sending it to the kitchen failed: '+e.message+' — tap Send again on the confirmation screen.','err');
   });
  }
  /* decrement stock for every ordered portion */
@@ -1599,13 +1620,29 @@ async function refreshAdminOrders(){
  admRefreshBusy=true;
  try{
   const d=await api('/admin/data',{admin:true});
-  if(Array.isArray(d.orders))orders=d.orders;
-  if(Array.isArray(d.users))users=d.users;
+  if(Array.isArray(d.orders)&&(d.orders.length||!orders.length||d.store==='mongo'))orders=d.orders;
+  else if(Array.isArray(d.orders)&&orders.length&&d.store!=='mongo'&&window.__admOrdersRestored!==true){
+   /* This server has no copy of the orders (no database attached — it is running on
+      the temporary memory/file fallback) while this browser still knows them. Put
+      them back so the shop sees every order it has already taken. */
+   window.__admOrdersRestored=true;
+   restoreServerOrders();
+  }
+  if(Array.isArray(d.users)&&(d.users.length||!users.length||d.store==='mongo'))users=d.users;
   window.__admLoadError=null;
   save();
   if(adminAuthed&&document.getElementById('adminView').classList.contains('open'))renderAdminInner(adminTab||'dash');
  }catch(e){if(e&&e.status===401)adminSessionExpired(e.message)}
  finally{admRefreshBusy=false}
+}
+/* Re-upload the orders this browser knows to a server that lost them (file/memory
+   store only — Mongo is never overwritten). Best effort, runs once per session. */
+async function restoreServerOrders(){
+ if(!isCloud()||!CLOUD.admin||!orders.length)return;
+ try{
+  const r=await api('/admin/orders/restore',{method:'POST',admin:true,body:{orders:orders.slice(0,500)}});
+  if(r&&r.ok&&r.stored===true)toast('Restored '+r.restored+' order(s) to the shared store','ok');
+ }catch(e){if(e&&e.status===401)adminSessionExpired(e.message);else window.__admOrdersRestored=false}
 }
 
 /* ============ GOOGLE MAPS ============ */
@@ -1819,7 +1856,15 @@ async function adminLogin(){
    startAdminAlerts();
    try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
    toast('Welcome, boss! Loading live data…','ok');
-   loadAdminData();
+   const resume=!!window.__admResume;window.__admResume=false;
+   window.__admOrdersRestored=false;
+   /* Keep the dishes this phone has (including anything added while the session
+      was expired) — the flag makes loadAdminData keep the local list — then push
+      it to the shared copy now that the login is valid again. */
+   if(resume)window.__admResume=true;
+   await loadAdminData();
+   window.__admResume=false;
+   if(resume){cloudSaveMenu();cloudSaveCats()}
   }catch(e){renderAdminLogin(true,e.message)}
   return;
  }
@@ -1833,12 +1878,23 @@ async function adminLogin(){
 async function loadAdminData(){
  try{
   const d=await api('/admin/data',{admin:true});
-  if(Array.isArray(d.menu)&&d.menu.length)menu=d.menu;
+  /* Never let an empty server menu wipe the dishes shown on this phone: an empty
+     list is a failed read (DB down / file store empty), not "delete everything".
+     While resuming after an expired session the local list is the one that has
+     the unsaved edit, so it is kept (and pushed below). */
+  const keepLocalMenu=!!window.__admResume;
+  if(Array.isArray(d.menu)&&d.menu.length&&!keepLocalMenu)menu=d.menu;
+  else if(!menu.length&&DEFAULT_MENU.length)menu=DEFAULT_MENU.map(x=>Object.assign({},x));
   if(Array.isArray(d.cats)&&d.cats.length){cats=d.cats;saveCats();}
   if(d.settings)settings=Object.assign({},settings,d.settings);
-  orders=Array.isArray(d.orders)?d.orders:[];
+  /* The server is the source of truth for orders, but an empty list on a server
+     that does not have its own copy of the shop's orders (memory/file fallback)
+     must not wipe the ones already known here — otherwise the admin dashboard
+     silently shows "0 orders" while customers still see theirs. */
+  if(Array.isArray(d.orders)&&(d.orders.length||!orders.length||d.store==='mongo'))orders=d.orders;
+  else if(orders.length&&d.store!=='mongo'&&window.__admOrdersRestored!==true){window.__admOrdersRestored=true;restoreServerOrders()}
   if(typeof d.alertSeq==='number'){if(lastAlertSeq===Number.MAX_SAFE_INTEGER)lastAlertSeq=d.alertSeq;else{if(adminOrdersReady&&d.alertSeq>lastAlertSeq){adminChime();notifyNewOrder()}lastAlertSeq=d.alertSeq}adminOrdersReady=true}
-  if(Array.isArray(d.users))users=d.users;
+  if(Array.isArray(d.users)&&(d.users.length||!users.length||d.store==='mongo'))users=d.users;
   window.__admLoadError=null;
   save();renderCats();renderPills();renderMenu();renderPopular();
   if(adminAuthed&&document.getElementById('adminView').classList.contains('open'))renderAdmin(adminTab||'dash');
@@ -1852,6 +1908,12 @@ async function loadAdminData(){
    password box with a clear message instead of showing empty orders. */
 function adminSessionExpired(msg){
  adminAuthed=false;CLOUD.admin=null;stopAdminAlerts();clearInterval(window.__admPoll);window.__admPoll=null;
+ /* Whatever was being edited stays on this phone (already saved locally) — the
+    shared copy was not written, so say so plainly. */
+ toast('Admin session expired — those changes are on this phone only. Enter the password again and they will be saved.','err');
+ /* After re-login, push the local menu/categories so the edit the owner just
+    made is not lost from the shared copy. */
+ window.__admResume=true;
  renderAdminLogin(true,msg||'Admin session expired. Please enter the password again.');
 }
 function renderAdmin(tab){
