@@ -718,7 +718,7 @@ footer a:hover{color:var(--accent)}
     <div class="field"><label>Landmark</label><input id="coLandmark" placeholder="Optional"></div>
   </div>
   <div class="field-row">
-    <div class="field"><label>City</label><input id="coCity" value="Sopore"></div>
+    <div class="field"><label>City</label><input id="coCity" placeholder="e.g. Sopore"></div>
     <div class="field"><label>PIN Code</label><input id="coPin" maxlength="6" inputmode="numeric" placeholder="193202"></div>
   </div>
   <div class="field"><label>Delivery Instructions (optional)</label><textarea id="coNotes" rows="2" placeholder="e.g. Call on arrival, no onion…"></textarea></div>
@@ -981,12 +981,22 @@ function adminSaveError(what){
 /* Queue a save so two quick edits can't overwrite each other. */
 function cloudSaveMenu(){
  if(!isCloud()||!CLOUD.admin)return;
+ /* Each save sends the WHOLE current menu (the list this browser has). If two
+   edits overlap (rapid Add Dish), the later snapshot still contains both dishes
+   because `menu` is updated synchronously in saveDish; queueing ensures the
+   server ends up with the latest snapshot, never with an earlier partial one. */
  cloudPending=menu.map(d=>Object.assign({},d));
  if(cloudSaving)return;
  cloudSaving=true;
  (async()=>{
-  try{while(cloudPending){const d=cloudPending;cloudPending=null;await api('/admin/menu',{method:'PUT',admin:true,body:{dishes:d}});}}
-  catch(e){cloudPending=null;adminSaveError('to the shared menu')(e)}
+  try{
+   while(cloudPending){
+    const d=cloudPending;cloudPending=null;
+    await api('/admin/menu',{method:'PUT',admin:true,body:{dishes:d}});
+    /* If another edit arrived while this request was in flight, loop and send it. */
+    if(!cloudPending)break;
+   }
+  }catch(e){cloudPending=null;adminSaveError('to the shared menu')(e)}
   finally{cloudSaving=false}
  })();
 }
@@ -1405,7 +1415,7 @@ function renderProfile(){
   :'<div class="empty-state"><p>No orders yet — your first biryani awaits!</p></div>';
  }else if(profTab==='addr'){
   html+=u.addresses.length?u.addresses.map((a,i)=>'<div class="addr-card"><b>'+esc(a.label||'Address '+(i+1))+'</b><br>'+esc(a.house)+', '+esc(a.area)+', '+esc(a.city)+' - '+esc(a.pin)+(a.landmark?'<br>Near: '+esc(a.landmark):'')+'<br><button class="ci-del" onclick="delAddr('+i+')">Delete</button></div>').join(''):'<p style="color:var(--muted);font-size:13.5px;margin-bottom:14px">No saved addresses yet.</p>';
-  html+='<div class="admin-form" style="margin:0"><h3>Save a new address</h3><div class="field"><label>Label</label><input id="adLabel" placeholder="Home / Office"></div><div class="field-row"><div class="field"><label>House / Flat</label><input id="adHouse"></div><div class="field"><label>Area</label><input id="adArea"></div></div><div class="field-row"><div class="field"><label>City</label><input id="adCity" value="Sopore"></div><div class="field"><label>PIN</label><input id="adPin" maxlength="6"></div></div><div class="field"><label>Landmark</label><input id="adLandmark"></div><button class="btn btn-acc" style="width:100%;justify-content:center" onclick="saveAddr()">Save Address</button></div>';
+  html+='<div class="admin-form" style="margin:0"><h3>Save a new address</h3><div class="field"><label>Label</label><input id="adLabel" placeholder="Home / Office"></div><div class="field-row"><div class="field"><label>House / Flat</label><input id="adHouse"></div><div class="field"><label>Area</label><input id="adArea"></div></div><div class="field-row"><div class="field"><label>City</label><input id="adCity" placeholder="e.g. Sopore"></div><div class="field"><label>PIN</label><input id="adPin" maxlength="6"></div></div><div class="field"><label>Landmark</label><input id="adLandmark"></div><button class="btn btn-acc" style="width:100%;justify-content:center" onclick="saveAddr()">Save Address</button></div>';
  }else{
   html+='<div class="admin-form" style="margin:0"><div class="field"><label>Full Name</label><input id="detName" value="'+esc(u.name)+'"></div><div class="field"><label>Mobile</label><input value="+91 '+u.phone+'" disabled style="opacity:.5"></div><button class="btn btn-acc" style="width:100%;justify-content:center" onclick="saveDetails()">Save Changes</button></div>';
  }
@@ -1620,6 +1630,14 @@ async function refreshAdminOrders(){
  admRefreshBusy=true;
  try{
   const d=await api('/admin/data',{admin:true});
+  /* While the owner is mid-edit on Menu & Stock, do not let a background refresh
+     replace the form/list under them (that is what was throwing them out of an
+     unsaved dish). Only orders/customers are refreshed in that case. */
+  const editingMenu=adminTab==='menu'&&!!document.getElementById('mName');
+  if(!editingMenu){
+   if(Array.isArray(d.menu)&&d.menu.length&&!window.__admResume)menu=d.menu;
+   if(Array.isArray(d.cats)&&d.cats.length){cats=d.cats;saveCats()}
+  }
   if(Array.isArray(d.orders)&&(d.orders.length||!orders.length||d.store==='mongo'))orders=d.orders;
   else if(Array.isArray(d.orders)&&orders.length&&d.store!=='mongo'&&window.__admOrdersRestored!==true){
    /* This server has no copy of the orders (no database attached — it is running on
@@ -1628,10 +1646,16 @@ async function refreshAdminOrders(){
    window.__admOrdersRestored=true;
    restoreServerOrders();
   }
+  /* A server that has no copy of the menu/categories is sent this browser's copy
+     (once per session) so the shop and admin panel stay in sync. */
+  if(d.store!=='mongo'){
+   if(!Array.isArray(d.menu)||!d.menu.length)cloudSaveMenu();
+   if((!Array.isArray(d.cats)||!d.cats.length)&&cats.length)cloudSaveCats();
+  }
   if(Array.isArray(d.users)&&(d.users.length||!users.length||d.store==='mongo'))users=d.users;
   window.__admLoadError=null;
   save();
-  if(adminAuthed&&document.getElementById('adminView').classList.contains('open'))renderAdminInner(adminTab||'dash');
+  if(adminAuthed&&document.getElementById('adminView').classList.contains('open')&&!editingMenu)renderAdminInner(adminTab||'dash');
  }catch(e){if(e&&e.status===401)adminSessionExpired(e.message)}
  finally{admRefreshBusy=false}
 }
@@ -1893,11 +1917,18 @@ async function loadAdminData(){
      silently shows "0 orders" while customers still see theirs. */
   if(Array.isArray(d.orders)&&(d.orders.length||!orders.length||d.store==='mongo'))orders=d.orders;
   else if(orders.length&&d.store!=='mongo'&&window.__admOrdersRestored!==true){window.__admOrdersRestored=true;restoreServerOrders()}
+  /* Server has no menu/cats copy (fresh memory store without a DB): give it ours. */
+  if(d.store!=='mongo'){
+   if(!Array.isArray(d.menu)||!d.menu.length)cloudSaveMenu();
+   if((!Array.isArray(d.cats)||!d.cats.length)&&cats&&cats.length)cloudSaveCats();
+  }
   if(typeof d.alertSeq==='number'){if(lastAlertSeq===Number.MAX_SAFE_INTEGER)lastAlertSeq=d.alertSeq;else{if(adminOrdersReady&&d.alertSeq>lastAlertSeq){adminChime();notifyNewOrder()}lastAlertSeq=d.alertSeq}adminOrdersReady=true}
   if(Array.isArray(d.users)&&(d.users.length||!users.length||d.store==='mongo'))users=d.users;
   window.__admLoadError=null;
   save();renderCats();renderPills();renderMenu();renderPopular();
-  if(adminAuthed&&document.getElementById('adminView').classList.contains('open'))renderAdmin(adminTab||'dash');
+  /* On the Menu & Stock tab the owner may be half-way through the Add/Edit Dish
+     form — keep it on screen and only redraw the list + categories. */
+  if(adminAuthed&&document.getElementById('adminView').classList.contains('open'))renderAdmin(adminTab||'dash',adminTab==='menu');
   applySettings();
  }catch(e){
   if(e&&e.status===401){adminSessionExpired(e.message);return}
@@ -1916,12 +1947,26 @@ function adminSessionExpired(msg){
  window.__admResume=true;
  renderAdminLogin(true,msg||'Admin session expired. Please enter the password again.');
 }
-function renderAdmin(tab){
+function renderAdmin(tab,keepForm){
  adminTab=tab||adminTab;
  /* Always pull the freshest orders + customers from the server so a new order
-    (or a new sign-in) shows up in the admin panel without a manual refresh. */
- if(isCloud()&&CLOUD.admin&&!admRefreshBusy&&!window.__admSkipFetch){window.__admSkipFetch=1;setTimeout(()=>{window.__admSkipFetch=0;refreshAdminOrders()},0)}
- renderAdminInner(adminTab);
+    (or a new sign-in) shows up in the admin panel without a manual refresh.
+    Not while the owner is filling the Add/Edit Dish form — a background refresh
+    there would redraw the tab and wipe what they typed. */
+ if(isCloud()&&CLOUD.admin&&!admRefreshBusy&&!window.__admSkipFetch&&adminTab!=='menu'){window.__admSkipFetch=1;setTimeout(()=>{window.__admSkipFetch=0;refreshAdminOrders()},0)}
+ if(adminTab==='menu'&&keepForm&&document.getElementById('admContent')&&document.getElementById('admContent').children.length){
+  renderCatAdmin();renderMenuTable();
+  const c=document.getElementById('admContent');
+  if(window.__admLoadError&&CLOUD.online&&!document.getElementById('admLoadErr'))c.insertAdjacentHTML('afterbegin','<div class="loc-badge bad" id="admLoadErr" style="margin-bottom:14px">⚠ Live data could not be loaded: '+esc(window.__admLoadError)+'. Check that the site is deployed with the latest server, then press ⟳ Refresh.</div>');
+  if(!window.__admLoadError){const el=document.getElementById('admLoadErr');if(el)el.remove()}
+ }else renderAdminInner(adminTab);
+}
+function renderMenuTable(){
+ const t=document.getElementById('admMenuTable');if(!t)return;
+ t.innerHTML='<tr><th></th><th>Dish</th><th>Category</th><th>Sizes / Prices</th><th>Stock</th><th>Available</th><th></th></tr>'+menu.map(m=>'<tr style="'+(m.avail?'':'opacity:.5')+'"><td><img class="a-img" src="'+m.img+'"></td><td><b>'+esc(m.name)+'</b>'+(m.badge?' <small style="color:var(--accent)">'+esc(m.badge)+'</small>':'')+'<br><small style="color:var(--muted)">'+esc(m.desc)+'</small></td><td>'+esc(catName(m.cat))+'</td>'
+  +'<td style="white-space:nowrap">'+(hasVariants(m)?m.variants.map(v=>esc(v.label)+' '+rupee(v.price)+'<small style="color:var(--muted)">'+(typeof v.stock==='number'?' · '+v.stock+' left':'')+'</small>').join('<br>'):rupee(m.price))+'</td>'
+  +'<td>'+(hasVariants(m)?'<small style="color:var(--muted)">per size</small>':(typeof m.stock==='number'?'<b style="color:'+(m.stock<=5?'#FCA5A5':'#86EFAC')+'">'+m.stock+'</b>':'<small style="color:var(--muted)">∞</small>'))+'</td>'
+  +'<td><button class="mini-btn" onclick="toggleAvail('+m.id+')">'+(m.avail?'✓ Yes':'✗ No')+'</button></td><td><button class="mini-btn" onclick="editDish('+m.id+')">Edit</button> <button class="mini-btn red" onclick="delDish('+m.id+')">Delete</button></td></tr>').join('');
 }
 function renderAdminInner(tab){
  adminTab=tab||adminTab;
@@ -1972,11 +2017,8 @@ function renderAdminInner(tab){
   +'<div id="catList"></div>'
   +'<div class="field-row" style="margin-top:14px"><div class="field"><label>New category name</label><input id="newCatName" placeholder="e.g. Desserts" maxlength="40"></div><div class="field"><label>Icon</label><select id="newCatIcon">'+Object.keys(ICONS).filter(k=>!['check','trash','plus'].includes(k)).map(k=>'<option value="'+k+'">'+k+'</option>').join('')+'</select></div></div>'
   +'<button class="mini-btn" onclick="addCat()">+ Add category</button></div>'
-  +'<div class="table-wrap"><table class="a-table"><tr><th></th><th>Dish</th><th>Category</th><th>Sizes / Prices</th><th>Stock</th><th>Available</th><th></th></tr>'
-  +menu.map(m=>'<tr style="'+(m.avail?'':'opacity:.5')+'"><td><img class="a-img" src="'+m.img+'"></td><td><b>'+esc(m.name)+'</b>'+(m.badge?' <small style="color:var(--accent)">'+esc(m.badge)+'</small>':'')+'<br><small style="color:var(--muted)">'+esc(m.desc)+'</small></td><td>'+esc(catName(m.cat))+'</td>'
-   +'<td style="white-space:nowrap">'+(hasVariants(m)?m.variants.map(v=>esc(v.label)+' '+rupee(v.price)+'<small style="color:var(--muted)">'+(typeof v.stock==='number'?' · '+v.stock+' left':'')+'</small>').join('<br>'):rupee(m.price))+'</td>'
-   +'<td>'+(hasVariants(m)?'<small style="color:var(--muted)">per size</small>':(typeof m.stock==='number'?'<b style="color:'+(m.stock<=5?'#FCA5A5':'#86EFAC')+'">'+m.stock+'</b>':'<small style="color:var(--muted)">∞</small>'))+'</td>'
-   +'<td><button class="mini-btn" onclick="toggleAvail('+m.id+')">'+(m.avail?'✓ Yes':'✗ No')+'</button></td><td><button class="mini-btn" onclick="editDish('+m.id+')">Edit</button> <button class="mini-btn red" onclick="delDish('+m.id+')">Delete</button></td></tr>').join('')+'</table></div>';
+  +'<div class="table-wrap"><table class="a-table" id="admMenuTable"></table></div>';
+  renderMenuTable();
   initVariantEditor(d);
   renderCatAdmin();
  }else if(adminTab==='cust'){
@@ -2181,8 +2223,13 @@ function saveDish(){
  if(stockStr!==''&&!isNaN(parseInt(stockStr,10)))data.stock=Math.max(0,parseInt(stockStr,10));else delete data.stock;
  if(editingId){Object.assign(menu.find(m=>m.id===editingId),data);toast('Dish updated','ok')}
  else{menu.push(Object.assign({id:Date.now(),pop:50},data));toast('Dish added — it is now live on the menu','ok')}
- editingId=null;save();cloudSaveMenu();renderAdmin('menu');renderCats();renderPills();renderMenu();renderPopular();
- if(isCloud())toast('Saved — it is now live for everyone','ok');
+ editingId=null;save();renderAdmin('menu');renderCats();renderPills();renderMenu();renderPopular();
+ if(isCloud()){
+  /* One queued push of the whole current menu (the queue guarantees the latest
+     snapshot lands, so a rapid second Add never overwrites the first dish). */
+  cloudSaveMenu();
+  toast('Saved — it is now live for everyone','ok');
+ }
 }
 function toggleAvail(id){const m=menu.find(x=>x.id===id);m.avail=!m.avail;save();cloudSaveMenu();renderAdmin('menu');renderMenu();renderPopular();renderCats();toast(m.name+(m.avail?' is visible again':' marked sold out'))}
 /* ---- category manager (Admin → Menu & Stock) ---- */
