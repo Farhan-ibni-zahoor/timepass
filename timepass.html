@@ -934,11 +934,11 @@ const save=()=>{DB.set('tp_menu',menu);DB.set('tp_settings',settings);DB.set('tp
    stock, orders and customers on the server so every visitor sees the same
    thing. Opened as a plain file (or on GitHub Pages) it quietly falls back to
    this browser's localStorage, exactly as before. */
-const API=(()=>{
- try{ if(/^https?:$/.test(location.protocol)){ const u=new URL('/api/health',location.origin); return u.origin+'/api'; } }catch(e){}
- return '';
-})();
-const CLOUD={online:false,admin:null};
+/* On Vercel the page and the API live on the same domain, so /api is always this
+   site's backend — whichever public URL opened the page (custom domain, preview
+   link, old vercel.app address). */
+const API=location.origin+'/api';
+const CLOUD={online:false,admin:null,persistent:null,store:null};
 const isCloud=()=>CLOUD.online;
 const cloudAuth=()=>session&&session.uid?tokenFor(session.uid):'';
 function tokenFor(uid){return session&&session.cloudToken||''}
@@ -957,52 +957,109 @@ async function api(p,opts){
   else if(!/[?&]uid=/.test(p)) p+=(p.includes('?')?'&':'?')+'uid='+encodeURIComponent(session.uid);
  }
  if(opts.admin&&CLOUD.admin)h['x-admin']=CLOUD.admin;
- const r=await fetch(API+p,{method:opts.method||'GET',headers:h,body:body?JSON.stringify(body):undefined});
+ const r=await fetch(API+p,{method:opts.method||'GET',headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'});
  let j={};try{j=await r.json()}catch(e){}
+ /* The server says on every response whether it actually has a database behind it.
+    "memory" means the data lives only in the serverless instance's RAM and will be
+    gone in a few hours — the page then keeps a copy on this device and re-sends it. */
+ const xp=r.headers.get('x-store-persistent');
+ if(xp!==null){CLOUD.persistent=xp==='1';CLOUD.store=r.headers.get('x-store')||CLOUD.store;}
+ else if(typeof j.persistent==='boolean'){CLOUD.persistent=j.persistent;}
+ else if(CLOUD.persistent===null&&!r.ok&&r.status>=500){/* keep what we knew */}
  if(!r.ok){
   /* A 401 means the saved login is no longer valid (server secret changed or
      the account was recreated). Flag it with the status so callers can react. */
   const err=new Error((j&&j.error)||('Request failed ('+r.status+')'));err.status=r.status;err.code=r.status;
   throw err;
  }
+ j.__persistent=CLOUD.persistent;
  return j;
 }
 
-let cloudSaving=false, cloudPending=null;
+/* ============ ADMIN SESSION (this device) ============
+   The admin login used to live only in memory: every reload or hours-later
+   return sent the owner back to the password box, and the browser's saved
+   orders/customers were never pushed back to a server whose database had been
+   missing. Keeping the admin token on this device lets the panel re-check the
+   live data by itself (and restore any orders the server lost). */
+function saveAdminSession(){if(CLOUD.admin)DB.set('tp_admin',CLOUD.admin)}
+function loadAdminSession(){const t=DB.get('tp_admin',null);if(t&&isCloud()){CLOUD.admin=t;adminAuthed=true;return true}return false}
+
+let cloudSaving=false, cloudPending=null, cloudSavedAt=0;
+let cloudDirtyMenu=false, cloudDirtyCats=false;
+/* What this browser just saved successfully, and when. A background refresh that
+   was already in flight when an edit was made returns the OLD menu; without this
+   guard it would overwrite the freshly-saved menu in memory and the next edit
+   would push the stale list back to the server (making a just-added dish vanish). */
+function cloudMenuFresh(){return cloudSaving||!!cloudPending||(cloudDirtyMenu&&Date.now()-cloudSavedAt<30000);}
+function cloudApplyServerMenu(d){
+ if(!Array.isArray(d)||!d.length)return false;
+ /* Keep the list the owner just saved instead of a response that left before the save. */
+ if(cloudMenuFresh())return false;
+ /* A dish added on a server that had no database yet (temporary memory) exists only
+    on the owner's device. Keep it visible locally, but keep it out of `menu` while
+    the server is serving its own list so customers never see a dish that vanished
+    from the database. Once the database is back, missing dishes are pushed back. */
+ cloudExtraDishes=menu.filter(m=>m&&m.id!=null&&!d.some(x=>x&&x.id===m.id));
+ menu=d;
+ return true;
+}
+let cloudExtraDishes=[];
+/* Dishes that were added while the server had no database (so they were never
+   written to MongoDB) are still kept in cloudExtraDishes. Once the server reports
+   a real database again, add them back and push the merged menu. */
+function restoreMissingDishes(){
+ if(!cloudExtraDishes.length||!isCloud()||!CLOUD.admin)return;
+ if(CLOUD.persistent!==true)return;
+ const ids=new Set(menu.map(m=>m.id));
+ const missing=cloudExtraDishes.filter(m=>m&&m.id!=null&&!ids.has(m.id));
+ cloudExtraDishes=[];
+ if(!missing.length)return;
+ menu=menu.concat(missing);save();renderCats();renderPills();renderMenu();renderPopular();
+ cloudSaveMenu().then(ok=>{if(ok)toast('Restored '+missing.length+' dish(es) that were missing from the database','ok')});
+}
+/* A new dish or menu edit only counts as saved once the server confirms it. A save
+   that fails (or lands on a server without a database) keeps the edit on this phone
+   and says so plainly instead of claiming it is live for everyone. */
+function adminSaveError(what){
+ return e=>{
+  if(e&&e.status===401){cloudDirtyMenu=false;cloudDirtyCats=false;adminSessionExpired(e.message);return}
+  toast('Could not save '+what+': '+e.message+' — the change is kept on this phone only.','err');
+ };
+}
 /* Every admin save goes through here so an expired session is handled the same
    way everywhere: ask for the password again (instead of the save quietly
    failing and the dish looking added only on this phone). */
-function adminSaveError(what){
- return e=>{
-  if(e&&e.status===401){adminSessionExpired(e.message);return}
-  toast('Could not save '+what+': '+e.message,'err');
- };
-}
-/* Queue a save so two quick edits can't overwrite each other. */
 function cloudSaveMenu(){
- if(!isCloud()||!CLOUD.admin)return;
+ if(!isCloud()||!CLOUD.admin)return Promise.resolve(false);
  /* Each save sends the WHOLE current menu (the list this browser has). If two
    edits overlap (rapid Add Dish), the later snapshot still contains both dishes
    because `menu` is updated synchronously in saveDish; queueing ensures the
    server ends up with the latest snapshot, never with an earlier partial one. */
+ cloudDirtyMenu=true;
  cloudPending=menu.map(d=>Object.assign({},d));
- if(cloudSaving)return;
- cloudSaving=true;
- (async()=>{
+ if(cloudSaving&&cloudSaving.promise)return cloudSaving.promise;
+ const run=(async()=>{
+  let ok=false;
   try{
    while(cloudPending){
     const d=cloudPending;cloudPending=null;
     await api('/admin/menu',{method:'PUT',admin:true,body:{dishes:d}});
+    ok=true;cloudSavedAt=Date.now();
     /* If another edit arrived while this request was in flight, loop and send it. */
-    if(!cloudPending)break;
+   if(!cloudPending){cloudDirtyMenu=false;break;}
    }
-  }catch(e){cloudPending=null;adminSaveError('to the shared menu')(e)}
+  }catch(e){cloudPending=null;cloudDirtyMenu=false;cloudSaving=false;adminSaveError('to the shared menu')(e)}
   finally{cloudSaving=false}
+  return ok;
  })();
+ cloudSaving={promise:run};
+ return run;
 }
 function cloudSaveCats(){
- if(!isCloud()||!CLOUD.admin)return;
- api('/admin/categories',{method:'PUT',admin:true,body:{cats:cats.map(c=>Object.assign({},c))}}).catch(adminSaveError('categories'));
+ if(!isCloud()||!CLOUD.admin)return Promise.resolve(false);
+ cloudDirtyCats=true;
+ return api('/admin/categories',{method:'PUT',admin:true,body:{cats:cats.map(c=>Object.assign({},c))}}).then(()=>{cloudDirtyCats=false;cloudSavedAt=Date.now();return true}).catch(e=>{cloudDirtyCats=false;adminSaveError('categories')(e);return false});
 }
 function cloudSaveSettings(){
  if(!isCloud()||!CLOUD.admin)return;
@@ -1014,8 +1071,8 @@ async function cloudSync(){
  try{
   const r=await api('/boot');
   CLOUD.online=true;
-  if(Array.isArray(r.menu)&&r.menu.length)menu=r.menu;
-  if(Array.isArray(r.cats)&&r.cats.length)cats=r.cats;
+  if(Array.isArray(r.menu)&&r.menu.length)cloudApplyServerMenu(r.menu);
+  if(Array.isArray(r.cats)&&r.cats.length&&!cloudDirtyCats)cats=r.cats;
   if(r.settings)settings=Object.assign({},settings,r.settings);
   if(session&&session.uid&&session.cloudToken){
    try{
@@ -1033,6 +1090,9 @@ async function cloudSync(){
      if(ex)Object.assign(ex,me.user);else users.push(me.user);
      session.phone=me.user.phone||session.phone||'';session.email=me.user.email||session.email||'';session.name=me.user.name||session.name||'';
     }
+    /* If the server has no database right now, push this customer's saved orders /
+       profile to it so they are kept (and land in the database as soon as it is back). */
+    if(CLOUD.persistent===false)syncMyLocalToServer();
    }catch(e){
     if(e&&e.status===401){/* stale login token: forget it and ask the person to sign in again */
      session=null;save();syncAuthUI();
@@ -1047,8 +1107,9 @@ async function cloudSync(){
   }
   if(session&&session.uid&&!user())session=null;
   /* Admin dashboard often reloads the app and lands here (the app itself is one page):
-     if the admin was logged in, pull fresh orders/users so nothing is stale. */
-  if(isCloud())refreshAdminOrders();
+     restore the admin session saved on this device and pull fresh orders/users so
+     nothing is stale (and anything the server lost is put back into the database). */
+  if(isCloud()){if(!adminAuthed)loadAdminSession();if(CLOUD.admin)refreshAdminOrders();}
   save();syncAuthUI();renderCats();renderPills();renderMenu();renderPopular();
   return true;
  }catch(e){CLOUD.online=false;return false}
@@ -1603,6 +1664,20 @@ function placeOrder(){
  placing=false;document.getElementById('placeBtn').textContent='Place Order';document.getElementById('placeBtn').disabled=false;
 }
 function trackNewOrder(){closeAll();profTab='orders';openProfile();setTimeout(()=>{const el=document.getElementById('ord-'+lastOrderId);if(el)el.scrollIntoView({behavior:'smooth'})},150)}
+/* Push this customer's saved orders and profile to the server. The server inserts
+   only what is missing (never overwrites), so this is safe to call repeatedly: it
+   is how an order placed while the server was on its temporary memory fallback is
+   put back into MongoDB once the database is reachable again. */
+async function syncMyLocalToServer(){
+ if(!isCloud()||!session||!session.uid||!session.cloudToken)return false;
+ const mine=orders.filter(o=>o.uid===session.uid);
+ const me=user();
+ if(!mine.length&&!me)return false;
+ try{
+  const r=await api('/sync',{method:'POST',auth:true,body:{orders:mine.slice(0,200),me:me?{uid:me.uid,name:me.name,phone:me.phone,email:me.email,picture:me.picture,addresses:me.addresses,created:me.created}:null}});
+  return !!(r&&r.ok&&r.persistent);
+ }catch(e){return false}
+}
 /* Pull this customer's orders from the server and redraw the Orders list. */
 async function refreshMyOrders(){
  if(!isCloud()||!session||!session.cloudToken)return;
@@ -1614,11 +1689,15 @@ async function refreshMyOrders(){
   if(Array.isArray(r.orders)){
    const others=orders.filter(o=>o.uid!==session.uid);
    /* Orders placed on this phone that the server hasn't answered for yet (the
-      POST may still be in flight) are kept so My Orders never drops them. */
+      POST may still be in flight) are kept so My Orders never drops them. Also
+      keep any order the server has lost (e.g. it was on the temporary memory
+      store) — syncMyLocalToServer puts it back into the database. */
    const ids=new Set(r.orders.map(o=>o.id));
    const localPending=orders.filter(o=>o.uid===session.uid&&!ids.has(o.id)&&Date.now()-(+o.time||0)<120000);
-   orders=localPending.concat(r.orders).concat(others);
+   const localLost=orders.filter(o=>o.uid===session.uid&&!ids.has(o.id)&&Date.now()-(+o.time||0)>=120000);
+   orders=localPending.concat(r.orders).concat(localLost).concat(others);
    save();
+   if(localLost.length||CLOUD.persistent===false)syncMyLocalToServer();
    if(document.getElementById('profileDrawer').classList.contains('open')&&profTab==='orders')renderProfile();
   }
  }catch(e){}
@@ -1634,39 +1713,50 @@ async function refreshAdminOrders(){
      replace the form/list under them (that is what was throwing them out of an
      unsaved dish). Only orders/customers are refreshed in that case. */
   const editingMenu=adminTab==='menu'&&!!document.getElementById('mName');
-  if(!editingMenu){
-   if(Array.isArray(d.menu)&&d.menu.length&&!window.__admResume)menu=d.menu;
-   if(Array.isArray(d.cats)&&d.cats.length){cats=d.cats;saveCats()}
+  if(!editingMenu&&!window.__admResume){
+   if(Array.isArray(d.menu)&&d.menu.length)cloudApplyServerMenu(d.menu);
+   if(Array.isArray(d.cats)&&d.cats.length&&!cloudDirtyCats){cats=d.cats;saveCats()}
   }
-  if(Array.isArray(d.orders)&&(d.orders.length||!orders.length||d.store==='mongo'))orders=d.orders;
-  else if(Array.isArray(d.orders)&&orders.length&&d.store!=='mongo'&&window.__admOrdersRestored!==true){
-   /* This server has no copy of the orders (no database attached — it is running on
-      the temporary memory/file fallback) while this browser still knows them. Put
-      them back so the shop sees every order it has already taken. */
-   window.__admOrdersRestored=true;
-   restoreServerOrders();
-  }
-  /* A server that has no copy of the menu/categories is sent this browser's copy
-     (once per session) so the shop and admin panel stay in sync. */
-  if(d.store!=='mongo'){
-   if(!Array.isArray(d.menu)||!d.menu.length)cloudSaveMenu();
-   if((!Array.isArray(d.cats)||!d.cats.length)&&cats.length)cloudSaveCats();
-  }
-  if(Array.isArray(d.users)&&(d.users.length||!users.length||d.store==='mongo'))users=d.users;
+  const persistent=d.persistent===true||d.store==='mongo';
+  const serverOrders=Array.isArray(d.orders)?d.orders:[];
+  const serverUsers=Array.isArray(d.users)?d.users:[];
+  /* The server is the source of truth, but anything this admin browser knows that
+     the server does not (placed while it was on its temporary memory fallback, or
+     while the database was unreachable) is kept and put back — never dropped. */
+  const sIds=new Set(serverOrders.map(o=>o.id));
+  const missingOrders=orders.filter(o=>o&&o.id&&!sIds.has(o.id));
+  orders=serverOrders.concat(missingOrders).sort((a,b)=>(+b.time||0)-(+a.time||0));
+  const sUids=new Set(serverUsers.map(u=>u.uid));
+  const missingUsers=users.filter(u=>u&&u.uid&&!sUids.has(u.uid));
+  users=serverUsers.concat(missingUsers);
+  if(missingOrders.length||missingUsers.length){restoreServerOrders(missingOrders,missingUsers,persistent)}
+  /* A server that has no copy of the menu/categories is sent this browser's copy so
+     the shop and admin panel stay in sync (only when there is nothing to overwrite). */
+  if(!persistent&&(!Array.isArray(d.menu)||!d.menu.length)){if(menu.length)cloudSaveMenu();if(cats.length)cloudSaveCats();}
   window.__admLoadError=null;
   save();
   if(adminAuthed&&document.getElementById('adminView').classList.contains('open')&&!editingMenu)renderAdminInner(adminTab||'dash');
  }catch(e){if(e&&e.status===401)adminSessionExpired(e.message)}
  finally{admRefreshBusy=false}
 }
-/* Re-upload the orders this browser knows to a server that lost them (file/memory
-   store only — Mongo is never overwritten). Best effort, runs once per session. */
-async function restoreServerOrders(){
- if(!isCloud()||!CLOUD.admin||!orders.length)return;
+/* Re-upload the orders / customers this browser knows to the shared store.
+   The server only ADDS what is missing (Mongo included) — nothing is overwritten. */
+async function restoreServerOrders(list,userList,toDatabase){
+ if(!isCloud()||!CLOUD.admin)return;
+ const o=Array.isArray(list)?list.slice(0,500):orders.slice(0,500);
+ const u=Array.isArray(userList)?userList.slice(0,500):users.slice(0,500);
+ if(!o.length&&!u.length)return;
  try{
-  const r=await api('/admin/orders/restore',{method:'POST',admin:true,body:{orders:orders.slice(0,500)}});
-  if(r&&r.ok&&r.stored===true)toast('Restored '+r.restored+' order(s) to the shared store','ok');
- }catch(e){if(e&&e.status===401)adminSessionExpired(e.message);else window.__admOrdersRestored=false}
+  const r=await api('/admin/orders/restore',{method:'POST',admin:true,body:{orders:o,users:u}});
+  if(r&&r.ok&&toDatabase&&(r.added||r.usersAdded)){
+   toast('Restored '+(r.added||0)+' order(s) and '+(r.usersAdded||0)+' customer(s) to the database','ok');
+   refreshAdminOrders();
+  }else if(r&&r.ok&&!toDatabase&&(r.added||r.usersAdded)){
+   /* Saved on the temporary memory store only — say so plainly so the owner is not
+      told the orders are safe in the database when they are not. */
+   toast('⚠ Restored '+(r.added||0)+' order(s) and '+(r.usersAdded||0)+' customer(s) to the server\u2019s TEMPORARY memory only — the database is not connected, so they will vanish in a few hours. Fix MONGODB_URI on the host.','err');
+  }
+ }catch(e){if(e&&e.status===401)adminSessionExpired(e.message)}
 }
 
 /* ============ GOOGLE MAPS ============ */
@@ -1846,7 +1936,7 @@ function setRestaurantLocation(lat,lng,persist){
  settings.lat=+lat;settings.lng=+lng;
  if(persist){try{DB.set('tp_settings',settings)}catch(e){}}
 }
-function openAdmin(){closeMM();closeAll();document.getElementById('adminView').classList.add('open');document.body.style.overflow='hidden';armAdminOpen();if(adminAuthed){renderAdmin('dash');refreshAdminOrders()}else renderAdminLogin()}
+function openAdmin(){closeMM();closeAll();document.getElementById('adminView').classList.add('open');document.body.style.overflow='hidden';armAdminOpen();if(!adminAuthed&&isCloud())loadAdminSession();if(adminAuthed){startAdminAlerts();renderAdmin('dash');refreshAdminOrders()}else renderAdminLogin()}
 function closeAdmin(){document.getElementById('adminView').classList.remove('open');document.body.style.overflow=''}
 /* Safety net: if the panel was opened from a link whose click also bubbles to
    something that calls closeAll()/closeAdmin() (e.g. a stray overlay click),
@@ -1876,18 +1966,25 @@ async function adminLogin(){
      by anyone viewing the page, so nothing is compared in the browser. */
   try{
    const r=await api('/admin/login',{method:'POST',body:{pass}});
-   CLOUD.admin=r.admin;adminAuthed=true;
+   CLOUD.admin=r.admin;adminAuthed=true;saveAdminSession();
    startAdminAlerts();
    try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
-   toast('Welcome, boss! Loading live data…','ok');
    const resume=!!window.__admResume;window.__admResume=false;
-   window.__admOrdersRestored=false;
    /* Keep the dishes this phone has (including anything added while the session
       was expired) — the flag makes loadAdminData keep the local list — then push
       it to the shared copy now that the login is valid again. */
    if(resume)window.__admResume=true;
-   await loadAdminData();
+   const d=await loadAdminData();
    window.__admResume=false;
+   if(d&&d.persistent===false){
+    /* Server has no database right now: the dishes/orders shown would ONLY live in
+       its memory and vanish in a few hours. Say so instead of a cheerful "Welcome". */
+    toast('⚠ The database is NOT connected right now — changes are kept on this phone only. Check MONGODB_URI in the host\u2019s settings, then press ⟳ Refresh.','err');
+   }else{
+    toast('Welcome, boss! Loaded live data from the database.','ok');
+    /* Anything that was added/ordered while the database was missing goes back in now. */
+    restoreMissingDishes();
+   }
    if(resume){cloudSaveMenu();cloudSaveCats()}
   }catch(e){renderAdminLogin(true,e.message)}
   return;
@@ -1907,29 +2004,47 @@ async function loadAdminData(){
      While resuming after an expired session the local list is the one that has
      the unsaved edit, so it is kept (and pushed below). */
   const keepLocalMenu=!!window.__admResume;
-  if(Array.isArray(d.menu)&&d.menu.length&&!keepLocalMenu)menu=d.menu;
+  if(Array.isArray(d.menu)&&d.menu.length&&!keepLocalMenu&&!cloudMenuFresh())menu=d.menu;
   else if(!menu.length&&DEFAULT_MENU.length)menu=DEFAULT_MENU.map(x=>Object.assign({},x));
-  if(Array.isArray(d.cats)&&d.cats.length){cats=d.cats;saveCats();}
+  if(Array.isArray(d.cats)&&d.cats.length&&!cloudDirtyCats){cats=d.cats;saveCats();}
   if(d.settings)settings=Object.assign({},settings,d.settings);
-  /* The server is the source of truth for orders, but an empty list on a server
-     that does not have its own copy of the shop's orders (memory/file fallback)
-     must not wipe the ones already known here — otherwise the admin dashboard
-     silently shows "0 orders" while customers still see theirs. */
-  if(Array.isArray(d.orders)&&(d.orders.length||!orders.length||d.store==='mongo'))orders=d.orders;
-  else if(orders.length&&d.store!=='mongo'&&window.__admOrdersRestored!==true){window.__admOrdersRestored=true;restoreServerOrders()}
+  const persistent=d.persistent===true||d.store==='mongo';
+  const serverOrders=Array.isArray(d.orders)?d.orders:[];
+  const serverUsers=Array.isArray(d.users)?d.users:[];
+  /* The server is the source of truth for orders/customers, but anything this
+     admin browser knows that the server does not (placed while it was on its
+     temporary memory fallback or while the database was unreachable) is kept and
+     put back — the dashboard never silently shows "0 orders" over real orders. */
+  const sIds=new Set(serverOrders.map(o=>o.id));
+  const missingOrders=orders.filter(o=>o&&o.id&&!sIds.has(o.id));
+  orders=serverOrders.concat(missingOrders).sort((a,b)=>(+b.time||0)-(+a.time||0));
+  const sUids=new Set(serverUsers.map(u=>u.uid));
+  const missingUsers=users.filter(u=>u&&u.uid&&!sUids.has(u.uid));
+  users=serverUsers.concat(missingUsers);
+  if(missingOrders.length||missingUsers.length)restoreServerOrders(missingOrders,missingUsers,persistent);
+  /* Dishes this admin device added while the server had no database: keep them in
+     the local list (they were cut from the customer view by cloudApplyServerMenu)
+     and push them back into the database once it is connected again. */
+  if(cloudExtraDishes.length){
+   const ids=new Set(menu.map(m=>m.id));
+   const extra=cloudExtraDishes.filter(m=>m&&m.id!=null&&!ids.has(m.id));
+   if(extra.length){menu=menu.concat(extra);save();}
+   renderCats();renderPills();renderMenu();renderPopular();
+   if(persistent&&CLOUD.admin&&!window.__admResume&&!cloudMenuFresh())restoreMissingDishes();
+  }
   /* Server has no menu/cats copy (fresh memory store without a DB): give it ours. */
-  if(d.store!=='mongo'){
-   if(!Array.isArray(d.menu)||!d.menu.length)cloudSaveMenu();
+  if(!persistent){
+   if(!Array.isArray(d.menu)||!d.menu.length){if(menu.length)cloudSaveMenu()}
    if((!Array.isArray(d.cats)||!d.cats.length)&&cats&&cats.length)cloudSaveCats();
   }
   if(typeof d.alertSeq==='number'){if(lastAlertSeq===Number.MAX_SAFE_INTEGER)lastAlertSeq=d.alertSeq;else{if(adminOrdersReady&&d.alertSeq>lastAlertSeq){adminChime();notifyNewOrder()}lastAlertSeq=d.alertSeq}adminOrdersReady=true}
-  if(Array.isArray(d.users)&&(d.users.length||!users.length||d.store==='mongo'))users=d.users;
   window.__admLoadError=null;
   save();renderCats();renderPills();renderMenu();renderPopular();
   /* On the Menu & Stock tab the owner may be half-way through the Add/Edit Dish
      form — keep it on screen and only redraw the list + categories. */
   if(adminAuthed&&document.getElementById('adminView').classList.contains('open'))renderAdmin(adminTab||'dash',adminTab==='menu');
   applySettings();
+  return d;
  }catch(e){
   if(e&&e.status===401){adminSessionExpired(e.message);return}
   toast('Could not load live data: '+e.message,'err');window.__admLoadError=e.message||String(e);if(adminAuthed&&document.getElementById('adminView').classList.contains('open'))renderAdmin(adminTab||'dash')
@@ -1938,7 +2053,7 @@ async function loadAdminData(){
 /* The server rejected the admin token (secret changed / redeploy). Go back to the
    password box with a clear message instead of showing empty orders. */
 function adminSessionExpired(msg){
- adminAuthed=false;CLOUD.admin=null;stopAdminAlerts();clearInterval(window.__admPoll);window.__admPoll=null;
+ adminAuthed=false;CLOUD.admin=null;try{DB.set('tp_admin',null)}catch(e){}stopAdminAlerts();clearInterval(window.__admPoll);window.__admPoll=null;
  /* Whatever was being edited stays on this phone (already saved locally) — the
     shared copy was not written, so say so plainly. */
  toast('Admin session expired — those changes are on this phone only. Enter the password again and they will be saved.','err');
@@ -2037,7 +2152,7 @@ function renderAdminInner(tab){
   +'<button class="btn btn-acc w-full" style="margin-top:16px" onclick="saveSettings()">Save Settings</button></div>'
   +'<div class="admin-form"><h3>What is connected</h3><p style="color:var(--muted);font-size:13px;line-height:1.7;font-weight:300">• <b style="color:var(--cream)">MongoDB</b> — menu, stock, orders and customers are shared by every phone when the site runs on the server (green Live mode banner above).<br>• <b style="color:var(--cream)">Google sign-in</b> — customers sign in only with Google. Set <code style="color:var(--accent)">GOOGLE_CLIENT_ID</code> on the server <b>and</b> in index.html.<br>• <b style="color:var(--cream)">Razorpay</b> — online payment stays hidden until you paste a Razorpay Key ID above (Cash on Delivery works now).<br>• <b style="color:var(--cream)">WhatsApp</b> — orders open a pre-filled wa.me message to your number, including the customer mobile.</p>'
   +'<button class="btn btn-ghost" onclick="resetDemoData()">Reset Demo Data</button></div>'
-  +'<div class="admin-form"><h3>Live database</h3><p style="color:var(--muted);font-size:13px;line-height:1.8;font-weight:300">'+(CLOUD.online?'Connected. Every change here is saved on the server and shows on every phone immediately.':'Not connected. This page is running offline — start the server (or deploy to Vercel) to share the menu with every phone.')+'</p></div>';
+  +'<div class="admin-form"><h3>Live database</h3><p style="color:var(--muted);font-size:13px;line-height:1.8;font-weight:300">'+(CLOUD.online?(CLOUD.persistent===false?'<b style="color:#FCA5A5">Database NOT connected.</b> The server is running on temporary memory, so every new order, dish and customer will disappear in a few hours. Add <code style="color:var(--accent)">MONGODB_URI</code> in Vercel → Settings → Environment Variables (Atlas Network Access must allow 0.0.0.0/0), then Redeploy. Anything already on this device is re-sent automatically once the database is connected.':'Connected to the database. Every change here is saved in MongoDB and shows on every phone immediately.'):'Not connected. This page is running offline — start the server (or deploy to Vercel) to share the menu with every phone.')+'</p></div>';
  }
  if(window.__admLoadError&&CLOUD.online)c.innerHTML='<div class="loc-badge bad" style="margin-bottom:14px">⚠ Live data could not be loaded: '+esc(window.__admLoadError)+'. Check that the site is deployed with the latest server, then press ⟳ Refresh.</div>'+c.innerHTML;
  }catch(err){/* never leave the tab blank if one record has an unexpected shape */
@@ -2047,8 +2162,8 @@ function renderAdminInner(tab){
 function resetDemoData(){if(!confirm('Reset ALL data (menu, orders, customers, settings)? This cannot be undone.'))return;Object.keys(localStorage).filter(k=>k.startsWith('tp_')).forEach(k=>localStorage.removeItem(k));location.reload()}
 /* Lock keeps the store open (panel hidden) but requires the password again;
    Logout locks AND closes the panel back to the shop. */
-function adminLock(){adminAuthed=false;stopAdminAlerts();renderAdminLogin();toast('Admin locked — password required again')}
-function adminLogout(){adminAuthed=false;CLOUD.admin=null;stopAdminAlerts();clearInterval(window.__admPoll);window.__admPoll=null;closeAdmin();toast('Logged out of the admin panel. Khuda hafiz!','ok')}
+function adminLock(){adminAuthed=false;try{DB.set('tp_admin',null)}catch(e){}stopAdminAlerts();renderAdminLogin();toast('Admin locked — password required again')}
+function adminLogout(){adminAuthed=false;CLOUD.admin=null;try{DB.set('tp_admin',null)}catch(e){}stopAdminAlerts();clearInterval(window.__admPoll);window.__admPoll=null;closeAdmin();toast('Logged out of the admin panel. Khuda hafiz!','ok')}
 
 /* ============ NEW-ORDER ALERTS (owner) ============
    The admin panel keeps a live connection to the server. When a customer places
@@ -2092,8 +2207,10 @@ function startAdminAlerts(){
 function testOrderAlert(){adminChime();try{if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}toast('Order alert sound ready','ok')}
 function stopAdminAlerts(){if(adminES){try{adminES.close()}catch(e){}adminES=null}adminOrdersReady=false;lastAlertSeq=0}
 function modeBanner(){
+ if(CLOUD.online&&CLOUD.persistent===false)
+  return '<div class="mode-banner" style="background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.5);color:#FECACA">⚠ <b>Not saved to the database</b> — the server is running on temporary memory (no database connected), so new orders, dishes and customers will disappear in a few hours. Check <code>MONGODB_URI</code> in the host\u2019s environment variables (Vercel → Settings → Environment Variables), then redeploy. Data already on this device is re-sent automatically once the database is connected.</div>';
  return CLOUD.online
-  ? '<div class="mode-banner live">🌐 <b>Live mode</b> — this menu, stock and every order are shared with all customers\u2019 phones.</div>'
+  ? '<div class="mode-banner live">🌐 <b>Live mode</b> — this menu, stock, every order and customer are saved in the database and shared with all customers\u2019 phones.</div>'
   : '<div class="mode-banner offline">📴 <b>Offline mode</b> — running on this browser only. Deploy the server folder to Vercel to share the menu with everyone.</div>';
 }
 function adminHelpCard(){
@@ -2222,13 +2339,17 @@ function saveDish(){
  const data={name,price:price||Math.max.apply(null,variants.map(v=>v.price)),cat:g('mCat'),badge:g('mBadge'),desc:g('mDesc'),img:g('mImg')||'1_Delicious_Indian_Food_Displayed_on.jpg',veg:g('mVeg')==='veg',variants,avail:g('mAvail')==='1'};
  if(stockStr!==''&&!isNaN(parseInt(stockStr,10)))data.stock=Math.max(0,parseInt(stockStr,10));else delete data.stock;
  if(editingId){Object.assign(menu.find(m=>m.id===editingId),data);toast('Dish updated','ok')}
- else{menu.push(Object.assign({id:Date.now(),pop:50},data));toast('Dish added — it is now live on the menu','ok')}
+ else{menu.push(Object.assign({id:Date.now(),pop:50},data));toast('Dish added','ok')}
  editingId=null;save();renderAdmin('menu');renderCats();renderPills();renderMenu();renderPopular();
  if(isCloud()){
   /* One queued push of the whole current menu (the queue guarantees the latest
-     snapshot lands, so a rapid second Add never overwrites the first dish). */
-  cloudSaveMenu();
-  toast('Saved — it is now live for everyone','ok');
+     snapshot lands, so a rapid second Add never overwrites the first dish).
+     Only say "live for everyone" once the server confirms it is in the database. */
+  cloudSaveMenu().then(ok=>{
+   if(!ok)return; /* the error toast from adminSaveError explains what happened */
+   if(CLOUD.persistent===false)toast('⚠ Saved on the server\u2019s TEMPORARY memory only — the database is not connected, so this dish will disappear in a few hours. Fix MONGODB_URI on the host (see Admin → Settings).','err');
+   else toast('Saved to the database — it is now live for everyone','ok');
+  });
  }
 }
 function toggleAvail(id){const m=menu.find(x=>x.id===id);m.avail=!m.avail;save();cloudSaveMenu();renderAdmin('menu');renderMenu();renderPopular();renderCats();toast(m.name+(m.avail?' is visible again':' marked sold out'))}
@@ -2314,7 +2435,8 @@ function softRefresh(){
  if(Date.now()-lastSync<45000)return;
  lastSync=Date.now();
  api('/boot').then(r=>{
-  if(Array.isArray(r.menu)&&r.menu.length){menu=r.menu;if(Array.isArray(r.cats)&&r.cats.length){cats=r.cats;saveCats()}if(r.settings)settings=Object.assign({},settings,r.settings);save();renderCats();renderPills();renderMenu();renderPopular();applySettings();}
+  /* Never replace the menu the owner just saved with an older server copy. */
+  if(Array.isArray(r.menu)&&r.menu.length&&cloudApplyServerMenu(r.menu)){if(Array.isArray(r.cats)&&r.cats.length&&!cloudDirtyCats){cats=r.cats;saveCats()}if(r.settings)settings=Object.assign({},settings,r.settings);save();renderCats();renderPills();renderMenu();renderPopular();applySettings();}
  }).catch(()=>{});
  if(session&&session.cloudToken)refreshMyOrders();
  if(adminAuthed&&document.getElementById('adminView').classList.contains('open'))refreshAdminOrders();
@@ -2325,6 +2447,10 @@ window.addEventListener('load',()=>setTimeout(()=>document.getElementById('prelo
 setTimeout(()=>document.getElementById('preloader').classList.add('done'),2600);
 /* open the panel directly with ?admin in the URL (e.g. timepass.html?admin) */
 if(/(^|[?&])admin(=|&|$)/.test(location.search)){setTimeout(()=>{if(!document.getElementById('adminView').classList.contains('open'))openAdmin()},400)}
+/* Admin panel open: keep syncing orders/customers from the server even while the
+   owner just watches the list (a serverless host cuts the live stream after a
+   while). Anything missing on the server is restored into the database. */
+setInterval(function(){if(!isCloud()||!adminAuthed)return;if(!document.getElementById('adminView').classList.contains('open'))return;if(admRefreshBusy)return;refreshAdminOrders();},30000);
 </script>
 </body>
 </html>

@@ -78,41 +78,101 @@ function fileWrite(doc) {
   catch (e) { console.error('file write', e); return false; }
 }
 
-async function initStore() {
-  let uri = String(process.env.MONGODB_URI || '').trim();
-  if (!uri) {
-    console.warn('[store] MONGODB_URI not set → using ' + (IS_SERVERLESS ? 'in-memory store (Vercel: data will NOT persist — add MONGODB_URI)' : 'server/data.json (local testing only)'));
-    if (IS_SERVERLESS) { try { const f = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); memoryStore = f; } catch (e) { memoryStore = {}; } }
-    return;
+let storeError = '';
+let storeRetrying = false;
+let storeLastTry = 0;
+/* Serverless hosts (Vercel) are lazy: the very first request after a long idle can
+   wake the function while the network to Atlas is still cold, and a single slow
+   connect used to be enough to throw the shop onto the in-memory fallback — where
+   every order/dishes/customer stayed for a few hours and then vanished. Retry a
+   few times (with backoff) before giving up, and keep the error so the admin
+   panel can say plainly that the database is not connected. */
+async function connectMongo(uri) {
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      mongoose = require('mongoose');
+      await mongoose.connect(uri, { serverSelectionTimeoutMS: 9000 });
+      return;
+    } catch (e) {
+      lastErr = e;
+      console.warn('[store] MongoDB connect attempt ' + attempt + '/2 failed:', e.message);
+      try { if (mongoose && mongoose.disconnect) await mongoose.disconnect().catch(() => {}); } catch (e2) { /* ignore */ }
+      mongoose = null;
+      if (attempt < 2) await new Promise(r => setTimeout(r, 600));
+    }
   }
+  throw lastErr;
+}
+
+function mongoUri() {
+  let uri = String(process.env.MONGODB_URI || '').trim();
+  if (!uri) return '';
   /* Accept a URI with or without a database name. The site keeps its data in the
      "timepass" database unless you name another one. */
   if (!/\/[^/?]/.test(uri.replace(/^mongodb(\+srv)?:\/\//, ''))) {
     uri = uri.replace(/\/?$/, '') + (uri.includes('?') ? '' : '/timepass');
     if (!uri.includes('/timepass')) uri = uri.replace('?', '/timepass?');
   }
+  return uri;
+}
+
+function defineModels() {
+  Models.Menu = Models.Menu || mongoose.model('Menu', new mongoose.Schema({ key: String, dishes: [mongoose.Schema.Types.Mixed] }, { minimize: false }));
+  Models.Category = Models.Category || mongoose.model('Category', new mongoose.Schema({ key: String, cats: [mongoose.Schema.Types.Mixed] }, { minimize: false }));
+  Models.Settings = Models.Settings || mongoose.model('Settings', new mongoose.Schema({ key: String, value: mongoose.Schema.Types.Mixed }, { minimize: false }));
+  Models.User = Models.User || mongoose.model('User', new mongoose.Schema({ uid: { type: String, index: true, unique: true, sparse: true }, email: { type: String, index: true, sparse: true }, phone: { type: String, index: true, sparse: true }, name: String, picture: String, addresses: Array, created: Number }, { minimize: false }));
+  Models.Order = Models.Order || mongoose.model('Order', new mongoose.Schema({ id: { type: String, index: true, unique: true }, uid: { type: String, index: true }, phone: String, email: String, name: String, items: Array, sub: Number, fee: Number, total: Number, pay: String, status: String, addr: Object, notes: String, dist: Number, time: Number, deliveredAt: Number }, { minimize: false }));
+  Models.Otp = Models.Otp || mongoose.model('Otp', new mongoose.Schema({ phone: { type: String, index: true }, hash: String, expires: Number, tries: Number, lastSent: Number }));
+}
+
+async function initStore() {
+  const uri = mongoUri();
+  storeLastTry = Date.now();
+  if (!uri) {
+    storeError = 'MONGODB_URI is not set';
+    console.warn('[store] MONGODB_URI not set → using ' + (IS_SERVERLESS ? 'in-memory store (Vercel: data will NOT persist — add MONGODB_URI)' : 'server/data.json (local testing only)'));
+    if (IS_SERVERLESS) { try { const f = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); memoryStore = f; } catch (e) { memoryStore = {}; } }
+    return;
+  }
   try {
-    mongoose = require('mongoose');
-    await mongoose.connect(uri, { serverSelectionTimeoutMS: 12000 });
+    await connectMongo(uri);
     const dbName = mongoose.connection.name;
     console.log('[store] connected to MongoDB database "' + dbName + '" on ' + ((mongoose.connection.host) || 'atlas'));
-    Models.Menu = mongoose.model('Menu', new mongoose.Schema({ key: String, dishes: [mongoose.Schema.Types.Mixed] }, { minimize: false }));
-    Models.Category = mongoose.model('Category', new mongoose.Schema({ key: String, cats: [mongoose.Schema.Types.Mixed] }, { minimize: false }));
-    Models.Settings = mongoose.model('Settings', new mongoose.Schema({ key: String, value: mongoose.Schema.Types.Mixed }, { minimize: false }));
-    Models.User = mongoose.model('User', new mongoose.Schema({ uid: { type: String, index: true, unique: true, sparse: true }, email: { type: String, index: true, sparse: true }, phone: { type: String, index: true, sparse: true }, name: String, picture: String, addresses: Array, created: Number }, { minimize: false }));
-    Models.Order = mongoose.model('Order', new mongoose.Schema({ id: { type: String, index: true, unique: true }, uid: { type: String, index: true }, phone: String, email: String, name: String, items: Array, sub: Number, fee: Number, total: Number, pay: String, status: String, addr: Object, notes: String, dist: Number, time: Number, deliveredAt: Number }, { minimize: false }));
-    Models.Otp = mongoose.model('Otp', new mongoose.Schema({ phone: { type: String, index: true }, hash: String, expires: Number, tries: Number, lastSent: Number }));
+    defineModels();
     useMongo = true;
+    storeError = '';
     /* Earlier builds keyed users by phone with a UNIQUE index. Google users have
        no phone, so that index would reject the second one (multiple nulls).
        Drop it once; ignore the error when it is already gone. */
     try { await Models.User.collection.dropIndex('phone_1'); console.log('[store] dropped legacy unique phone index'); } catch (e) { /* not present */ }
   } catch (e) {
+    storeError = e.message || String(e);
     console.error('[store] MongoDB connection failed:', e.message);
     console.error('[store] Check: username/password URL-encoded, cluster host, and Network Access → 0.0.0.0/0 in Atlas.');
     console.error('[store] Falling back to ' + (IS_SERVERLESS ? 'in-memory store (orders/menu will NOT persist — fix MONGODB_URI)' : 'server/data.json for now.'));
     if (IS_SERVERLESS) { try { const f = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); memoryStore = f; } catch (e2) { memoryStore = {}; } }
   }
+}
+
+/* If the first connect failed (cold start / Atlas hiccup) try again on the next
+   requests so the instance recovers without a redeploy. */
+async function ensureMongo() {
+  if (useMongo || storeRetrying) return;
+  const uri = mongoUri();
+  if (!uri || !storeError) return;
+  /* Do not slow down every request with a fresh connect attempt. */
+  if (Date.now() - storeLastTry < 15000) return;
+  storeRetrying = true;
+  storeLastTry = Date.now();
+  try {
+    await connectMongo(uri);
+    console.log('[store] reconnected to MongoDB database "' + mongoose.connection.name + '"');
+    defineModels();
+    useMongo = true;
+    storeError = '';
+  } catch (e) { /* stay on the fallback, the health route will say why */ }
+  finally { storeRetrying = false; }
 }
 
 /* A tiny key/value facade over Mongo collections and the JSON file. */
@@ -169,11 +229,56 @@ const store = {
   async replaceOrders(orders) {
     /* File-store repair: the shop has no way to list its orders on a serverless
        host with an in-memory fallback, so a copy kept in the browser can be put
-       back. Never touches Mongo. */
+       back. Never touches Mongo. Additive: orders already present are kept. */
     if (useMongo) return false;
-    const d = fileRead(); d.orders = {};
-    (orders || []).forEach(o => { if (o && o.id) d.orders[o.id] = o; });
+    const d = fileRead(); d.orders = d.orders || {};
+    (orders || []).forEach(o => { if (o && o.id && !d.orders[o.id]) d.orders[o.id] = o; });
+    if (IS_SERVERLESS) { memoryStore = d; return false; }
     return fileWrite(d);
+  },
+  /* Restore: the admin panel had orders/customers saved on its device that are
+     not in the shared store (for example they were placed while the server was
+     on the temporary memory fallback). They are added back to whichever store is
+     live now; entries that already exist are left alone, and nothing is deleted. */
+  async importOrders(orders) {
+    const list = Array.isArray(orders) ? orders.filter(o => o && o.id) : [];
+    if (!list.length) return { added: 0, total: 0 };
+    if (useMongo) {
+      let added = 0;
+      for (const o of list) {
+        const open = Object.assign({}, o); delete open._id; delete open.__v;
+        try {
+          const r = await Models.Order.updateOne({ id: open.id }, { $setOnInsert: open }, { upsert: true });
+          if (r && (r.upsertedCount || r.upsertedId)) added++;
+        } catch (e) { console.warn('[store] importOrder skipped', open.id, e.message); }
+      }
+      return { added, total: list.length };
+    }
+    const d = fileRead(); d.orders = d.orders || {};
+    let added = 0;
+    list.forEach(o => { if (!d.orders[o.id]) { d.orders[o.id] = o; added++; } });
+    if (IS_SERVERLESS) memoryStore = d; else fileWrite(d);
+    return { added, total: list.length };
+  },
+  async importUsers(users) {
+    const list = Array.isArray(users) ? users.filter(u => u && u.uid) : [];
+    if (!list.length) return { added: 0, total: 0 };
+    if (useMongo) {
+      let added = 0;
+      for (const u of list) {
+        const open = Object.assign({}, u); delete open._id; delete open.__v;
+        try {
+          const r = await Models.User.updateOne({ uid: open.uid }, { $setOnInsert: open }, { upsert: true });
+          if (r && (r.upsertedCount || r.upsertedId)) added++;
+        } catch (e) { console.warn('[store] importUser skipped', open.uid, e.message); }
+      }
+      return { added, total: list.length };
+    }
+    const d = fileRead(); d.users = d.users || {};
+    let added = 0;
+    list.forEach(u => { if (!d.users[u.uid]) { d.users[u.uid] = u; added++; } });
+    if (IS_SERVERLESS) memoryStore = d; else fileWrite(d);
+    return { added, total: list.length };
   },
   async listOrders() {
     if (useMongo) return Models.Order.find({}).sort({ time: -1 }).limit(500).lean();
@@ -323,10 +428,22 @@ function readSeedCats() {
 const app = express();
 app.use(express.json({ limit: '6mb' }));
 
+/* Every request first makes sure the database is actually connected. If the very
+   first cold-start attempt failed, this retries it; and if the server is running
+   on the temporary fallback (no database), the client is told so with a header so
+   it knows the data it is about to save is NOT durable. */
+app.use(async (req, res, next) => {
+  try { await ensureMongo(); } catch (e) { /* fallback stays */ }
+  res.setHeader('X-Store', useMongo ? 'mongo' : (IS_SERVERLESS ? 'memory' : 'file'));
+  res.setHeader('X-Store-Persistent', useMongo ? '1' : '0');
+  next();
+});
+
 app.get('/api/health', (req, res) => res.json({
   ok: true,
   store: useMongo ? 'mongo' : (IS_SERVERLESS ? 'memory' : 'file'),
   persistent: useMongo,
+  storeError: useMongo ? undefined : (storeError || undefined),
   googleLogin: !!GOOGLE_CLIENT_ID,
   googleClientId: GOOGLE_CLIENT_ID || null,
   adminConfigured: ADMIN_PASS !== 'timepass123',
@@ -443,8 +560,9 @@ app.post('/api/orders', async (req, res) => {
   const phone = String(b.phone || '').replace(/\D/g, '');
   if (!/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({ ok: false, error: 'A valid mobile number is required for delivery.' });
   try {
-    /* Make sure the signed-in customer is on the customer list (even if they only ever placed an order). */
     const existingUser = await store.getUser(uid);
+    /* Customer placed an order: make sure the signed-in customer is on the customer list
+       (even if they only ever placed an order). */
     const orderName = String(b.name || '').trim().slice(0, 60);
     if (!existingUser) await store.saveUser({ uid, phone, name: orderName, email: String(b.email || ''), addresses: [], created: Date.now(), lastLogin: Date.now() });
     else await store.saveUser(Object.assign({}, existingUser, { phone: existingUser.phone || phone, name: existingUser.name || orderName, lastLogin: Date.now() }));
@@ -568,6 +686,8 @@ app.get('/api/admin/data', async (req, res) => {
   res.json({
     ok: true,
     store: useMongo ? 'mongo' : (IS_SERVERLESS ? 'memory' : 'file'),
+    persistent: useMongo,
+    storeError: useMongo ? undefined : (storeError || undefined),
     menu: menu || null,
     cats: cats || null,
     settings: Object.assign({}, settings || {}, { adminPass: undefined }),
@@ -612,8 +732,11 @@ app.post('/api/admin/order-status', async (req, res) => {
   res.json({ ok: true, order });
 });
 
-/* Repair: the admin panel sends the copy of the order list this browser still has.
-   Only used by the file store (local / fallback); Mongo orders are never replaced. */
+/* Repair: the admin panel sends the copy of the orders / customers this browser
+   still has. They are ADDED to whichever store is live (Mongo included) without
+   deleting or replacing anything that is already there — this is how orders and
+   customers placed while the server was on the temporary memory fallback are put
+   back into the database. */
 app.post('/api/admin/orders/restore', async (req, res) => {
   if (!isAdmin(req)) return res.status(401).json({ ok: false, error: 'Admin session expired.' });
   const list = req.body && req.body.orders;
@@ -625,8 +748,60 @@ app.post('/api/admin/orders/restore', async (req, res) => {
     notes: String(o.notes || ''), dist: +o.dist || 0, lat: o.lat == null ? null : +o.lat, lng: o.lng == null ? null : +o.lng,
     time: +o.time || Date.now(), deliveredAt: o.deliveredAt ? +o.deliveredAt : undefined
   }));
+  const userList = Array.isArray(req.body && req.body.users) ? req.body.users : [];
+  const cleanUsers = userList.filter(u => u && u.uid).slice(0, 500).map(u => ({
+    uid: String(u.uid), phone: String(u.phone || ''), email: String(u.email || ''), name: String(u.name || ''),
+    picture: String(u.picture || ''), addresses: Array.isArray(u.addresses) ? u.addresses : [],
+    created: +u.created || Date.now(), lastLogin: +u.lastLogin || +u.created || Date.now()
+  }));
   const saved = await store.replaceOrders(clean);
-  res.json({ ok: true, restored: clean.length, stored: saved });
+  const oRes = await store.importOrders(clean);
+  const uRes = await store.importUsers(cleanUsers);
+  res.json({ ok: true, restored: clean.length, usersRestored: cleanUsers.length, added: oRes.added, usersAdded: uRes.added, stored: saved, store: useMongo ? 'mongo' : (IS_SERVERLESS ? 'memory' : 'file'), persistent: useMongo });
+});
+
+/* ---- durable save for the customer side ----
+ * On a serverless host every request may run on a fresh instance. A customer's
+ * order (or profile) that was accepted while the instance had no database would
+ * live only in that instance's memory and be gone a few hours later. The browser
+ * keeps a copy; when it sees the server is NOT persistent it re-sends them here
+ * (authenticated as that customer) so they land in MongoDB once it is reachable.
+ * Same insert-if-missing rules as the admin restore: nothing is ever overwritten. */
+app.post('/api/sync', async (req, res) => {
+  const uid = authUid(req);
+  if (!uid) return res.status(401).json({ ok: false, error: 'Please log in again.' });
+  await ensureMongo();
+  if (!useMongo) return res.status(503).json({ ok: false, persistent: false, error: storeError || 'Database is not connected yet.' });
+  const b = req.body || {};
+  const orders = (Array.isArray(b.orders) ? b.orders : []).filter(o => o && o.id && (o.uid === uid || !o.uid)).slice(0, 200).map(o => ({
+    id: String(o.id), uid, phone: String(o.phone || ''), email: String(o.email || ''), name: String(o.name || ''),
+    items: Array.isArray(o.items) ? o.items : [], sub: +o.sub || 0, fee: +o.fee || 0, total: +o.total || 0,
+    pay: o.pay === 'online' ? 'online' : 'COD', status: ['placed', 'accepted', 'preparing', 'out', 'delivered', 'rejected'].includes(o.status) ? o.status : 'placed',
+    addr: o.addr || {}, notes: String(o.notes || ''), dist: +o.dist || 0,
+    lat: o.lat == null ? null : +o.lat, lng: o.lng == null ? null : +o.lng,
+    time: +o.time || Date.now(), deliveredAt: o.deliveredAt ? +o.deliveredAt : undefined
+  }));
+  const oRes = await store.importOrders(orders);
+  const existingUser = await store.getUser(uid);
+  const me = b.me && typeof b.me === 'object' ? b.me : null;
+  if (me) {
+    const patch = {};
+    if (!existingUser) {
+      patch.uid = uid;
+      patch.phone = String(me.phone || ''); patch.email = String(me.email || ''); patch.name = String(me.name || '');
+      patch.picture = String(me.picture || ''); patch.addresses = Array.isArray(me.addresses) ? me.addresses : [];
+      patch.created = +me.created || Date.now(); patch.lastLogin = Date.now();
+      await store.saveUser(patch);
+    } else {
+      const cur = Object.assign({}, existingUser);
+      if (!cur.phone && me.phone) cur.phone = String(me.phone);
+      if (!cur.email && me.email) cur.email = String(me.email);
+      if (!cur.name && me.name) cur.name = String(me.name);
+      if ((!Array.isArray(cur.addresses) || !cur.addresses.length) && Array.isArray(me.addresses) && me.addresses.length) cur.addresses = me.addresses;
+      await store.saveUser(cur);
+    }
+  }
+  res.json({ ok: true, persistent: true, added: oRes.added, total: oRes.total });
 });
 
 /* ---- static site ---- */
